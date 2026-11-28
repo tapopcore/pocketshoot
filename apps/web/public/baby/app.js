@@ -70,10 +70,11 @@ async function doLoad(){
     setBalance(me.balance,p);
     renderChips();renderGrid();renderShoots();sync();bootDone();
     S.shoots.filter(s=>s.status==='running').forEach(s=>watchShoot(s.id));
+    if(S.freeLeft&&!store.get('bs-freehint:'+S.email)){store.set('bs-freehint:'+S.email,'1');setTimeout(()=>toast('Your first photo is free. Pick any set.'),900)}
     const start=(location.hash||'').slice(1);
     if(!p.baby_name&&!p.age_band&&!store.get('bs-asked:'+S.email)){store.set('bs-asked:'+S.email,'1');H.length=0;cur=null;openBaby('studio')}
     else show(['studio','shoots','you'].includes(start)?start:'studio',{root:true});
-  }catch(e){bootDone();if(e.status!==401){show('welcome');toast(e.message)}}
+  }catch(e){bootDone();if(e.status!==401){show('welcome');console.error('load failed',e&&e.stack||e);toast(e.message)}}
 }
 function setBalance(b,p){S.balance=b|0;const prof=p||S.me?.profile||{};const made=S.shoots.reduce((a,s)=>a+s.baby_photos.length,0);S.freeLeft=!!prof.free_photo_granted&&S.balance>=1&&!made&&!S.orders.length}
 async function refreshMe(){try{const me=await api('/api/b/me');S.me=me;S.orders=me.orders||[];S.shoots=me.shoots||[];S.refs=me.refs||S.refs;setBalance(me.balance,me.profile);sync();syncDock();renderShoots()}catch(e){}}
@@ -124,16 +125,63 @@ function openBaby(back){S.back=back;$('#f-name').value=S.baby.name;$$('#ages .op
 
 /* ---------- studio ---------- */
 function mixFor(n,seed=0){const pools=FAMS.slice(1).map(f=>THEMES.filter(t=>t.fam===f));pools.forEach((p,i)=>p.length&&p.push(...p.splice(0,(seed+i)%p.length)));const out=[];for(let r=0;out.length<n&&r<60;r++)for(const p of pools)if(p[r]&&out.length<n)out.push(p[r].id);return out}
-function renderChips(){const c=$('#chips');c.innerHTML='';FAMS.forEach(f=>{const n=f==='All'?THEMES.length:THEMES.filter(t=>t.fam===f).length;const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',String(f===S.fam));b.innerHTML=`${f}<em>${n}</em>`;b.onclick=()=>{S.fam=f;renderChips();renderGrid();$('#studio-scroll').scrollTo({top:0,behavior:'smooth'})};c.append(b)})}
+/* ---------- discovery: offers, search, filters, rails ---------- */
+const STUDIO_15=5999; // a 15-photo home newborn shoot in Delhi NCR, listed by CherishX (Nov 2026)
+const STUDIO_PER_PHOTO=400;
+const ANGLES=[['overhead','From above'],['eye','Eye level'],['close','Close-up']];
+const FAM_SUB={'Indian':'Festivals, gods and home traditions','Floral':'Fresh flowers and soft colour','Playful':'Little props, big smiles','Classic':'Timeless studio looks','Minimal':'One colour, lots of texture','Fine art':'Moody light, painterly feel','Sky':'Moons, stars and clouds'};
+const FAVES=['krishna','balloon','cricket','paper-moon','marigold','flower-nest','white-bucket','teddy','rose-heart','diwali','lotus','sage'];
+S.cam='';S.q='';
+const norm=x=>String(x||'').toLowerCase();
+function matches(t){if(S.fam!=='All'&&t.fam!==S.fam)return false;if(S.cam&&t.cam!==S.cam)return false;
+  if(S.q){const hay=norm(t.name+' '+t.fam+' '+t.blurb+' '+(CAM[t.cam]||''));return norm(S.q).split(/\s+/).filter(Boolean).every(w=>hay.includes(w))}return true}
+function browsing(){return S.fam==='All'&&!S.cam&&!S.q}
+function renderChips(){const c=$('#chips');c.innerHTML='';
+  FAMS.forEach(f=>{const n=f==='All'?THEMES.length:THEMES.filter(t=>t.fam===f).length;const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',String(f===S.fam));b.innerHTML=`${f}<em>${n}</em>`;b.onclick=()=>{S.fam=f;renderChips();renderGrid();scrollToSets()};c.append(b)});
+  const sep=document.createElement('i');sep.className='sep';c.append(sep);
+  ANGLES.forEach(([k,l])=>{const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',String(S.cam===k));b.textContent=l;b.onclick=()=>{S.cam=S.cam===k?'':k;renderChips();renderGrid();scrollToSets()};c.append(b)})}
+function scrollToSets(){const sc=$('#studio-scroll'),h=$('#chips');sc.scrollTo({top:Math.max(0,h.offsetTop-70),behavior:'smooth'})}
+$('#q').addEventListener('input',e=>{S.q=e.target.value.trim();$('#q-x').hidden=!S.q;clearTimeout(window.__q);window.__q=setTimeout(renderGrid,120)});
+$('#q-x').onclick=()=>{$('#q').value='';S.q='';$('#q-x').hidden=true;renderGrid();$('#q').focus()};
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();scrollToSets()}});
+function tileEl(t,i){
+  const inMix=S.mode==='shoot'?S.mix.indexOf(t.id):-1;const on=S.mode==='one'?S.pick===t.id:inMix>=0;
+  const b=document.createElement('div');b.className='tile rv';b.style.transitionDelay=((i%4)*45)+'ms';b.setAttribute('aria-pressed',String(on));b.dataset.id=t.id;
+  b.innerHTML=`<button class="ph" aria-label="${on?'Remove':'Choose'} ${esc(t.name)}"><img src="${IMG[t.id]}" alt="" loading="lazy" decoding="async"><span class="pick">${on?(S.mode==='shoot'?inMix+1:'<svg><use href="#i-check"/></svg>'):''}</span></button><button class="look" aria-label="See ${esc(t.name)} full screen"><svg><use href="#i-expand"/></svg></button><b>${esc(t.name)}</b><span class="fam">${t.fam} · ${CAM[t.cam]||''}</span>`;
+  b.querySelector('.ph').onclick=()=>toggle(t.id);b.querySelector('.look').onclick=()=>openViewer(t.id);return b}
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -20px 0px'}):null;
+const watchIn=el=>io?io.observe(el):el.classList.add('in');
+function renderRails(){const r=$('#rails');r.innerHTML='';if(!browsing())return;
+  const rails=[['Studio favourites','The sets we would start with',FAVES.map(byId).filter(x=>x&&x.blurb)],...FAMS.slice(1).map(f=>[f,FAM_SUB[f]||'',THEMES.filter(t=>t.fam===f)])];
+  rails.forEach(([h,sub,list])=>{if(!list.length)return;const sec=document.createElement('section');sec.className='rail';
+    sec.innerHTML=`<div class="rail-h gut"><div><h2>${esc(h)}</h2>${sub?`<p>${esc(sub)}</p>`:''}</div>${FAMS.includes(h)?`<button type="button">See all ${list.length}</button>`:''}</div><div class="rail-row"></div>`;
+    const row=sec.querySelector('.rail-row');list.forEach((t,i)=>{const el=tileEl(t,i);row.append(el);watchIn(el)});
+    const more=sec.querySelector('.rail-h button');if(more)more.onclick=()=>{S.fam=h;renderChips();renderGrid();scrollToSets()};r.append(sec)})}
 function renderGrid(){
-  const g=$('#grid');g.innerHTML='';
-  THEMES.filter(t=>S.fam==='All'||t.fam===S.fam).forEach(t=>{
-    const inMix=S.mode==='shoot'?S.mix.indexOf(t.id):-1;const on=S.mode==='one'?S.pick===t.id:inMix>=0;
-    const b=document.createElement('div');b.className='tile';b.setAttribute('aria-pressed',String(on));
-    b.innerHTML=`<button class="ph" aria-label="${on?'Remove':'Choose'} ${esc(t.name)}"><img src="${IMG[t.id]}" alt="" loading="lazy" decoding="async"><span class="pick">${on?(S.mode==='shoot'?inMix+1:'<svg><use href="#i-check"/></svg>'):''}</span></button><button class="look" aria-label="See ${esc(t.name)} full screen"><svg><use href="#i-expand"/></svg></button><b>${esc(t.name)}</b><span class="fam">${t.fam}</span>`;
-    b.querySelector('.ph').onclick=()=>toggle(t.id);b.querySelector('.look').onclick=()=>openViewer(t.id);g.append(b);
-  });
+  renderRails();
+  const g=$('#grid');g.innerHTML='';const list=THEMES.filter(matches);
+  $('#grid-t').textContent=browsing()?'All sets':S.q?`Results for "${S.q}"`:[S.fam!=='All'?S.fam:'',S.cam?ANGLES.find(a=>a[0]===S.cam)[1]:''].filter(Boolean).join(' · ');
+  $('#grid-n').textContent=`${list.length} set${list.length===1?'':'s'}`;
+  if(!list.length){g.innerHTML=`<div class="empty" style="grid-column:1/-1;padding-block:30px"><b>No sets match that yet</b><span class="muted small">Try another word, or <button class="linkbtn" id="clear-f">see every set</button>.</span></div>`;$('#clear-f').onclick=()=>{S.fam='All';S.cam='';S.q='';$('#q').value='';$('#q-x').hidden=true;renderChips();renderGrid()}}
+  list.forEach((t,i)=>{const el=tileEl(t,i);g.append(el);watchIn(el)});
   syncDock();
+}
+/* offers at the top of the studio, sliding on their own */
+let heroT=null;
+function renderHero(){
+  const tr=$('#hero-track');if(!tr)return;const name=S.baby.name||'your baby';const pics=ids=>`<div class="pics" aria-hidden="true">${ids.map(i=>`<img src="${IMG[i]}" alt="">`).join('')}</div>`;
+  const sp=()=>Array.from({length:5},(_,i)=>`<i class="spark" style="left:${8+i*17}%;top:${10+(i*37)%70}%;animation-delay:${i*.5}s"></i>`).join('');
+  const p15=priceRupees(15),studio=STUDIO_15;const cards=[];
+  if(S.freeLeft)cards.push(`<div class="hcard h-free">${sp()}${pics(['krishna','balloon','marigold'])}<span class="k">Your first photo is free</span><h3>One studio photo of ${esc(name)}, on us</h3><p>Pick any set. No card, no catch.</p><button class="go" data-hero="free">Pick a set</button></div>`);
+  else if(S.balance>0)cards.push(`<div class="hcard h-free">${sp()}${pics(['paper-moon','flower-nest','teddy'])}<span class="k">Ready to use</span><h3>You have ${S.balance} photo${S.balance>1?'s':''} waiting</h3><p>Already paid for. Pick sets and start.</p><button class="go" data-hero="free">Pick sets</button></div>`);
+  cards.push(`<div class="hcard h-deal">${pics(['diwali','lotus','rose-heart'])}<span class="k">Full shoot offer</span><span class="strike">Home studio shoot ${rupee(studio)}</span><h3>15 photos, 15 sets, ${rupee(p15)}</h3><span class="save">You save about ${rupee(studio-p15)}</span><button class="go" data-hero="plans">See plans</button></div>`);
+  cards.push(`<div class="hcard h-how"><span class="k">How it works</span><h3>A studio shoot without leaving home</h3><div class="steps3"><span><b>1</b>Add 1 to 5 photos</span><span><b>2</b>Pick your sets</span><span><b>3</b>Ready in about a minute</span></div></div>`);
+  tr.innerHTML=cards.join('');$('#hero-dots').innerHTML=cards.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('');
+  tr.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{if(b.dataset.hero==='plans'){renderPrices();openSheet('prices');return}setMode('one');scrollToSets()});
+  const dots=()=>{const w=tr.firstElementChild?.offsetWidth+12||1;const k=Math.round(tr.scrollLeft/w);$$('#hero-dots i').forEach((d,i)=>d.classList.toggle('on',i===k));return k};
+  tr.onscroll=()=>{clearTimeout(tr.__t);tr.__t=setTimeout(dots,60)};
+  clearInterval(heroT);let paused=false;tr.ontouchstart=()=>{paused=true};tr.onpointerdown=()=>{paused=true};
+  heroT=setInterval(()=>{if(paused||$('#studio').hidden||document.hidden)return;const w=tr.firstElementChild.offsetWidth+12;const k=(dots()+1)%cards.length;tr.scrollTo({left:k*w,behavior:'smooth'})},5200);
 }
 function toggle(id){
   if(S.mode==='one'){S.pick=S.pick===id?null:id}
@@ -142,12 +190,14 @@ function toggle(id){
 }
 function setMode(m){S.mode=m;$('#seg').dataset.mode=m;$$('#seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));$('#shootbox').hidden=m!=='shoot';if(m==='shoot'&&!S.mix.length)S.mix=mixFor(S.count);renderGrid()}
 $$('#seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-function renderCounts(){const c=$('#counts');c.innerHTML='';[6,10,15].forEach(n=>{const b=document.createElement('button');b.className='count';const t=covered(n)?'Paid':rupee(priceRupees(n));b.innerHTML=`<b>${n} photos</b><small>${t}</small>`;b.setAttribute('aria-label',`${n} photos, ${t}`);b.setAttribute('aria-pressed',String(n===S.count));b.onclick=()=>{const old=S.count;S.count=n;if(n<S.mix.length)S.mix=S.mix.slice(0,n);else if(n>old)fillMix(n);renderCounts();renderGrid()};c.append(b)})}
+function renderCounts(){const c=$('#counts');c.innerHTML='';[6,10,15].forEach(n=>{const b=document.createElement('button');b.className='count';const t=covered(n)?'Paid':rupee(priceRupees(n));const rb=n===15?'<i class="rb">Best value</i>':n===10?'<i class="rb" style="background:#ff99b7;color:#4a1029">Popular</i>':'';b.innerHTML=`${rb}<b>${n} photos</b><small>${t}</small>`;b.setAttribute('aria-label',`${n} photos, ${t}`);b.setAttribute('aria-pressed',String(n===S.count));b.onclick=()=>{const old=S.count;S.count=n;if(n<S.mix.length)S.mix=S.mix.slice(0,n);else if(n>old)fillMix(n);renderCounts();renderGrid()};c.append(b)})}
 function syncDock(){
   const go=$('#go');const set=(l,t)=>{$('#go-l').textContent=l;$('#go-t').textContent=t};
+  const was=go.disabled;$('#seg button[data-mode="one"]').innerHTML='One photo'+(S.freeLeft?'<span class="fr">Free</span>':'');
   if(S.mode==='one'){const t=S.pick&&byId(S.pick);go.disabled=!t;set(t?`Shoot ${t.name}`:'Tap a set to choose it',t?tagOf(1):'')}
   else{const n=S.mix.length,k=S.count-n;go.disabled=false;set(k===S.count?'Plan the shoot for me':k?`Add ${k} more for me`:`Start the ${n}-photo shoot`,k?'':tagOf(n));
     $('#mix-note').innerHTML=n===S.count?'<b>Your sets.</b> Tap one to change it.':`<b>${S.count-n} more to add.</b> Tap a plus to choose.`;renderStrip()}
+  if(was&&!go.disabled){go.classList.remove('ready');void go.offsetWidth;go.classList.add('ready')}
   requestAnimationFrame(()=>document.documentElement.style.setProperty('--dock-h',($('#dock').offsetHeight+24)+'px'));
 }
 let fresh=-1;
@@ -225,6 +275,7 @@ function openPhotos(){S.shape=S.prefs.shape||'4:5';$$('.shape').forEach((x,i)=>x
 $('#ph-go').onclick=()=>{const ids=S.after==='one'?[S.pick]:[...S.mix];if(!covered(ids.length)){openPay(ids);return}startShoot(ids,$('#ph-go'))};
 
 async function startShoot(ids,btn){
+  S.celebrate=!S.shoots.some(x=>x.baby_photos.some(p=>p.status==='done'));
   if(btn){btn.disabled=true;btn.classList.add('busy');btn.textContent='Starting your shoot'}
   try{const r=await api('/api/b/shoots',{body:{themeIds:ids,shape:S.shape,refIds:S.refs.slice(0,5)}});
     S.balance=Math.max(0,S.balance-ids.length);S.freeLeft=false;
@@ -247,6 +298,7 @@ function openPay(ids){payIds=ids;const n=ids.length,p=priceRupees(n);
   const pf=$('#pay-free');
   if(S.freeLeft&&n>1){pf.hidden=false;pf.innerHTML='Your free photo is still unused. <button class="linkbtn" id="try-free" type="button">Try one set free first</button>';$('#try-free').onclick=()=>{closeSheets();setMode('one');toast('Pick any set. Your first photo is free')}}
   else if(S.balance>0){pf.hidden=false;pf.textContent=`You have ${S.balance} photo${S.balance>1?'s':''} left from before. ${S.balance>1?'They stay':'It stays'} in your account for next time.`}
+  else if(n>1){pf.hidden=false;pf.innerHTML=`<span class="save-line">At a home studio shoot, ${n} photos cost about <b>${rupee(n===15?STUDIO_15:n*STUDIO_PER_PHOTO)}</b>. Here you pay <b>${rupee(priceRupees(n))}</b>.</span>`}
   else pf.hidden=true;
   if(!loadRazorpay.ok&&S.cfg?.payments==='razorpay')loadRazorpay().catch(()=>{});
   $('#pay-err').hidden=true;const b=$('#pay-go');b.disabled=false;b.className='btn main';b.textContent=`Pay ${rupee(p)}`;closeSheets('swap');openSheet('pay');$('#sheet-pay .body').scrollTop=0}
@@ -335,7 +387,8 @@ function updateDevelop(shoot){
   if(shoot.status!=='done'&&ph.some(p=>p.status==='queued'||p.status==='running'))return;
   clearInterval(stepT);stopFacts();$('#bar').style.width='100%';
   const ok=ph.filter(p=>p.status==='done'),failed=ph.filter(p=>p.status==='failed').length;
-  if(n===1){if(ok.length){$('#step-text').textContent='Ready';$('#step-time').textContent='';setTimeout(()=>{if(!$('#develop').hidden&&devId===shoot.id)openPhoto(shoot,0,'studio',{replace:true})},1600)}else{$('#d-title').textContent="This one didn't work";$('#step-text').textContent="You weren't charged. The photo is back in your account, so you can try again.";$('#step-time').textContent='';$('#d-note').hidden=true;const db=$('#d-btn');db.className='btn main';db.textContent='Try again';db.dataset.go='studio'}return}
+  if(n===1){if(ok.length){$('#step-text').textContent='Ready';if(S.celebrate){S.celebrate=false;confetti()}$('#step-time').textContent='';setTimeout(()=>{if(!$('#develop').hidden&&devId===shoot.id)openPhoto(shoot,0,'studio',{replace:true})},1600)}else{$('#d-title').textContent="This one didn't work";$('#step-text').textContent="You weren't charged. The photo is back in your account, so you can try again.";$('#step-time').textContent='';$('#d-note').hidden=true;const db=$('#d-btn');db.className='btn main';db.textContent='Try again';db.dataset.go='studio'}return}
+  if(S.celebrate&&ok.length){S.celebrate=false;confetti()}
   $('#d-tag').textContent=`${ok.length} photos`;
   $('#d-title').textContent=failed?`${ok.length} of ${n} photos are ready`:'Your shoot is ready';
   $('#step-text').textContent=failed?`${failed} didn't work, so you weren't charged for ${failed>1?'them':'it'}. ${failed>1?'They are':'It is'} back in your account to use again.`:'Tap any photo to save or share it';
@@ -490,15 +543,29 @@ function sync(){
   $('#you-photos').textContent=S.refs.length?`${S.refs.length} of 5 added`:'None added yet';
   $('#you-login').textContent=S.email?'Signed in as '+S.email:'';
   $('#you-price').textContent=S.freeLeft?'Your first photo is free':S.balance?`${S.balance} photo${S.balance>1?'s':''} ready to use`:'One photo ₹149 · shoots from ₹699';
-  $('#pr-free').textContent=S.freeLeft?'Your first one is free':'';
   $('#you-pays').textContent=S.orders.length?`${S.orders.length} payment${S.orders.length>1?'s':''}`:'None yet';
   $('#you-dl-sub').textContent=made?`${made} photo${made>1?'s':''} in full quality`:'No photos yet';
   $('#keep-sub').textContent=S.prefs.keep?'Kept for 90 days, then deleted':'Deleted after each shoot';
   $$('.row[role="switch"]').forEach(b=>b.setAttribute('aria-checked',String(!!S.prefs[b.dataset.pref])));
   if($('#studio').hidden===false)syncDock();renderCounts();
+  const hk=[S.freeLeft,S.balance,S.baby.name,S.packs.length].join('|');if(hk!==S.heroKey){S.heroKey=hk;renderHero()}
 }
-function renderPrices(){const rows=S.packs.length?S.packs:[{code:'baby_1',name:'One photo',credits:1,price_minor:14900},{code:'baby_6',name:'6-photo shoot',credits:6,price_minor:69900},{code:'baby_10',name:'10-photo shoot',credits:10,price_minor:109900},{code:'baby_15',name:'15-photo shoot',credits:15,price_minor:149900}];
-  $('#sheet-prices .plist').innerHTML=rows.map(p=>`<div class="prow"><span><b>${esc(p.name)}</b><span>${p.credits===1?(S.freeLeft?'Your first one is free':''):'₹'+Math.round(p.price_minor/100/p.credits)+' a photo'}</span></span><span class="p">${rupee(p.price_minor/100)}</span></div>`).join('')}
+function renderPrices(){
+  const rows=S.packs.length?S.packs:[{code:'baby_1',name:'One photo',credits:1,price_minor:14900},{code:'baby_6',name:'6-photo shoot',credits:6,price_minor:69900},{code:'baby_10',name:'10-photo shoot',credits:10,price_minor:109900},{code:'baby_15',name:'15-photo shoot',credits:15,price_minor:149900}];
+  const single=rows.find(r=>r.credits===1)?.price_minor/100||149;const p15=priceRupees(15);let pick=15;
+  const card=r=>{const n=r.credits,pr=r.price_minor/100,each=Math.round(pr/n),off=Math.round((1-pr/(single*n))*100);
+    const rb=n===1&&S.freeLeft?'<i class="rb p">First one free</i>':n===15?'<i class="rb y">Best value</i>':n===10?'<i class="rb">Most popular</i>':'';
+    return `<button class="pack" data-n="${n}" aria-pressed="${n===pick}">${rb}<span class="l"><b>${esc(r.name)}</b><span>${n===1?(S.freeLeft?'Your first photo costs nothing':'Try any single set'):`${rupee(each)} a photo · ${n} different sets`}</span></span><span class="r"><b>${rupee(pr)}</b>${off>0?`<br><s>${rupee(single*n)}</s>`:''}</span></button>`};
+  $('#plans').innerHTML=`<div><h3 id="pr-h">Plans</h3><p class="muted" style="margin-top:6px;font-size:15px">Pay once per shoot. No subscription, nothing to cancel.</p></div>
+    <div class="vs"><div class="them"><small>Home studio shoot</small><span class="pr">${rupee(STUDIO_15)}</span><ul><li>15 photos</li><li>2 setups</li><li>2 hours of handling your newborn</li></ul></div>
+      <div class="us"><small>Baby Shoot</small><span class="pr">${rupee(p15)}</span><ul><li>15 photos</li><li>15 different sets</li><li>From your phone, while ${esc(S.baby.name||'baby')} sleeps</li></ul></div></div>
+    <div class="packs">${rows.map(card).join('')}</div>
+    <ul class="incl"><li><svg><use href="#i-check"/></svg>Full quality HD, no watermark</li><li><svg><use href="#i-check"/></svg>One free remake for every photo</li><li><svg><use href="#i-check"/></svg>If a photo fails, it comes back to you</li></ul>
+    <button class="btn main" id="plan-go"></button>
+    <p class="src">Prices include GST. Home studio price: the 15-photo newborn shoot at home listed by <a href="https://cherishx.com/experience/5580/delhi-ncr/mini-moments-newborn-shoot" target="_blank" rel="noopener">CherishX, Delhi NCR</a>, November 2026.</p>`;
+  const sync=()=>{$$('#plans .pack').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===pick)));$('#plan-go').textContent=pick===1?(S.freeLeft?'Pick my free photo':'Pick one set'):`Plan my ${pick}-photo shoot`};
+  $$('#plans .pack').forEach(b=>b.onclick=()=>{pick=+b.dataset.n;sync()});sync();
+  $('#plan-go').onclick=()=>{closeSheets();show('studio');if(pick===1){setMode('one')}else{S.count=pick;S.mix=S.mix.slice(0,pick);setMode('shoot');fillMix(pick);renderCounts();renderGrid()}scrollToSets()}}
 const dateOf=d=>new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 function renderHistory(){const h=$('#hist');
   if(!S.orders.length){h.innerHTML=`<p class="muted" style="font-size:15px">No payments yet.${S.freeLeft?' Your first photo is free, so it won\'t show here.':''}</p>`;return}
@@ -553,3 +620,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me)refr
 $('#offline').textContent="You're offline. Your shoot keeps going and will be here when you're back.";
 $('#set-count').textContent=THEMES.length;renderChips();renderGrid();renderCounts();
 boot();
+
+/* a short burst of confetti in the brand colours, for the first photo ever */
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('canvas');c.className='confetti';document.body.append(c);
+  const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,Hh=innerHeight;c.width=W*dpr;c.height=Hh*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
+  const cols=['#ff99b7','#67c1dc','#ffd84d','#ffffff','#d63f74'];const ps=Array.from({length:140},()=>({x:W/2+(Math.random()-.5)*60,y:Hh*.35,vx:(Math.random()-.5)*11,vy:-Math.random()*12-4,r:Math.random()*6+4,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.3}));
+  let f=0;const step=()=>{x.clearRect(0,0,W,Hh);ps.forEach(p=>{p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-f/110);x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<120)requestAnimationFrame(step);else c.remove()};step()}
