@@ -7,6 +7,8 @@ export async function babyBusiness() {
   const digits = (s.phone || "").replace(/\D/g, "");
   return {
     brand: "Baby Shoot",
+    owner: "MakeMyApp",
+    ownerSite: "makemyapp.co",
     legalName: s.legalName || "",
     gstin: s.gstin || "",
     address: s.address || "",

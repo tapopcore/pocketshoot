@@ -8,10 +8,11 @@ type Biz = Awaited<ReturnType<typeof babyBusiness>>;
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const UPDATED = "27 November 2026";
 
-function who(b: Biz) { return b.legalName ? `${esc(b.legalName)} ("we", "us"), which runs Baby Shoot` : `Baby Shoot ("we", "us")`; }
+function who(b: Biz) { return b.legalName ? `${esc(b.legalName)}, trading as ${esc(b.owner)} ("we", "us"), which runs Baby Shoot` : `Baby Shoot ("we", "us")`; }
 function contactLines(b: Biz) {
   return [
-    b.legalName && `<b>${esc(b.legalName)}</b>`,
+    `<b>Baby Shoot by ${esc(b.owner)}</b>`,
+    b.legalName && esc(b.legalName),
     b.address && `<span style="white-space:pre-line">${esc(b.address)}</span>`,
     b.gstin && `GSTIN ${esc(b.gstin)}`,
     b.email && `Email: <a href="mailto:${esc(b.email)}">${esc(b.email)}</a>`,
@@ -105,7 +106,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
 <h1>${p.title}</h1>${page !== "contact" && page !== "pricing" ? `<p class="upd">Last updated ${UPDATED}</p>` : ""}
 ${p.body(b, packs)}
 <footer><nav><a href="/app">Open Baby Shoot</a><a href="/pricing">Prices</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a><a href="/delivery">Delivery</a><a href="/contact">Contact</a></nav>
-© 2026 ${esc(b.legalName || "Baby Shoot")}.${b.legalName ? ` Baby Shoot is a product of ${esc(b.legalName)}.` : ""}</footer>
+© 2026 ${esc(b.legalName || b.owner)}. Baby Shoot is a product of <a href="https://${esc(b.ownerSite)}" target="_blank" rel="noopener">${esc(b.owner)}</a>.</footer>
 </main></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, s-maxage=300" } });
 }
