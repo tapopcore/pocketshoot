@@ -179,16 +179,25 @@ html.veil .ph img{filter:blur(26px) saturate(.6)}
 .ticker .it .st{color:var(--gold);letter-spacing:1px}
 .ticker .it q{font:italic 450 17px/1 var(--serif);font-variation-settings:"SOFT" 100;color:var(--ink);quotes:"\201C" "\201D"}
 .ticker .it b{font-weight:600;color:var(--ink-3);font-size:13.5px}
-.trust{padding:28px 0;background:linear-gradient(180deg,var(--paper),#fff)}
-.trust .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.badge{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 18px;box-shadow:0 10px 30px -22px rgba(60,30,20,.35);transition:transform .35s var(--spring),box-shadow .3s}
-.badge:hover{transform:translateY(-3px);box-shadow:0 18px 36px -22px rgba(60,30,20,.45)}
-.badge .bi{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--pink-soft);color:var(--pink-deep)}
-.badge:nth-child(even) .bi{background:var(--blue-soft);color:var(--blue-deep)}
-.badge .bi svg{width:22px;height:22px}
-.badge b{display:block;font:700 15.5px/1.2 var(--sans);color:var(--ink);letter-spacing:-.01em}
-.badge small{display:block;margin-top:4px;font-size:13px;line-height:1.35;color:var(--ink-2)}
-@media(max-width:900px){.trust .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.badge{flex-direction:column;align-items:flex-start;gap:12px;padding:16px;border-radius:18px}.badge .bi{width:40px;height:40px;border-radius:12px}.badge .bi svg{width:20px;height:20px}.badge b{font-size:15px}.badge small{font-size:12.5px}}
+.tagband{padding:44px 0 40px;background:radial-gradient(60% 120% at 10% 0%,var(--pink-soft),transparent 60%),radial-gradient(60% 120% at 90% 100%,var(--blue-soft),transparent 60%),var(--paper);overflow:hidden}
+.tags{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px;padding:0 14px}
+.tag{--band:var(--pink);--band-2:#ffc2d4;position:relative;transform:rotate(var(--r,0deg)) translateY(26px);opacity:0;transition:transform .9s var(--spring),opacity .5s var(--ease)}
+.tags.in .tag{opacity:1;transform:rotate(var(--r,0deg))}
+.tag:nth-child(1){--r:-2.2deg}.tag:nth-child(2){--r:1.6deg;--band:var(--blue);--band-2:#b9e3ef}.tag:nth-child(3){--r:-1.2deg}.tag:nth-child(4){--r:2deg;--band:var(--blue);--band-2:#b9e3ef}
+.tags.in .tag:nth-child(2){transition-delay:.1s}.tags.in .tag:nth-child(3){transition-delay:.2s}.tags.in .tag:nth-child(4){transition-delay:.3s}
+.tag:hover{transform:rotate(0) translateY(-3px)!important}
+.tag::before{content:"";position:absolute;left:-22px;right:-22px;top:50%;height:30px;margin-top:-15px;border-radius:8px;z-index:0;
+  background:radial-gradient(circle,rgba(255,255,255,.95) 0 2.6px,transparent 3.2px) 8px 50%/16px 16px repeat-x,linear-gradient(180deg,var(--band-2),var(--band));box-shadow:inset 0 -2px 0 rgba(0,0,0,.06)}
+.tag .card{position:relative;z-index:1;display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:14px 16px 14px 14px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 16px 30px -18px rgba(70,35,25,.45);border:1px solid rgba(0,0,0,.05)}
+.tag .snap{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f1ece4 55%,#ddd4c5);box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 6px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.12);display:grid;place-items:center;color:var(--band)}
+.tag:nth-child(odd) .snap{color:var(--pink-deep)}.tag:nth-child(even) .snap{color:var(--blue-deep)}
+.tag .snap svg{width:14px;height:14px}
+.tag .txt{min-width:0;flex:1}
+.tag .no{display:flex;justify-content:space-between;font:700 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);padding-bottom:7px;margin-bottom:7px;border-bottom:1.5px dashed var(--line-2)}
+.tag b{display:block;font:600 18px/1.1 var(--serif);font-variation-settings:"SOFT" 100;letter-spacing:-.015em;color:var(--ink)}
+.tag i{display:block;margin-top:3px;font:italic 450 14px/1.3 var(--serif);font-variation-settings:"SOFT" 100,"WONK" 1;color:var(--ink-2)}
+@media(max-width:1180px){.tags{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 26px}}
+@media(max-width:560px){.tags{grid-template-columns:1fr;gap:22px;padding:0 18px}.tag::before{left:-40px;right:-40px}.tag .card{padding:12px 14px}}
 
 /* versus */
 .vs{background:var(--ink);color:#f3ede3;overflow:hidden}
@@ -408,12 +417,12 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
 </div></section>
 
 <div class="ticker" id="ticker" hidden><div class="track" id="ticker-track"></div></div>
-<section class="trust" id="facts" aria-label="Why parents trust Baby Shoot"><div class="wrap grid">
-  <div class="badge"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a7 7 0 0 1 14 0c0 5.6-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/></svg></span><div><b>Made in India</b><small>Built in Delhi by MakeMyApp</small></div></div>
-  <div class="badge"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><div><b>Private by default</b><small>Never sold or used to train AI</small></div></div>
-  <div class="badge"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><b>Secure payments</b><small>UPI and cards via Razorpay</small></div></div>
-  <div class="badge"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/></svg></span><div><b>GST invoice</b><small>On every single purchase</small></div></div>
-</div></section>
+<section class="tagband" id="facts" aria-label="Why parents trust Baby Shoot"><div class="wrap"><div class="tags">
+  <div class="tag"><div class="card"><span class="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a7 7 0 0 1 14 0c0 5.6-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/></svg></span><div class="txt"><span class="no"><span>Baby Shoot</span><span>No. 01</span></span><b>Made in India</b><i>built with care in Delhi</i></div></div></div>
+  <div class="tag"><div class="card"><span class="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><div class="txt"><span class="no"><span>Baby Shoot</span><span>No. 02</span></span><b>Private by default</b><i>never sold or used for AI</i></div></div></div>
+  <div class="tag"><div class="card"><span class="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></span><div class="txt"><span class="no"><span>Baby Shoot</span><span>No. 03</span></span><b>Secure payments</b><i>UPI and cards, Razorpay</i></div></div></div>
+  <div class="tag"><div class="card"><span class="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span><div class="txt"><span class="no"><span>Baby Shoot</span><span>No. 04</span></span><b>GST invoice</b><i>with every purchase</i></div></div></div>
+</div></div></section>
 
 <section class="vs"><div class="wrap">
   <div class="head rv-in"><span class="kick">The studio way vs your way</span><h2>Skip the ₹25,000 studio. <em>Keep the photos.</em></h2><p class="lede">A studio shoot comes in the hardest weeks of your life. Baby Shoot fits into a nap.</p></div>
@@ -585,7 +594,7 @@ function count(el){var to=+el.dataset.count,pre=el.dataset.pre||'',post=el.datas
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var t=e.target;t.classList.add('in');
   if(t.matches('[data-in]')){$$('li',t).forEach(function(l,i){l.style.transitionDelay=(.25+i*.12)+'s'});var c=$('[data-count]',t);if(c)count(c)}
   io.unobserve(t)})},{threshold:.2});
-$$('.rv-in,[data-in],#fan').forEach(function(el){io.observe(el)});
+$$('.rv-in,[data-in],#fan,.tags').forEach(function(el){io.observe(el)});
 $$('.packs .pk').forEach(function(el,i){el.style.transitionDelay=(i*.08)+'s'});
 
 /* how it works: one phone, three screens */
