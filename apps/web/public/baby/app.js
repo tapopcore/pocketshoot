@@ -169,20 +169,20 @@ function renderGrid(){
 /* offers at the top of the studio, sliding on their own */
 let heroT=null;
 function renderHero(){
-  const tr=$('#hero-track');if(!tr)return;const name=S.baby.name||'your baby';const pics=ids=>`<div class="pics" aria-hidden="true">${ids.map(i=>`<img src="${IMG[i]}" alt="">`).join('')}</div>`;
-  const sp=()=>Array.from({length:5},(_,i)=>`<i class="spark" style="left:${8+i*17}%;top:${10+(i*37)%70}%;animation-delay:${i*.5}s"></i>`).join('');
-  const p15=priceRupees(15),studio=STUDIO_15;const cards=[];
-  const arrow='<svg><use href="#i-back"/></svg>';
-  if(S.freeLeft)cards.push(`<div class="hcard h-free">${sp()}${pics(['krishna','balloon','marigold'])}<span class="k">First photo free</span><h3>One studio photo of ${esc(name)}, on us</h3><div class="hrow"><button class="go" data-hero="free">Pick a set ${arrow}</button></div></div>`);
-  else if(S.balance>0)cards.push(`<div class="hcard h-free">${sp()}${pics(['paper-moon','flower-nest','teddy'])}<span class="k">Ready to use</span><h3>${S.balance} paid photo${S.balance>1?'s':''} waiting for ${esc(name)}</h3><div class="hrow"><button class="go" data-hero="free">Pick sets ${arrow}</button></div></div>`);
-  cards.push(`<div class="hcard h-deal">${pics(['diwali','lotus','rose-heart'])}<span class="k">Save ${rupee(studio-p15)}</span><h3>15 photos for ${rupee(p15)}</h3><span class="line"><span class="strike">${rupee(studio)} at a studio</span></span><div class="hrow"><button class="go" data-hero="plans">See plans ${arrow}</button></div></div>`);
-  cards.push(`<div class="hcard h-how"><span class="k">How it works</span><h3>A studio shoot without leaving home</h3><div class="steps3"><span><b>1</b>Add photos</span><span><b>2</b>Pick sets</span><span><b>3</b>Get photos</span></div></div>`);
+  const tr=$('#hero-track');if(!tr)return;const name=S.baby.name||'your baby';
+  const art=id=>`<div class="art" aria-hidden="true"><img src="${IMG[id]}" alt=""></div>`;
+  const sp=()=>[[50,18],[62,70],[56,42]].map(([l,t],i)=>`<i class="spark" style="left:${l}%;top:${t}%;animation-delay:${i*.7}s"></i>`).join('');
+  const p15=priceRupees(15),studio=STUDIO_15;const cards=[];const arrow='<svg><use href="#i-back"/></svg>';
+  if(S.freeLeft)cards.push(`<div class="hcard h-free">${art('marigold')}${sp()}<span class="k">First photo free</span><h3>One studio photo of ${esc(name)}, on us</h3><div class="hrow"><button class="go" data-hero="free">Pick a set ${arrow}</button></div></div>`);
+  else if(S.balance>0)cards.push(`<div class="hcard h-free">${art('paper-moon')}${sp()}<span class="k">Ready to use</span><h3>${S.balance} paid photo${S.balance>1?'s':''} waiting</h3><div class="hrow"><button class="go" data-hero="free">Pick sets ${arrow}</button></div></div>`);
+  cards.push(`<div class="hcard h-deal">${art('rose-heart')}<span class="k">Save ${rupee(studio-p15)}</span><h3>15 photos for ${rupee(p15)}</h3><span class="sub"><s>${rupee(studio)}</s> at a studio</span><div class="hrow"><button class="go" data-hero="plans">See plans ${arrow}</button></div></div>`);
+  cards.push(`<div class="hcard h-how"><span class="k">How it works</span><h3>A studio shoot, from your sofa</h3><div class="steps3"><span><b>1</b>Add photos</span><span><b>2</b>Pick sets</span><span><b>3</b>Get photos</span></div></div>`);
   tr.innerHTML=cards.join('');$('#hero-dots').innerHTML=cards.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('');
   tr.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{if(b.dataset.hero==='plans'){renderPrices();openSheet('prices');return}setMode('one');scrollToSets()});
-  const dots=()=>{const w=tr.firstElementChild?.offsetWidth+12||1;const k=Math.round(tr.scrollLeft/w);$$('#hero-dots i').forEach((d,i)=>d.classList.toggle('on',i===k));return k};
+  const dots=()=>{const w=tr.firstElementChild?.offsetWidth+28||1;const k=Math.round(tr.scrollLeft/w);$$('#hero-dots i').forEach((d,i)=>d.classList.toggle('on',i===k));return k};
   tr.onscroll=()=>{clearTimeout(tr.__t);tr.__t=setTimeout(dots,60)};
   clearInterval(heroT);let paused=false;tr.ontouchstart=()=>{paused=true};tr.onpointerdown=()=>{paused=true};
-  heroT=setInterval(()=>{if(paused||$('#studio').hidden||document.hidden)return;const w=tr.firstElementChild.offsetWidth+12;const k=(dots()+1)%cards.length;tr.scrollTo({left:k*w,behavior:'smooth'})},5200);
+  heroT=setInterval(()=>{if(paused||$('#studio').hidden||document.hidden)return;const w=tr.firstElementChild.offsetWidth+28;const k=(dots()+1)%cards.length;tr.scrollTo({left:k*w,behavior:'smooth'})},5200);
 }
 function toggle(id){
   if(S.mode==='one'){S.pick=S.pick===id?null:id}
