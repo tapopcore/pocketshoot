@@ -13,3 +13,7 @@ create table if not exists public.baby_reviews (
 );
 alter table public.baby_reviews enable row level security;
 create index if not exists baby_reviews_approved_idx on public.baby_reviews (approved, created_at desc);
+
+-- One review per account, from the app. can_show records the parent's consent to show it publicly.
+alter table public.baby_reviews add column if not exists organization_id uuid unique, add column if not exists can_show boolean not null default false;
+alter table public.baby_reviews alter column name drop not null;

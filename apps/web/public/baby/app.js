@@ -513,8 +513,16 @@ async function savePhotos(list){if(!list.length){toast('No photos yet');return}
   try{const files=[];for(const p of list)files.push(await fileFor(p));
     if(files.length>1&&!(navigator.canShare&&navigator.canShare({files}))){const z=await zipOf(files);download(z)}else if(files.length===1)download(files[0]);
     else{try{await navigator.share({files});return}catch(e){if(e.name==='AbortError')return;download(await zipOf(files))}}
-    toast(list.length>1?`${list.length} photos saved`:'Saved in full quality')}catch(e){toast("Couldn't save. Check your internet and try again.")}}
+    toast(list.length>1?`${list.length} photos saved`:'Saved in full quality');askReview()}catch(e){toast("Couldn't save. Check your internet and try again.")}}
 const saveMany=savePhotos;
+/* Ask for a review once, right after a parent saves a photo they liked enough to keep. Reviews are checked before they appear on the site. */
+let rvStars=0;
+function askReview(){const k='bs-review:'+S.email;if(!S.email||store.get(k))return;store.set(k,'1');setTimeout(()=>{if($('.sheet.on'))return;openSheet('review')},1800)}
+(function(){const st=$('#rv-stars');if(!st)return;const ok=()=>{$('#rv-send').disabled=!(rvStars&&$('#rv-body').value.trim().length>=10)};
+  st.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rvStars=+b.dataset.v;st.querySelectorAll('button').forEach(x=>{const on=+x.dataset.v<=rvStars;x.classList.toggle('on',on);x.setAttribute('aria-checked',String(+x.dataset.v===rvStars))});ok()});
+  $('#rv-body').addEventListener('input',ok);
+  $('#rv-send').onclick=async()=>{const b=$('#rv-send');b.disabled=true;try{await api('/api/b/review',{method:'POST',body:{rating:rvStars,body:$('#rv-body').value.trim(),name:$('#rv-name').value.trim(),city:$('#rv-city').value.trim(),show:$('#rv-ok').checked}});closeSheets();toast('Thank you. That really helps.')}catch(e){b.disabled=false;toast("Couldn't send. Try again.")}};
+})();
 let zipLib=null;function zipOf(files){if(!zipLib)zipLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
   return zipLib.then(async()=>{const z=new JSZip();files.forEach(f=>z.file(f.name,f));const b=await z.generateAsync({type:'blob'});return new File([b],`${(S.baby.name||'baby').replace(/[^\w-]+/g,'-').toLowerCase()}-shoot.zip`,{type:'application/zip'})})}
 async function sharePhotos(list,wa){if(!list.length)return;try{const files=[];for(const p of list)files.push(await fileFor(p));

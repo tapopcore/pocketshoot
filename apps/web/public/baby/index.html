@@ -110,6 +110,14 @@ h1,h2,h3,p{margin:0}
 
 /* Baby details */
 .field{display:flex;flex-direction:column;gap:10px;font-weight:650;font-size:14px}
+.rv-stars{display:flex;gap:6px}
+.rv-stars button{width:48px;height:48px;border:0;background:none;font-size:34px;line-height:1;color:var(--line);cursor:pointer;padding:0;transition:transform .15s,color .15s}
+.rv-stars button.on{color:#e9a23b}.rv-stars button:active{transform:scale(.88)}
+.field textarea{border-radius:16px;border:0;box-shadow:inset 0 0 0 1.5px var(--line);background:var(--paper);color:var(--ink);font:500 16px/1.45 var(--text);padding:14px 16px;resize:none}
+.field textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--brand-line)}
+.rv-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.rv-row .field{min-width:0}.rv-row .field input{height:52px;min-width:0;width:100%;box-sizing:border-box}
+.rv-ok{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink-2)}.rv-ok input{-webkit-appearance:checkbox;appearance:auto;width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--brand-deep)}
+
 .field input{height:58px;border-radius:16px;border:0;box-shadow:inset 0 0 0 1.5px var(--line);background:var(--paper);color:var(--ink);font:500 18px var(--text);padding:0 18px}
 .field input:focus,.field input:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--brand-line)}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -937,6 +945,18 @@ a.row{text-decoration:none;color:inherit}
   <div class="sheet" id="sheet-doc" role="dialog" aria-modal="true" aria-labelledby="doc-h">
     <div class="grab"></div><button class="sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button>
     <div class="body gut"><h3 id="doc-h"></h3><div class="doc" id="doc-b"></div><button class="btn soft" data-close>Close</button></div>
+  </div>
+
+  <div class="sheet" id="sheet-review" role="dialog" aria-modal="true" aria-labelledby="rv-h">
+    <div class="grab"></div><button class="sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button>
+    <div class="body gut">
+      <div><h3 id="rv-h">How did we do?</h3><p class="muted" style="margin-top:6px;font-size:15px">Your words help other parents decide. It takes a few seconds.</p></div>
+      <div class="rv-stars" id="rv-stars" role="radiogroup" aria-label="Your rating"><button type="button" role="radio" data-v="1" aria-label="1 star">★</button><button type="button" role="radio" data-v="2" aria-label="2 stars">★</button><button type="button" role="radio" data-v="3" aria-label="3 stars">★</button><button type="button" role="radio" data-v="4" aria-label="4 stars">★</button><button type="button" role="radio" data-v="5" aria-label="5 stars">★</button></div>
+      <label class="field">What did you think of your photos?<textarea id="rv-body" rows="3" maxlength="600" placeholder="For example, which set you loved and how close it looked to your baby"></textarea></label>
+      <div class="rv-row"><label class="field">Your first name<input id="rv-name" maxlength="40" autocomplete="given-name"></label><label class="field">City<input id="rv-city" maxlength="40" autocomplete="address-level2"></label></div>
+      <label class="rv-ok"><input type="checkbox" id="rv-ok" checked><span>Baby Shoot can show my review, first name and city on baby-shoot.com</span></label>
+      <button class="btn main" id="rv-send" disabled>Send review</button>
+    </div>
   </div>
 
   <div class="sheet" id="sheet-confirm" role="alertdialog" aria-modal="true" aria-labelledby="cf-h">
