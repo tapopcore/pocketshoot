@@ -566,7 +566,7 @@ a.row{text-decoration:none;color:inherit}
 .sec-h span{font-size:13px;color:var(--ink-3)}
 .badge-new{position:absolute;left:8px;bottom:8px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.92);font-size:11px;font-weight:800;color:#c22f63;letter-spacing:.02em}
 /* tiles arrive softly as they scroll in */
-.tile.rv{opacity:0;transform:translateY(14px)}
+.tile.rv{opacity:0;transform:scale(.96)}
 .tile.rv.in{opacity:1;transform:none;transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
 .tile[aria-pressed="true"] .pick{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
@@ -607,6 +607,10 @@ a.row{text-decoration:none;color:inherit}
 /* confetti for the first photo */
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
 @media (prefers-reduced-motion: reduce){.hcard::before,.spark{animation:none;display:none}.tile.rv{opacity:1;transform:none}}
+
+/* horizontal strips move sideways only: no vertical wobble while scrolling the page */
+.rail-row,.hero-track,.chips,.mixstrip{overflow-y:hidden!important;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.rail-row{padding-block:4px}
 .pending-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--brand-deep);margin-right:6px;animation:breathe 1.2s infinite}
 </style>
 </head><body>
