@@ -640,6 +640,16 @@ a.row{text-decoration:none;color:inherit}
 .tabs{margin-top:0}
 .tabs button{height:46px;gap:1px;font-size:11px}
 .tabs button svg{width:20px;height:20px}
+
+/* images that are still loading never show a broken icon or their alt text */
+#app img:not([src]),#app img[src=""]{opacity:0}
+.up,.ph-btn,.tray,.r-frame{background:linear-gradient(110deg,var(--sheet) 35%,color-mix(in srgb,var(--sheet) 60%,#fff) 50%,var(--sheet) 65%);background-size:250% 100%;animation:sweep 1.6s linear infinite}
+.up:has(img[src]),.ph-btn.real:has(img[src]){animation:none;background:var(--sheet)}
+/* a photo still being made in Shoots */
+.ph-btn.making{position:relative;overflow:hidden;width:100%;aspect-ratio:var(--ar,4/5);cursor:pointer;animation:none;background:var(--sheet)}
+.ph-btn.making img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(10px) saturate(.5);opacity:.55;transform:scale(1.08)}
+.ph-btn.making::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 66%);background-size:250% 100%;animation:sweep 2.4s ease-in-out infinite}
+.ph-btn.making .mk{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:2;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.9);font-size:11.5px;font-weight:700;color:#1c1b18;white-space:nowrap}
 .pending-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--brand-deep);margin-right:6px;animation:breathe 1.2s infinite}
 </style>
 </head><body>

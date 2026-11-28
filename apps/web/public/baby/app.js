@@ -28,11 +28,20 @@ function tagOf(n){if(covered(n))return n===1&&S.freeLeft?'Free':(n===1?'1 of you
 
 /* ---------- server ---------- */
 class ApiErr extends Error{constructor(m,status,code){super(m);this.status=status;this.code=code}}
-async function token(){if(!S.sb)return null;const {data}=await S.sb.auth.getSession();S.token=data.session?.access_token||null;return S.token}
+/* The sign-in key is kept in memory. Asking the library each time can wait on a lock shared by every open tab. */
+function withTimeout(p,ms){return Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))])}
+async function token(){if(!S.sb)return null;
+  const exp=S.session?.expires_at?S.session.expires_at*1000:0;
+  if(S.token&&exp-Date.now()>60000)return S.token;
+  const res=await withTimeout(S.sb.auth.getSession(),8000);
+  if(res&&res.data){S.session=res.data.session;S.token=res.data.session?.access_token||null}
+  return S.token}
 async function api(path,o={}){
   const t=await token();const h={'Authorization':'Bearer '+t};let body=o.form;
   if(o.body!==undefined){h['Content-Type']='application/json';body=JSON.stringify(o.body)}
-  let r;try{r=await fetch(path,{method:o.method||(body?'POST':'GET'),headers:h,body})}catch(e){throw new ApiErr("Couldn't reach Baby Shoot. Check your internet and try again.",0,'offline')}
+  const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),o.timeout||45000);
+  let r;try{r=await fetch(path,{method:o.method||(body?'POST':'GET'),headers:h,body,signal:ac.signal})}catch(e){clearTimeout(tm);throw new ApiErr(e.name==='AbortError'?'That took too long. Please try again.':"Couldn't reach Baby Shoot. Check your internet and try again.",0,e.name==='AbortError'?'timeout':'offline')}
+  clearTimeout(tm);
   const j=await r.json().catch(()=>({}));
   if(r.status===401){signedOut();throw new ApiErr('Please sign in again.',401)}
   if(!r.ok)throw new ApiErr(j.error||'Something went wrong. Please try again.',r.status,j.code);
@@ -51,8 +60,8 @@ async function boot(){
   let cfg=null;for(let i=0;i<3&&!cfg;i++){try{const r=await fetch('/api/b/config');if(r.ok)cfg=await r.json()}catch(e){await sleep(800)}}
   if(!cfg){bootDone();show('welcome');toast("Couldn't reach Baby Shoot. Check your internet.");return}
   S.cfg=cfg;applyBusiness();
-  S.sb=supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'bs-auth'}});
-  S.sb.auth.onAuthStateChange((ev,session)=>{S.token=session?.access_token||null;if(ev==='SIGNED_IN'&&!S.me)load();if(ev==='SIGNED_OUT')signedOut()});
+  S.sb=supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'bs-auth',lock:async(_n,_t,fn)=>await fn()}});
+  S.sb.auth.onAuthStateChange((ev,session)=>{S.session=session;S.token=session?.access_token||null;if(ev==='SIGNED_IN'&&!S.me)load();if(ev==='SIGNED_OUT')signedOut()});
   const {data}=await S.sb.auth.getSession();
   if(location.search.includes('error_description')){const m=new URLSearchParams(location.search).get('error_description');history.replaceState(null,'','/');toast(m||"Sign-in didn't work. Try again.")}
   if(data.session){await load()}else{bootDone();show('welcome')}
@@ -280,11 +289,13 @@ $('#ph-go').onclick=()=>{const ids=S.after==='one'?[S.pick]:[...S.mix];if(!cover
 async function startShoot(ids,btn){
   S.celebrate=!S.shoots.some(x=>x.baby_photos.some(p=>p.status==='done'));
   if(btn){btn.disabled=true;btn.classList.add('busy');btn.textContent='Starting your shoot'}
-  try{const r=await api('/api/b/shoots',{body:{themeIds:ids,shape:S.shape,refIds:S.refs.slice(0,5)}});
+  const slow=btn&&setTimeout(()=>{btn.textContent='Still starting…'},8000);
+  try{const r=await api('/api/b/shoots',{body:{themeIds:ids,shape:S.shape,refIds:S.refs.slice(0,5)},timeout:40000});clearTimeout(slow);
     S.balance=Math.max(0,S.balance-ids.length);S.freeLeft=false;
     const shoot={id:r.id,shape:S.shape,status:'running',created_at:new Date().toISOString(),baby_photos:ids.map((t,i)=>({id:'tmp'+i,idx:i,theme_id:t,status:'queued'}))};
     S.shoots.unshift(shoot);busy=false;closeSheets('force');develop(shoot);watchShoot(r.id);sync();
-  }catch(e){
+  }catch(e){clearTimeout(slow);
+    if(e.code==='timeout'){await refreshMe();const fresh=S.shoots.find(x=>Date.now()-new Date(x.created_at).getTime()<120000&&x.status==='running');if(fresh){busy=false;closeSheets('force');develop(fresh);watchShoot(fresh.id);return}}
     if(btn){btn.classList.remove('busy');btn.disabled=false;renderUps()}
     if(e.code==='needs_payment'){await refreshMe();openPay(ids);return}
     if(e.code==='no_photos'){S.refs=[];renderUps()}
@@ -366,8 +377,8 @@ let devFacts=null;
 function stopFacts(){devFacts&&devFacts.stop();devFacts=null}
 const STEPS=['Laying out the set','Lighting from the side','Wrapping and styling','Keeping the face true','Developing'];
 let devId=null,devT0=0,stepT=null;
-function develop(shoot){
-  devId=shoot.id;devT0=Date.now();const ph=shoot.baby_photos;const n=ph.length,one=n===1,shape=shoot.shape;
+function develop(shoot,o={}){
+  devId=shoot.id;devT0=o.resume?new Date(shoot.created_at).getTime():Date.now();const ph=shoot.baby_photos;const n=ph.length,one=n===1,shape=shoot.shape;
   $('#d-acts').hidden=true;$('#d-btn').hidden=false;renderShoots();
   const st=$('#d-stage');st.style.setProperty('--ar',AR[shape]);st.dataset.shape=shape;st.style.maxWidth=shape==='9:16'&&one?'300px':'';st.style.marginInline='auto';
   $('#d-tag').textContent=one?'Your photo':`${n} photos`;
@@ -405,7 +416,8 @@ async function watchShoot(id){
   try{for(let i=0;i<400;i++){await sleep(document.hidden?Math.max(wait,8000):wait);
       let r;try{r=await api(`/api/b/shoots/${id}`)}catch(e){if(e.status===401||e.status===404)return;wait=Math.min(wait*1.5,15000);continue}
       wait=3000;const shoot=r.shoot;const k=S.shoots.findIndex(s=>s.id===id);if(k>=0)S.shoots[k]=shoot;else S.shoots.unshift(shoot);
-      updateDevelop(shoot);if(!$('#shoots').hidden)renderShoots();
+      const sig=shoot.baby_photos.map(p=>p.id+p.status+(p.remade?1:0)).join('|');const changed=sig!==S['sig'+id];S['sig'+id]=sig;
+      updateDevelop(shoot);if(changed&&!$('#shoots').hidden)renderShoots();
       if(S.view&&S.view.shoot.id===id){S.view.shoot=shoot}
       const pending=shoot.baby_photos.some(p=>p.status==='queued'||p.status==='running');
       if(!pending){renderShoots();finished(shoot);return}}
@@ -522,10 +534,11 @@ function renderShoots(){
   list.forEach(m=>{const done=doneOf(m),pend=m.baby_photos.filter(p=>p.status==='queued'||p.status==='running');const n=done.length+pend.length;const c=document.createElement('section');c.className='shoot-card';
     const first=m.baby_photos[0];
     c.innerHTML=`<div class="sc-head"><b>${m.baby_photos.length===1?esc(byId(first.theme_id).name):'Full shoot'}</b><span>${pend.length?`<i class="pending-dot"></i>${done.length} of ${n} ready`:`${n} photo${n>1?'s':''}`} · ${SHAPE_NAME[m.shape]} · ${dayOf(m.created_at)}, ${timeOf(m.created_at)}</span></div>
-    <div class="strip" data-shape="${m.shape}" style="--ar:${AR[m.shape]}">${done.map((p,i)=>`<button class="ph-btn real" data-i="${i}" aria-label="Open ${esc(byId(p.theme_id).name)}"><img alt="" data-pid="${p.id}"><span class="ex" aria-hidden="true"><svg><use href="#i-expand"/></svg></span></button>`).join('')}${pend.map(p=>`<div class="ph-btn" aria-label="Still making"><div class="fillw" aria-hidden="true"><img src="${IMG[p.theme_id]}" alt=""></div><img src="${IMG[p.theme_id]}" alt="" style="opacity:.35;filter:blur(6px)"></div>`).join('')}</div>
+    <div class="strip" data-shape="${m.shape}" style="--ar:${AR[m.shape]}">${done.map((p,i)=>`<button class="ph-btn real" data-i="${i}" aria-label="Open ${esc(byId(p.theme_id).name)}"><img alt="" data-pid="${p.id}"><span class="ex" aria-hidden="true"><svg><use href="#i-expand"/></svg></span></button>`).join('')}${pend.map(p=>`<button class="ph-btn making" type="button" aria-label="${esc(byId(p.theme_id).name)}, still being made. Open progress"><img src="${IMG[p.theme_id]}" alt=""><span class="mk">Making…</span></button>`).join('')}</div>
     ${done.length?`<div class="sc-acts"><button class="btn soft" data-act="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11m0 0-4-4m4 4 4-4"/><path d="M4.5 15v2.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15"/></svg>${done.length>1?`Save all ${done.length}`:'Save'}</button><button class="btn soft" data-act="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 19.8l1.2-3.9A8 8 0 1 1 8.3 18.7z"/><path d="M9.2 8.6c.3 2.9 2.4 5.2 5.6 6l1-1.3-1.8-1-.8.8c-1.2-.5-2.1-1.4-2.6-2.6l.8-.8-1-1.8z" stroke-width="1.4"/></svg>WhatsApp</button></div>`:''}`;
     c.querySelectorAll('img[data-pid]').forEach(im=>{const p=done.find(x=>x.id===im.dataset.pid);setImg(im,photoPath(im.dataset.pid,500,p?.remade?(p.kept||'new'):null))});
-    c.querySelectorAll('button.ph-btn').forEach(b=>b.onclick=()=>openPhoto(m,+b.dataset.i,'shoots'));
+    c.querySelectorAll('button.ph-btn:not(.making)').forEach(b=>b.onclick=()=>openPhoto(m,+b.dataset.i,'shoots'));
+    c.querySelectorAll('button.ph-btn.making').forEach(b=>b.onclick=()=>{develop(m,{resume:true});watchShoot(m.id);updateDevelop(m)});
     c.querySelector('[data-act="save"]')?.addEventListener('click',()=>savePhotos(done));
     c.querySelector('[data-act="share"]')?.addEventListener('click',()=>sharePhotos(done,true));
     L.append(c)});
