@@ -146,7 +146,7 @@ function matches(t){if(S.fam!=='All'&&t.fam!==S.fam)return false;if(S.cam&&t.cam
   if(S.q){const hay=norm(t.name+' '+t.fam+' '+t.blurb+' '+(CAM[t.cam]||''));return norm(S.q).split(/\s+/).filter(Boolean).every(w=>hay.includes(w))}return true}
 function browsing(){return S.fam==='All'&&!S.cam&&!S.q}
 function renderChips(){const c=$('#chips');c.innerHTML='';
-  FAMS.forEach(f=>{const n=f==='All'?THEMES.length:THEMES.filter(t=>t.fam===f).length;const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',String(f===S.fam));b.innerHTML=`${f}<em>${n}</em>`;b.onclick=()=>{S.fam=f;renderChips();renderGrid();scrollToSets()};c.append(b)});
+  FAMS.forEach(f=>{const n=f==='All'?THEMES.length:THEMES.filter(t=>t.fam===f).length;const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',String(f===S.fam));b.textContent=f;b.onclick=()=>{S.fam=f;renderChips();renderGrid();scrollToSets()};c.append(b)});
   const sep=document.createElement('i');sep.className='sep';c.append(sep);
   ANGLES.forEach(([k,l])=>{const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',String(S.cam===k));b.textContent=l;b.onclick=()=>{S.cam=S.cam===k?'':k;renderChips();renderGrid();scrollToSets()};c.append(b)})}
 function scrollToSets(){const sc=$('#studio-scroll'),h=$('#chips');sc.scrollTo({top:Math.max(0,h.offsetTop-70),behavior:'smooth'})}
@@ -244,7 +244,7 @@ $('#go').onclick=()=>{if(S.mode==='shoot'&&S.mix.length<S.count){const before=S.
 /* ---------- full-screen set viewer ---------- */
 let vIndex=0;
 function openViewer(id){const s=$('#slides');if(!s.childElementCount)THEMES.forEach(t=>{const d=document.createElement('div');d.className='slide';d.innerHTML=`<img src="${IMG[t.id]}" alt="${esc(t.name)}, example photo" loading="lazy">`;s.append(d)});show('viewer');vIndex=THEMES.findIndex(t=>t.id===id);requestAnimationFrame(()=>{s.scrollLeft=vIndex*s.clientWidth;syncViewer()})}
-function syncViewer(){const s=$('#slides');vIndex=Math.max(0,Math.min(THEMES.length-1,Math.round(s.scrollLeft/Math.max(1,s.clientWidth))));const t=THEMES[vIndex];$('#counter').textContent=`${vIndex+1} of ${THEMES.length}`;$('#v-name').textContent=t.name;$('#v-blurb').textContent=t.blurb+'. Example photo.';$('#v-meta').textContent=`${t.fam} · ${CAM[t.cam]||''}`;$('#v-choose').textContent=S.mode==='one'?'Choose this set':(S.mix.includes(t.id)?'In your shoot':'Add to my shoot')}
+function syncViewer(){const s=$('#slides');vIndex=Math.max(0,Math.min(THEMES.length-1,Math.round(s.scrollLeft/Math.max(1,s.clientWidth))));const t=THEMES[vIndex];$('#counter').textContent=t.fam;$('#v-name').textContent=t.name;$('#v-blurb').textContent=t.blurb+'. Example photo.';$('#v-meta').textContent=`${t.fam} · ${CAM[t.cam]||''}`;$('#v-choose').textContent=S.mode==='one'?'Choose this set':(S.mix.includes(t.id)?'In your shoot':'Add to my shoot')}
 $('#slides').addEventListener('scroll',()=>{clearTimeout(window.__v);window.__v=setTimeout(syncViewer,60)},{passive:true});
 $('#v-choose').onclick=()=>{const id=THEMES[vIndex].id;if(S.mode==='one')S.pick=id;else if(!S.mix.includes(id)){if(S.mix.length>=S.count)S.mix.pop();S.mix.push(id)}show('studio');renderGrid()};
 
@@ -647,10 +647,17 @@ addEventListener('popstate',e=>{const d=e.state&&e.state.d;if(d==null)return;
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){closeSheets();show(g.dataset.go)}const t=e.target.closest('[data-toast]');if(t)toast(t.dataset.toast)});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#app img, #app .tray, #app .r-frame, #app .ph-btn'))e.preventDefault()});
 document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
+/* Photos veil when the app is hidden (app switcher previews, desktop capture tools) and on the Print Screen key. Browsers can't block screenshots outright. */
+(function(){const veil=on=>document.documentElement.classList.toggle('veil',on);let tm;
+  document.addEventListener('visibilitychange',()=>veil(document.hidden));
+  if(matchMedia('(pointer:fine)').matches){addEventListener('blur',()=>{setTimeout(()=>{const a=document.activeElement;if(!(a&&a.tagName==='IFRAME'))veil(true)},0)});addEventListener('focus',()=>veil(false))}
+  addEventListener('keyup',e=>{if(e.key==='PrintScreen'){veil(true);try{navigator.clipboard.writeText('')}catch(x){}clearTimeout(tm);tm=setTimeout(()=>veil(false),1500)}});
+  addEventListener('keydown',e=>{if((e.metaKey&&e.shiftKey&&['3','4','5','s','S'].includes(e.key))||e.key==='PrintScreen'){veil(true);clearTimeout(tm);tm=setTimeout(()=>veil(false),1500)}});
+})();
 const net=()=>{$('#offline').hidden=navigator.onLine!==false};addEventListener('online',net);addEventListener('offline',net);net();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me)refreshMe()});
 $('#offline').textContent="You're offline. Your shoot keeps going and will be here when you're back.";
-$('#set-count').textContent=THEMES.length;renderChips();renderGrid();renderCounts();
+renderChips();renderGrid();renderCounts();
 boot();
 
 /* a short burst of confetti in the brand colours, for the first photo ever */
