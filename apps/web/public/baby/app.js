@@ -135,8 +135,8 @@ function openBaby(back){S.back=back;$('#f-name').value=S.baby.name;$$('#ages .op
 /* ---------- studio ---------- */
 function mixFor(n,seed=0){const pools=FAMS.slice(1).map(f=>THEMES.filter(t=>t.fam===f));pools.forEach((p,i)=>p.length&&p.push(...p.splice(0,(seed+i)%p.length)));const out=[];for(let r=0;out.length<n&&r<60;r++)for(const p of pools)if(p[r]&&out.length<n)out.push(p[r].id);return out}
 /* ---------- discovery: offers, search, filters, rails ---------- */
-const STUDIO_15=5999; // a 15-photo home newborn shoot in Delhi NCR, listed by CherishX (Nov 2026)
-const STUDIO_PER_PHOTO=400;
+/* Studio newborn shoots in Delhi NCR start around Rs 25,000 (Dey's Photography Gold, Memories by Barkha Classic) and go to Rs 60,000. Checked Nov 2026. */
+const STUDIO_FROM=25000;
 const ANGLES=[['overhead','From above'],['eye','Eye level'],['close','Close-up']];
 const FAM_SUB={'Indian':'Festivals, gods and home traditions','Floral':'Fresh flowers and soft colour','Playful':'Little props, big smiles','Classic':'Timeless studio looks','Minimal':'One colour, lots of texture','Fine art':'Moody light, painterly feel','Sky':'Moons, stars and clouds'};
 const FAVES=['krishna','balloon','cricket','paper-moon','marigold','flower-nest','white-bucket','teddy','rose-heart','diwali','lotus','sage'];
@@ -180,12 +180,12 @@ let heroT=null;
 function renderHero(){
   const tr=$('#hero-track');if(!tr)return;const name=S.baby.name||'your baby';const pics=ids=>`<div class="pics" aria-hidden="true">${ids.map(i=>`<img src="${IMG[i]}" alt="">`).join('')}</div>`;
   const sp=()=>Array.from({length:5},(_,i)=>`<i class="spark" style="left:${8+i*17}%;top:${10+(i*37)%70}%;animation-delay:${i*.5}s"></i>`).join('');
-  const p15=priceRupees(15),studio=STUDIO_15;const cards=[];
+  const p15=priceRupees(15),studio=STUDIO_FROM;const cards=[];
   const arrow='<svg><use href="#i-back"/></svg>';
   if(S.freeLeft)cards.push(`<div class="hcard h-free">${sp()}${pics(['krishna','balloon','marigold'])}<span class="k">First photo free</span><h3>One studio photo of ${esc(name)}, on us</h3><div class="hrow"><button class="go" data-hero="free">Pick a set ${arrow}</button></div></div>`);
   else if(S.balance>0)cards.push(`<div class="hcard h-free">${sp()}${pics(['paper-moon','flower-nest','teddy'])}<span class="k">Ready to use</span><h3>${S.balance} paid photo${S.balance>1?'s':''} waiting for ${esc(name)}</h3><div class="hrow"><button class="go" data-hero="free">Pick sets ${arrow}</button></div></div>`);
   else cards.push(`<div class="hcard h-free">${sp()}${pics(['paper-moon','flower-nest','teddy'])}<span class="k">Free remake included</span><h3>Try another set for ${rupee(priceRupees(1))}</h3><div class="hrow"><button class="go" data-hero="free">Pick a set ${arrow}</button></div></div>`);
-  cards.push(`<div class="hcard h-deal">${pics(['diwali','lotus','rose-heart'])}<span class="k">Save ${rupee(studio-p15)}</span><h3>15 photos for ${rupee(p15)}</h3><span class="line"><span class="strike">${rupee(studio)} at a studio</span></span><div class="hrow"><button class="go" data-hero="plans">See plans ${arrow}</button></div></div>`);
+  cards.push(`<div class="hcard h-deal">${pics(['diwali','lotus','rose-heart'])}<span class="k">Save over ${rupee(Math.floor((studio-p15)/1000)*1000)}</span><h3>15 photos for ${rupee(p15)}</h3><span class="line"><span class="strike">${rupee(studio)}+ at a studio</span></span><div class="hrow"><button class="go" data-hero="plans">See plans ${arrow}</button></div></div>`);
   cards.push(`<div class="hcard h-how"><span class="k">How it works</span><h3>A studio shoot without leaving home</h3><div class="steps3"><span><b>1</b>Add photos</span><span><b>2</b>Pick sets</span><span><b>3</b>Get photos</span></div></div>`);
   tr.innerHTML=cards.join('');$('#hero-dots').innerHTML=cards.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('');
   tr.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{if(b.dataset.hero==='plans'){renderPrices();openSheet('prices');return}setMode('one');scrollToSets()});
@@ -313,7 +313,7 @@ function openPay(ids){payIds=ids;const n=ids.length,p=priceRupees(n);
   const pf=$('#pay-free');
   if(S.freeLeft&&n>1){pf.hidden=false;pf.innerHTML='Your free photo is still unused. <button class="linkbtn" id="try-free" type="button">Try one set free first</button>';$('#try-free').onclick=()=>{closeSheets();setMode('one');toast('Pick any set. Your first photo is free')}}
   else if(S.balance>0){pf.hidden=false;pf.textContent=`You have ${S.balance} photo${S.balance>1?'s':''} left from before. ${S.balance>1?'They stay':'It stays'} in your account for next time.`}
-  else if(n>1){pf.hidden=false;pf.innerHTML=`<span class="save-line">At a home studio shoot, ${n} photos cost about <b>${rupee(n===15?STUDIO_15:n*STUDIO_PER_PHOTO)}</b>. Here you pay <b>${rupee(priceRupees(n))}</b>.</span>`}
+  else if(n>1){pf.hidden=false;pf.innerHTML=`<span class="save-line">A newborn studio shoot in Delhi NCR starts around <b>${rupee(STUDIO_FROM)}</b>. Here, ${n} photos cost <b>${rupee(priceRupees(n))}</b>.</span>`}
   else pf.hidden=true;
   if(!loadRazorpay.ok&&S.cfg?.payments==='razorpay')loadRazorpay().catch(()=>{});
   $('#pay-err').hidden=true;const b=$('#pay-go');b.disabled=false;b.className='btn main';b.textContent=`Pay ${rupee(p)}`;closeSheets('swap');openSheet('pay');$('#sheet-pay .body').scrollTop=0}
@@ -574,12 +574,19 @@ function renderPrices(){
     const rb=n===1&&S.freeLeft?'<i class="rb p">First one free</i>':n===15?'<i class="rb y">Best value</i>':n===10?'<i class="rb">Most popular</i>':'';
     return `<button class="pack" data-n="${n}" aria-pressed="${n===pick}">${rb}<span class="l"><b>${esc(r.name)}</b><span>${n===1?(S.freeLeft?'Your first photo costs nothing':'Try any single set'):`${rupee(each)} a photo · ${n} different sets`}</span></span><span class="r"><b>${rupee(pr)}</b>${off>0?`<br><s>${rupee(single*n)}</s>`:''}</span></button>`};
   $('#plans').innerHTML=`<div><h3 id="pr-h">Plans</h3><p class="muted" style="margin-top:6px;font-size:15px">Pay once per shoot. No subscription, nothing to cancel.</p></div>
-    <div class="vs"><div class="them"><small>Home studio shoot</small><span class="pr">${rupee(STUDIO_15)}</span><ul><li>15 photos</li><li>2 setups</li><li>2 hours of handling your newborn</li></ul></div>
-      <div class="us"><small>Baby Shoot</small><span class="pr">${rupee(p15)}</span><ul><li>15 photos</li><li>15 different sets</li><li>From your phone, while ${esc(S.baby.name||'baby')} sleeps</li></ul></div></div>
+    <div class="cmp-t" role="table" aria-label="Studio shoot compared with Baby Shoot">
+      <div class="cr hd" role="row"><span role="columnheader"></span><span role="columnheader" class="st">Studio shoot<b>${rupee(STUDIO_FROM)}+</b></span><span role="columnheader" class="bs">Baby Shoot<b>${rupee(p15)}</b></span></div>
+      <div class="cr" role="row"><span role="rowheader">Different sets</span><span>2 to 3</span><span class="bs">15</span></div>
+      <div class="cr" role="row"><span role="rowheader">Time with your newborn</span><span>1 to 4 hours</span><span class="bs">Under a minute a photo</span></div>
+      <div class="cr" role="row"><span role="rowheader">No stranger handling baby</span><span><i class="n" aria-label="No">✕</i></span><span class="bs"><i class="y" aria-label="Yes">✓</i></span></div>
+      <div class="cr" role="row"><span role="rowheader">Free remake of any photo</span><span><i class="n" aria-label="No">✕</i></span><span class="bs"><i class="y" aria-label="Yes">✓</i></span></div>
+      <div class="cr" role="row"><span role="rowheader">No booking, any time</span><span><i class="n" aria-label="No">✕</i></span><span class="bs"><i class="y" aria-label="Yes">✓</i></span></div>
+      <div class="cr ft" role="row"><span role="rowheader">You save</span><span></span><span class="bs"><b>${rupee(Math.floor((STUDIO_FROM-p15)/1000)*1000)}+</b></span></div>
+    </div>
     <div class="packs">${rows.map(card).join('')}</div>
     <ul class="incl"><li><svg><use href="#i-check"/></svg>Full quality HD, no watermark</li><li><svg><use href="#i-check"/></svg>One free remake for every photo</li><li><svg><use href="#i-check"/></svg>If a photo fails, it comes back to you</li></ul>
     <button class="btn main" id="plan-go"></button>
-    <p class="src">Prices include GST. Home studio price: the 15-photo newborn shoot at home listed by <a href="https://cherishx.com/experience/5580/delhi-ncr/mini-moments-newborn-shoot" target="_blank" rel="noopener">CherishX, Delhi NCR</a>, November 2026.</p>`;
+    <p class="src">Prices include GST. Studio prices: newborn and baby packages in Delhi NCR from <a href="https://www.deysphotography.com/packages/newborn-baby-photography" target="_blank" rel="noopener">Dey's Photography</a> (₹25,000 Gold) and <a href="https://memoriesbybarkha.com/three-months-baby-photography-gurgaon-delhi-ncr-packages/" target="_blank" rel="noopener">Memories by Barkha</a> (₹25,000 to ₹60,000), checked November 2026.</p>`;
   const sync=()=>{$$('#plans .pack').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===pick)));$('#plan-go').textContent=pick===1?(S.freeLeft?'Pick my free photo':'Pick one set'):`Plan my ${pick}-photo shoot`};
   $$('#plans .pack').forEach(b=>b.onclick=()=>{pick=+b.dataset.n;sync()});sync();
   $('#plan-go').onclick=()=>{closeSheets();show('studio');if(pick===1){setMode('one')}else{S.count=pick;S.mix=S.mix.slice(0,pick);setMode('shoot');fillMix(pick);renderCounts();renderGrid()}scrollToSets()}}

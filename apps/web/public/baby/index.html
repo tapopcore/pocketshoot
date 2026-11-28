@@ -650,6 +650,25 @@ a.row{text-decoration:none;color:inherit}
 .ph-btn.making img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(10px) saturate(.5);opacity:.55;transform:scale(1.08)}
 .ph-btn.making::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 66%);background-size:250% 100%;animation:sweep 2.4s ease-in-out infinite}
 .ph-btn.making .mk{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:2;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.9);font-size:11.5px;font-weight:700;color:#1c1b18;white-space:nowrap}
+
+/* plans: studio vs Baby Shoot, side by side */
+.cmp-t{border-radius:20px;background:var(--sheet);padding:6px 0;position:relative;isolation:isolate;overflow:hidden}
+.cmp-t::before{content:"";position:absolute;top:6px;bottom:6px;right:8px;width:calc(34% - 8px);border-radius:16px;background:linear-gradient(170deg,#ffe3ec,#e1f2f9);box-shadow:0 8px 22px -14px rgba(214,63,116,.6);z-index:-1}
+.cr{display:grid;grid-template-columns:36% 30% 34%;align-items:center;min-height:42px;padding:0 8px 0 14px}
+.cr+.cr{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.cr span{font-size:13px;line-height:1.25;color:var(--ink-2);text-align:center;padding:6px 4px}
+.cr span[role="rowheader"]{text-align:left;color:var(--ink);font-weight:600;padding-left:0}
+.cr span.bs{color:var(--ink);font-weight:700}
+.cr.hd{min-height:64px;border-top:0}
+.cr.hd span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.cr.hd span b{font-family:var(--display);font-size:18px;letter-spacing:-.02em;text-transform:none;color:var(--ink)}
+.cr.hd .st b{color:var(--ink-3);text-decoration:line-through;text-decoration-color:rgba(207,58,58,.75);text-decoration-thickness:2px}
+.cr.hd .bs{color:#c22f63}
+.cr i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-style:normal;font-size:12px;font-weight:900}
+.cr i.y{background:#2a8c5a;color:#fff}
+.cr i.n{background:rgba(207,58,58,.12);color:#cf3a3a}
+.cr.ft span[role="rowheader"]{font-weight:800}
+.cr.ft .bs b{font-family:var(--display);font-size:18px;color:#c22f63}
 .pending-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--brand-deep);margin-right:6px;animation:breathe 1.2s infinite}
 </style>
 </head><body>
