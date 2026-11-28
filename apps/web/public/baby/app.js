@@ -198,6 +198,7 @@ function syncDock(){
   if(S.mode==='one'){const t=S.pick&&byId(S.pick);go.disabled=!t;set(t?`Shoot ${t.name}`:'Tap a set to choose it',t?tagOf(1):'')}
   else{const n=S.mix.length,k=S.count-n;go.disabled=false;set(k===S.count?'Plan the shoot for me':k?`Add ${k} more for me`:`Start the ${n}-photo shoot`,k?'':tagOf(n));
     $('#mix-note').innerHTML=n===S.count?'<b>Your sets.</b> Tap one to change it.':`<b>${S.count-n} more to add.</b> Tap a plus to choose.`;renderStrip()}
+  go.classList.toggle('idle',go.disabled);
   if(was&&!go.disabled){go.classList.remove('ready');void go.offsetWidth;go.classList.add('ready')}
   requestAnimationFrame(()=>document.documentElement.style.setProperty('--dock-h',($('#dock').offsetHeight+24)+'px'));
 }
@@ -208,6 +209,7 @@ function renderStrip(){
     if(id){b.className='mix'+(i===fresh?' fresh':'');b.setAttribute('aria-label',`Set ${i+1}: ${byId(id).name}. Change it`);b.innerHTML=`<img src="${IMG[id]}" alt=""><span>${i+1}</span>`}
     else{b.className='mix empty';b.setAttribute('aria-label',`Choose set ${i+1}`);b.innerHTML='<svg><use href="#i-plus"/></svg>'}
     b.onclick=()=>openSwap(i);s.append(b)}
+  const sh=document.createElement('button');sh.className='mix shuf';sh.type='button';sh.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Shuffle';sh.onclick=()=>$('#shuffle').click();s.append(sh);
   s.scrollLeft=keep;fresh=-1;
 }
 $('#shuffle').onclick=()=>{S.mix=mixFor(S.count,(Date.now()/1000|0)%97);renderGrid();$('#mixstrip').scrollLeft=0};

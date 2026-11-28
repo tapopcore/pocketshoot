@@ -611,6 +611,35 @@ a.row{text-decoration:none;color:inherit}
 /* horizontal strips move sideways only: no vertical wobble while scrolling the page */
 .rail-row,.hero-track,.chips,.mixstrip{overflow-y:hidden!important;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .rail-row{padding-block:4px}
+
+/* ---------- compact bottom panel: the sets get the screen ---------- */
+#dock{padding-top:8px;gap:8px;border-radius:20px 20px 0 0;box-shadow:0 -1px 0 var(--line),0 -12px 24px -16px rgba(0,0,0,.16)}
+#dock .seg{padding:3px}
+#dock .seg button{height:34px;font-size:14px}
+#dock .seg i{top:3px;bottom:3px;left:3px;width:calc(50% - 3px)}
+#dock #go{min-height:48px;font-size:15px}
+#dock #go.idle{display:none}
+#dock #go:not(.idle){animation:goin .32s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes goin{from{opacity:0;transform:translateY(10px)}}
+#dock .shootbox{gap:7px}
+#dock .counts{gap:6px;padding-top:6px}
+#dock .count{height:40px;border-radius:12px}
+#dock .count b{font-size:13px}
+#dock .count small{font-size:11px}
+#dock .mixhead{font-size:13px}
+#dock .mixhead button{min-height:32px;font-size:13px;margin-block:-6px}
+#dock .mix{width:40px}
+#dock .mix img{width:40px;height:50px;border-radius:10px}
+#dock .mix.empty{height:50px;border-radius:10px}
+#dock .mix span{top:3px;left:3px;min-width:16px;height:16px;font-size:10px}
+#dock .counts{padding-top:9px}
+#dock .count .rb{top:-9px;font-size:9.5px;padding:1px 6px}
+#dock .mixhead{display:none}
+#dock .mix.shuf{width:auto;height:50px;padding:0 12px;border-radius:10px;background:var(--sheet);display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--accent-deep);white-space:nowrap}
+#dock .mix.shuf svg{width:15px;height:15px}
+.tabs{margin-top:0}
+.tabs button{height:46px;gap:1px;font-size:11px}
+.tabs button svg{width:20px;height:20px}
 .pending-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--brand-deep);margin-right:6px;animation:breathe 1.2s infinite}
 </style>
 </head><body>
