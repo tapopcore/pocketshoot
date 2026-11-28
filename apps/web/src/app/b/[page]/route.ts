@@ -29,7 +29,7 @@ const PAGES: Record<string, { title: string; body: (b: Biz, packs: Awaited<Retur
 <h2>Prices and payment</h2>
 <p>Prices are shown in Indian rupees and include GST. You always see the price before you pay. Payments are handled by Razorpay; we never see your card, UPI or bank details. Each paid photo is credited to your account the moment payment succeeds and can be used for 12 months. Your first photo is free, once per person.</p>
 <h2>Remakes, failures and refunds</h2>
-<p>Every photo includes one free remake. If a photo fails to make, the photo is returned to your account automatically. Refunds are covered in our <a href="/refunds">refund policy</a>.</p>
+<p>Every photo includes one free remake. If a photo fails to make, the photo is returned to your account automatically. Payments are final. The only refund is for a photo that is not made accurately, as set out in our <a href="/refunds">refund policy</a>.</p>
 <h2>Your photos</h2>
 <p>The photos you add and the portraits we make for you are yours. You give us permission to store and process them only to make, show and deliver your portraits. We do not use them for advertising and do not sell them. You can delete them at any time.</p>
 <h2>Fair use</h2>
@@ -60,10 +60,10 @@ const PAGES: Record<string, { title: string; body: (b: Biz, packs: Awaited<Retur
 <p>Baby Shoot sells digital portraits delivered in the app. You pay per photo or per shoot, with no subscription, so there is nothing to cancel.</p>
 <h2>If a photo fails</h2>
 <p>If a photo fails to make, you are not charged for it: the photo is returned to your account straight away and you can use it again.</p>
-<h2>If you don't like a photo</h2>
-<p>Every photo comes with one free remake. Use it first; you can keep whichever take you prefer.</p>
-<h2>Refunds</h2>
-<p>If something still isn't right, write to us within 7 days of your shoot with your registered email. We'll fix it or refund you. Unused paid photos can also be refunded within 7 days of purchase.</p>
+<h2>No refunds on purchases</h2>
+<p>All payments are final. Paid photos, used or unused, are not refundable, and a change of mind is not a reason for a refund.</p>
+<h2>The one exception: a photo that isn't made accurately</h2>
+<p>Every photo comes with one free remake. If a photo is still not made accurately after the remake (for example, it clearly does not look like your baby, or it has a visible defect such as extra or missing fingers), write to us within 7 days of the shoot from your registered email with the photo. If we agree it was not made accurately, we will remake it again or refund the price of that photo.</p>
 <p>Approved refunds go back to your original payment method within 5 to 7 working days.</p>
 <h2>Contact</h2><p>${contactLines(b) || "Use Contact us in the app."}</p>` },
 
@@ -104,7 +104,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
 <header><a href="/"><img src="/baby/brand/mark.png" alt="">Baby Shoot</a></header>
 <h1>${p.title}</h1>${page !== "contact" && page !== "pricing" ? `<p class="upd">Last updated ${UPDATED}</p>` : ""}
 ${p.body(b, packs)}
-<footer><nav><a href="/">Open Baby Shoot</a><a href="/pricing">Prices</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a><a href="/delivery">Delivery</a><a href="/contact">Contact</a></nav>
+<footer><nav><a href="/app">Open Baby Shoot</a><a href="/pricing">Prices</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a><a href="/delivery">Delivery</a><a href="/contact">Contact</a></nav>
 © 2026 ${esc(b.legalName || "Baby Shoot")}.${b.legalName ? ` Baby Shoot is a product of ${esc(b.legalName)}.` : ""}</footer>
 </main></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, s-maxage=300" } });

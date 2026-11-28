@@ -63,7 +63,7 @@ async function boot(){
   S.sb=supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'bs-auth',lock:async(_n,_t,fn)=>await fn()}});
   S.sb.auth.onAuthStateChange((ev,session)=>{S.session=session;S.token=session?.access_token||null;if(ev==='SIGNED_IN'&&!S.me)load();if(ev==='SIGNED_OUT')signedOut()});
   const {data}=await S.sb.auth.getSession();
-  if(location.search.includes('error_description')){const m=new URLSearchParams(location.search).get('error_description');history.replaceState(null,'','/');toast(m||"Sign-in didn't work. Try again.")}
+  if(location.search.includes('error_description')){const m=new URLSearchParams(location.search).get('error_description');history.replaceState(null,'','/app');toast(m||"Sign-in didn't work. Try again.")}
   if(data.session){await load()}else{bootDone();show('welcome')}
 }
 function bootDone(){const b=$('#boot');if(b){b.classList.add('off');setTimeout(()=>b.remove(),400)}}
@@ -72,7 +72,7 @@ function load(){if(!loading)loading=doLoad().finally(()=>{loading=null});return 
 async function doLoad(){
   try{
     const me=await api('/api/b/me');S.me=me;S.email=me.email||'';
-    if(location.search.includes('code='))history.replaceState(null,'','/'+location.hash);
+    if(location.search.includes('code='))history.replaceState(null,'','/app'+location.hash);
     const p=me.profile||{};S.baby={name:p.baby_name||'',age:p.age_band||'',sex:p.sex||''};
     S.prefs={...S.prefs,...(p.prefs||{})};applyTheme();renderPrefs();
     S.refs=me.refs||[];S.packs=me.packs||[];S.orders=me.orders||[];S.shoots=me.shoots||[];
@@ -89,7 +89,7 @@ function setBalance(b,p){S.balance=b|0;const prof=p||S.me?.profile||{};const mad
 async function refreshMe(){try{const me=await api('/api/b/me');S.me=me;S.orders=me.orders||[];S.shoots=me.shoots||[];S.refs=me.refs||S.refs;setBalance(me.balance,me.profile);sync();syncDock();renderShoots()}catch(e){}}
 function signedOut(){S.me=null;S.token=null;S.shoots=[];S.refs=[];S.orders=[];blobCache.clear();if(!$('#welcome').hidden)return;closeSheets('force');show('welcome',{root:true})}
 
-$('#w-google').onclick=async()=>{if(!S.sb)return;const b=$('#w-google');b.disabled=true;const {error}=await S.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}});if(error){b.disabled=false;toast("Google sign-in didn't open. Try email instead.")}};
+$('#w-google').onclick=async()=>{if(!S.sb)return;const b=$('#w-google');b.disabled=true;const {error}=await S.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/app',queryParams:{prompt:'select_account'}}});if(error){b.disabled=false;toast("Google sign-in didn't open. Try email instead.")}};
 /* email sign-in: address, then the 6-digit code from the email */
 let rsT=null;
 const emailOk=()=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('#f-tel').value.trim());
@@ -101,7 +101,7 @@ $('#f-tel').addEventListener('input',()=>pStep(1));
 /* codes are 6 digits; up to 8 is accepted in case the sign-in settings change. Auto-submit at 8, or at 6 after a short pause. */
 let otpT=null;$('#f-otp').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,8);$('#p-err').hidden=true;pStep(2);clearTimeout(otpT);const n=e.target.value.length;if(n===8||n===6)otpT=setTimeout(()=>{if(!$('#p-go').disabled&&$('#f-otp').value.length===n)$('#p-go').click()},n===8?250:1400)});
 function resendTimer(){let t=45;const b=$('#p-resend');b.disabled=true;clearInterval(rsT);const tick=()=>{b.textContent=t>0?`Send a new code in ${t} s`:'Send a new code';b.disabled=t>0;t--;if(t<-1)clearInterval(rsT)};tick();rsT=setInterval(tick,1000)}
-async function sendCode(){const email=$('#f-tel').value.trim().toLowerCase();const {error}=await S.sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+'/',data:{source:'baby'}}});if(error)throw error;return email}
+async function sendCode(){const email=$('#f-tel').value.trim().toLowerCase();const {error}=await S.sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+'/app',data:{source:'baby'}}});if(error)throw error;return email}
 $('#p-resend').onclick=async()=>{try{await sendCode();toast('New code sent');resendTimer()}catch(e){toast(e.message||"Couldn't send. Try again in a minute.")}};
 $('#p-change').onclick=()=>{pStep(1);setTimeout(()=>$('#f-tel').focus(),100)};
 $('#p-go').onclick=async()=>{const g=$('#p-go');

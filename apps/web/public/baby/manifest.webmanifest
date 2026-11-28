@@ -3,7 +3,7 @@
   "short_name": "Baby Shoot",
   "description": "Newborn studio portraits from your phone photos.",
   "id": "/",
-  "start_url": "/?source=pwa",
+  "start_url": "/app?source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

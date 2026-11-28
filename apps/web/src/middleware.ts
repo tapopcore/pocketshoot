@@ -4,7 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 /** baby-shoot.com serves the Baby Shoot app from this same project. Everything else stays PocketShoot. */
 const BABY_HOSTS = new Set(["baby-shoot.com", "www.baby-shoot.com"]);
 const BABY_ROUTES: Record<string, string> = {
-  "/": "/baby/index.html",
+  "/": "/baby/home.html", "/app": "/baby/index.html",
   "/terms": "/b/terms", "/privacy": "/b/privacy", "/refunds": "/b/refunds", "/delivery": "/b/delivery", "/contact": "/b/contact", "/pricing": "/b/pricing",
   "/manifest.webmanifest": "/baby/manifest.webmanifest", "/sw.js": "/baby/sw.js", "/.well-known/assetlinks.json": "/baby/assetlinks.json",
 };
