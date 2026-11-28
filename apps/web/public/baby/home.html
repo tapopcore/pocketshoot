@@ -194,6 +194,7 @@ html.veil .ph img{filter:blur(26px) saturate(.6)}
 .tag .snap svg{width:14px;height:14px}
 .tag .txt{min-width:0;flex:1}
 .tag .no{display:flex;justify-content:space-between;font:700 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);padding-bottom:7px;margin-bottom:7px;border-bottom:1.5px dashed var(--line-2)}
+.tag .no .hrt{color:var(--pink);letter-spacing:0;font-size:12px}
 .tag b{display:block;font:600 18px/1.1 var(--serif);font-variation-settings:"SOFT" 100;letter-spacing:-.015em;color:var(--ink)}
 .tag i{display:block;margin-top:3px;font:italic 450 14px/1.3 var(--serif);font-variation-settings:"SOFT" 100,"WONK" 1;color:var(--ink-2)}
 @media(max-width:1180px){.tags{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 26px}}
@@ -418,10 +419,10 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
 
 <div class="ticker" id="ticker" hidden><div class="track" id="ticker-track"></div></div>
 <section class="tagband" id="facts" aria-label="Why parents trust Baby Shoot"><div class="wrap"><div class="tags">
-  <div class="tag"><div class="card"><span class="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a7 7 0 0 1 14 0c0 5.6-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/></svg></span><div class="txt"><span class="no"><span>Baby Shoot</span><span>No. 01</span></span><b>Made in India</b><i>built with care in Delhi</i></div></div></div>
-  <div class="tag"><div class="card"><span class="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><div class="txt"><span class="no"><span>Baby Shoot</span><span>No. 02</span></span><b>Private by default</b><i>never sold or used for AI</i></div></div></div>
-  <div class="tag"><div class="card"><span class="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></span><div class="txt"><span class="no"><span>Baby Shoot</span><span>No. 03</span></span><b>Secure payments</b><i>UPI and cards, Razorpay</i></div></div></div>
-  <div class="tag"><div class="card"><span class="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span><div class="txt"><span class="no"><span>Baby Shoot</span><span>No. 04</span></span><b>GST invoice</b><i>with every purchase</i></div></div></div>
+  <div class="tag"><div class="card"><span class="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a7 7 0 0 1 14 0c0 5.6-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/></svg></span><div class="txt"><span class="no"><span>Baby Shoot</span><span class="hrt">♥</span></span><b>Made in India</b><i>built with care in Delhi</i></div></div></div>
+  <div class="tag"><div class="card"><span class="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><div class="txt"><span class="no"><span>Baby Shoot</span><span class="hrt">♥</span></span><b>Private by default</b><i>never sold or used for AI</i></div></div></div>
+  <div class="tag"><div class="card"><span class="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></span><div class="txt"><span class="no"><span>Baby Shoot</span><span class="hrt">♥</span></span><b>Secure payments</b><i>UPI and cards, Razorpay</i></div></div></div>
+  <div class="tag"><div class="card"><span class="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span><div class="txt"><span class="no"><span>Baby Shoot</span><span class="hrt">♥</span></span><b>GST invoice</b><i>with every purchase</i></div></div></div>
 </div></div></section>
 
 <section class="vs"><div class="wrap">
@@ -441,9 +442,9 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
   <div class="how-grid">
     <div class="how-phone"><div class="phone" id="sphone" style="top:300px"><div class="scr"><div class="notch"></div><div id="sscr"></div></div></div></div>
     <div class="steps" id="steps">
-      <div class="step" data-s="0"><span class="n">STEP 01</span><h3>Add 2 to 5 photos</h3><p>Pick clear photos of your baby's face from your gallery. The ones you already took are fine. Eyes open or shut, any light.</p><div class="mphone"></div></div>
-      <div class="step" data-s="1"><span class="n">STEP 02</span><h3>Pick your sets</h3><p>Baskets, wraps, flowers, festivals, moody fine art. Make one photo, or a full shoot of 6, 10 or 15.</p><div class="mphone"></div></div>
-      <div class="step" data-s="2"><span class="n">STEP 03</span><h3>Get your portraits</h3><p>Each one is ready in under a minute. Check it next to your own photo, remake it free, and download in HD.</p><div class="mphone"></div></div>
+      <div class="step" data-s="0"><h3>Add 2 to 5 photos</h3><p>Pick clear photos of your baby's face from your gallery. The ones you already took are fine. Eyes open or shut, any light.</p><div class="mphone"></div></div>
+      <div class="step" data-s="1"><h3>Pick your sets</h3><p>Baskets, wraps, flowers, festivals, moody fine art. Make one photo, or a full shoot of 6, 10 or 15.</p><div class="mphone"></div></div>
+      <div class="step" data-s="2"><h3>Get your portraits</h3><p>Each one is ready in under a minute. Check it next to your own photo, remake it free, and download in HD.</p><div class="mphone"></div></div>
     </div>
   </div>
 </div></section>
