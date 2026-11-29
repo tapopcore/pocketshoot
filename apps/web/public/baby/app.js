@@ -618,7 +618,7 @@ $('#you-del').onclick=()=>ask({title:'Delete your account?',body:"This erases yo
   try{await api('/api/b/account',{method:'DELETE'})}catch(e){toast(e.message);return}
   try{await S.sb.auth.signOut({scope:'local'})}catch(e){}S.pick=null;S.mix=[];S.baby={name:'',age:''};signedOut();toast('Your account has been deleted')}});
 $('#you-edit').onclick=()=>openBaby('you');
-$('#you-out').onclick=async()=>{try{await S.sb.auth.signOut()}catch(e){}signedOut()};
+$('#you-out').onclick=()=>ask({title:'Sign out of Baby Shoot?',body:'Your photos and shoots stay safe in your account. Sign in again with the same email to see them.',yes:'Sign out',no:'Stay signed in',onYes:async()=>{try{await S.sb.auth.signOut()}catch(e){}signedOut()}});
 $$('[data-go="baby"]').forEach(b=>{b.removeAttribute('data-go');b.addEventListener('click',()=>openBaby('studio'))});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-doc]');if(!b)return;location.assign('/'+({terms:'terms',privacy:'privacy',refund:'refunds'}[b.dataset.doc]||'terms'))});
 function applyBusiness(){const b=S.cfg?.business||{};const wa=b.whatsapp,em=b.email;
