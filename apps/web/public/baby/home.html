@@ -76,8 +76,12 @@ html.veil .ph img{filter:blur(26px) saturate(.6)}
 .arrow{transition:transform .3s var(--ease)}.btn:hover .arrow{transform:translateX(4px)}
 
 /* top bar + nav */
-.promo{background:var(--ink);color:#fff;text-align:center;font:600 13.5px/1 var(--sans);padding:11px 16px;text-decoration:none;display:block}
-.promo b{color:var(--pink)}
+.promo{display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;overflow:hidden;background:var(--ink);color:rgba(255,255,255,.86);font:500 13.5px/1 var(--sans);padding:11px 16px;text-decoration:none;letter-spacing:.005em}
+.promo b{color:#fff;font-weight:700}.promo .sep{opacity:.4}
+.promo .pd{width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 0 rgba(255,153,183,.7);animation:pd 2s infinite;flex:none}
+@keyframes pd{70%{box-shadow:0 0 0 7px rgba(255,153,183,0)}100%{box-shadow:0 0 0 0 rgba(255,153,183,0)}}
+.promo .go{margin-left:6px;color:var(--pink);font-weight:700;border-bottom:1.5px solid rgba(255,153,183,.5);padding-bottom:2px}
+@media(max-width:420px){.promo{font-size:12.5px;gap:7px;padding:10px 12px}.promo .go{margin-left:2px}}
 .nav{position:sticky;top:0;z-index:40;background:rgba(251,248,243,.86);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
 .nav.scrolled{border-color:var(--line)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
@@ -110,6 +114,7 @@ html.veil .ph img{filter:blur(26px) saturate(.6)}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .assure{display:flex;flex-wrap:wrap;gap:8px 18px;margin:20px 0 0;padding:0;list-style:none;color:var(--ink-2);font-size:14.5px;font-weight:500}
 .assure li{display:flex;align-items:center;gap:7px}.assure svg{color:var(--ok);flex:none}
+@media(max-width:560px){.ctas{flex-direction:column;align-items:stretch}.ctas .btn{width:100%}.assure{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:6px;font-size:13px}.assure li{gap:5px;white-space:nowrap}.assure svg{width:15px;height:15px}}
 .up{opacity:0;transform:translateY(18px);animation:upin .9s var(--ease) forwards}
 @keyframes upin{to{opacity:1;transform:none}}
 
@@ -383,7 +388,7 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
 </head>
 <body>
 <div class="bar" id="bar"></div>
-<a class="promo" href="/app"><b>Your first photo is free.</b> No card needed. Try it tonight →</a>
+<a class="promo" href="/app"><span class="pd"></span><b>First photo free</b><span class="sep">·</span>No card needed<span class="go">Try it →</span></a>
 <header class="nav" id="nav"><div class="wrap">
   <a class="logo" href="/" aria-label="Baby Shoot home"><img src="/baby/brand/mark.png" alt="" width="40" height="32"><span class="wm" style="--wm-h:20px"><i class="b"></i><i class="s"></i></span></a>
   <ul><li><a href="#how">How it works</a></li><li><a href="#looks">Looks</a></li><li><a href="#reviews" data-rv>Reviews</a></li><li><a href="#prices">Prices</a></li><li><a href="#faq">Questions</a></li></ul>
@@ -393,14 +398,14 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
 <main>
 <section class="hero"><div class="wrap">
   <div>
-    <div class="up" id="hero-rate"><span class="rate"><b>Free</b>Your first photo is on us</span></div>
+    <div class="up" id="hero-rate"><span class="rate"><b>Newborn</b>Made for babies up to 10 weeks</span></div>
     <h1 id="h1"><span class="w">Your</span> <span class="w">newborn's</span> <span class="w">studio</span> <span class="w">shoot.</span><br><em><span class="w">Made</span> <span class="w">from</span> <span class="w hl">your phone.</span></em></h1>
     <p class="lede up" style="animation-delay:.5s">Add a few photos of your baby. Pick a studio set. Get a portrait with your baby's real face in under a minute, without leaving home.</p>
-    <div class="ctas up" style="animation-delay:.62s"><a class="btn main" href="/app" data-mag>Make my free photo <span class="free">Free</span></a><a class="btn ghost" href="#how">See how it works</a></div>
+    <div class="ctas up" style="animation-delay:.62s"><a class="btn main" href="/app" data-mag>Make my free photo</a><a class="btn ghost" href="#how">See how it works</a></div>
     <ul class="assure up" style="animation-delay:.74s">
       <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>No card needed</li>
       <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Free remake</li>
-      <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>HD, ready to print</li>
+      <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>HD download</li>
     </ul>
   </div>
   <div class="stage up" style="animation-delay:.3s" id="stage">
@@ -547,7 +552,7 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
     <span class="co"><span>Tapop Smart Tech Private Limited</span><i>·</i><span>GSTIN 07AAJCT4201E1ZP</span></span>
   </div>
 </div></footer>
-<div class="dock" id="dock"><a class="btn main" href="/app">Make my free photo <span class="free">Free</span></a></div>
+<div class="dock" id="dock"><a class="btn main" href="/app">Make my free photo <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
 
 <script src="/baby/reviews.js"></script>
 <script>
@@ -586,7 +591,9 @@ hero();
 
 /* scroll progress, nav, dock */
 var heroEl=$('.hero');
-function onScroll(){var y=scrollY,h=document.documentElement.scrollHeight-innerHeight;$('#bar').style.transform='scaleX('+(h>0?y/h:0)+')';$('#nav').classList.toggle('scrolled',y>8);var end=(innerHeight+y)>(document.body.scrollHeight-300);$('#dock').classList.toggle('show',y>heroEl.offsetTop+heroEl.offsetHeight-80&&!end)}
+function onScroll(){var y=scrollY,h=document.documentElement.scrollHeight-innerHeight;$('#bar').style.transform='scaleX('+(h>0?y/h:0)+')';$('#nav').classList.toggle('scrolled',y>8);var end=(innerHeight+y)>(document.body.scrollHeight-300);$('#dock').classList.toggle('show',y>heroEl.offsetTop+heroEl.offsetHeight-80&&!end&&!ctaSeen)}
+var ctaSeen=false,seen=new Set();var cio=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?seen.add(e.target):seen.delete(e.target)});ctaSeen=seen.size>0;onScroll()},{rootMargin:'0px 0px -60px 0px'});
+$$('main .btn.main, main .pk .btn, .fbox .btn').forEach(function(b){cio.observe(b)});
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 try{if(localStorage.getItem('bs-auth'))$('#nav-cta').textContent='Open my shoots'}catch(e){}
 
