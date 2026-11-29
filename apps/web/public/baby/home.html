@@ -331,6 +331,22 @@ html.veil .ph img{filter:blur(26px) saturate(.6)}
 .unote{margin-top:22px;text-align:center;color:var(--ink-3);font-size:14px}
 @media(max-width:900px){.ugrid{grid-template-columns:repeat(6,82vw);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1*max(20px,env(safe-area-inset-left,0px)));padding:6px max(20px,env(safe-area-inset-left,0px)) 14px;gap:14px}.ugrid::-webkit-scrollbar{display:none}.use{scroll-snap-align:center}}
 
+/* film */
+.film{padding:clamp(48px,6vw,80px) 0;background:linear-gradient(180deg,#fff,var(--paper))}
+.film .fh{text-align:center;max-width:720px;margin:0 auto clamp(24px,3vw,36px)}
+.film .fh h2{margin-top:12px}.film .fh p{margin:12px auto 0;color:var(--ink-2);max-width:520px}
+.vbox{position:relative;margin:0 auto;max-width:1040px;aspect-ratio:16/9;border-radius:28px;overflow:hidden;background:#1d1a16;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 50px 80px -50px rgba(60,30,20,.6);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.vbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vbox .vshield{position:absolute;inset:0;z-index:1;cursor:pointer}
+.vbox .snd{position:absolute;z-index:2;left:50%;bottom:22px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:9px;height:46px;padding:0 20px 0 16px;border-radius:999px;border:0;cursor:pointer;background:rgba(255,255,255,.94);color:var(--ink);font:700 15px/1 var(--sans);white-space:nowrap;box-shadow:0 12px 30px -12px rgba(0,0,0,.5);transition:transform .3s var(--spring),opacity .3s}
+.vbox .snd:hover{transform:translateX(-50%) scale(1.05)}
+.vbox .snd svg{width:20px;height:20px}
+.vbox.on .snd{left:auto;right:16px;bottom:16px;transform:none;height:40px;width:40px;padding:0;justify-content:center;background:rgba(0,0,0,.45);color:#fff;backdrop-filter:blur(8px)}
+.vbox.on .snd span{display:none}
+.vbox .vbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.18);z-index:2}.vbox .vbar i{display:block;height:100%;width:0;background:var(--pink)}
+html.veil .vbox video{filter:blur(26px)}
+@media(max-width:760px){.vbox{aspect-ratio:9/16;max-width:min(420px,100%);max-height:82vh;border-radius:24px}.vbox .snd,.vbox .snd:hover{top:14px;bottom:auto;left:auto;right:14px;transform:none;height:38px;font-size:13.5px;padding:0 14px 0 12px}.vbox.on .snd{top:auto;bottom:14px;height:40px;padding:0}}
+
 /* reviews */
 .rv-top{display:flex;align-items:end;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .score{display:flex;align-items:center;gap:16px}
@@ -474,6 +490,16 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
 </div></section>
 
 <div class="ticker" id="ticker" hidden><div class="track" id="ticker-track"></div></div>
+<section class="film" id="film"><div class="wrap">
+  <div class="fh rv-in"><span class="kick">See it in action</span><h2>From your phone to the frame, <em>in 35 seconds.</em></h2></div>
+  <div class="vbox rv-in" id="vbox">
+    <video id="vid" muted playsinline loop preload="none" disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback" aria-label="Baby Shoot in 35 seconds"></video>
+    <div class="vshield" id="vshield"></div>
+    <button class="snd" id="snd" type="button" aria-label="Play with sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Watch with sound</span></button>
+    <div class="vbar"><i id="vbar"></i></div>
+  </div>
+</div></section>
+
 <section class="tagband" id="facts" aria-label="Why parents trust Baby Shoot"><div class="wrap"><div class="tags">
   <div class="tag"><div class="card"><span class="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a7 7 0 0 1 14 0c0 5.6-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/></svg></span><div class="txt"><span class="no"><span>Baby Shoot</span><span class="hrt">♥</span></span><b>Made in India</b><i>built with care in Delhi</i></div></div></div>
   <div class="tag"><div class="card"><span class="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><div class="txt"><span class="no"><span>Baby Shoot</span><span class="hrt">♥</span></span><b>Private by default</b><i>never sold or used for AI</i></div></div></div>
@@ -657,7 +683,7 @@ hero();
 var heroEl=$('.hero');
 function onScroll(){var y=scrollY,h=document.documentElement.scrollHeight-innerHeight;$('#bar').style.transform='scaleX('+(h>0?y/h:0)+')';$('#nav').classList.toggle('scrolled',y>8);var end=(innerHeight+y)>(document.body.scrollHeight-300);$('#dock').classList.toggle('show',y>heroEl.offsetTop+heroEl.offsetHeight-80&&!end&&!ctaSeen)}
 var ctaSeen=false,seen=new Set();var cio=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?seen.add(e.target):seen.delete(e.target)});ctaSeen=seen.size>0;onScroll()},{rootMargin:'0px 0px -60px 0px'});
-$$('main .btn.main, main .pk .btn, .fbox .btn').forEach(function(b){cio.observe(b)});
+$$('main .btn.main, main .pk .btn, .fbox .btn, #vbox').forEach(function(b){cio.observe(b)});
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 try{if(localStorage.getItem('bs-auth'))$('#nav-cta').textContent='Open my shoots'}catch(e){}
 
@@ -687,6 +713,18 @@ if(matchMedia('(min-width:901px)').matches){
   steps.forEach(function(s){mio.observe(s)});
 }
 
+
+/* film */
+(function(){var v=$('#vid'),box=$('#vbox');if(!v)return;var small=matchMedia('(max-width:760px)').matches,loaded=false;
+  v.poster='/baby/video/poster-'+(small?'9x16':'16x9')+'.jpg';
+  function load(){if(loaded)return;loaded=true;v.src='/baby/video/promo-'+(small?'9x16':'16x9')+'.mp4';v.load()}
+  var vio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){load();var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.35,rootMargin:'200px 0px'});vio.observe(box);
+  function sound(){load();if(v.muted){v.muted=false;v.currentTime=0;v.play();box.classList.add('on');$('#snd').setAttribute('aria-label','Mute')}else{v.muted=true;$('#snd').setAttribute('aria-label','Unmute')}
+    $('#snd').innerHTML=v.muted?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg><span>Watch with sound</span>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Watch with sound</span>'}
+  $('#snd').onclick=sound;$('#vshield').onclick=function(){if(v.muted)sound();else if(v.paused)v.play();else v.pause()};
+  v.addEventListener('timeupdate',function(){if(v.duration)$('#vbar').style.width=(v.currentTime/v.duration*100)+'%'});
+  ['contextmenu','dragstart'].forEach(function(ev){box.addEventListener(ev,function(e){e.preventDefault()})});
+})();
 /* showcase rail */
 var SHOW=['krishna','balloon','rose-heart','old-master','marigold','cricket','paper-moon','silk-chowki','teddy','flower-nest','mono','kites','lotus','chai','sunrise','diwali'];
 var rail=$('#rail');var one=SHOW.map(function(id){return '<figure class="slide" style="margin:0">'+ph(id,true)+'<figcaption>'+NAMES[id]+'<span>'+STYLE[id]+'</span></figcaption></figure>'}).join('');
