@@ -281,6 +281,56 @@ html.veil .ph img{filter:blur(26px) saturate(.6)}
 .show .cta-row{display:flex;justify-content:center}
 @media(max-width:760px){.show .arrows{display:none}.slide{width:80vw}.rail{gap:14px;padding-left:10vw;padding-right:10vw}.slide .ph{border-radius:22px}}
 
+/* uses */
+.uses{background:var(--paper)}
+.ugrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.use{background:#fff;border-radius:26px;box-shadow:0 0 0 1px var(--line),0 24px 40px -34px rgba(60,30,20,.45);overflow:hidden;display:flex;flex-direction:column}
+.use h3{font-size:22px;margin:18px 20px 0}.use p{margin:6px 20px 22px;color:var(--ink-2);font-size:15px;line-height:1.5}
+.uv{position:relative;aspect-ratio:5/4;overflow:hidden;display:grid;place-items:center}
+.uv img{display:block;width:100%;height:100%;object-fit:cover}
+/* frame on wall */
+.uv.wall{background:repeating-linear-gradient(90deg,#efe5d8 0 22px,#ebe0d2 22px 44px)}
+.uv.wall .fr{width:40%;aspect-ratio:4/5;padding:9px;background:linear-gradient(135deg,#a07850,#7a5634 60%,#946c46);box-shadow:0 18px 28px -10px rgba(60,35,15,.5),inset 0 0 0 1px rgba(255,255,255,.15);transform:translateY(-6%)}
+.uv.wall .fr .mat{width:100%;height:100%;background:#fbf8f2;padding:12%;box-shadow:inset 0 1px 3px rgba(0,0,0,.15)}
+.uv.wall .shelf{position:absolute;left:18%;right:18%;bottom:12%;height:8px;border-radius:3px;background:#d9c7b0;box-shadow:0 6px 10px -4px rgba(60,35,15,.35)}
+/* chat */
+.uv.chat{background:radial-gradient(circle at 20% 20%,#eef4ef,#e3ece5);place-items:stretch;padding:16px 18px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.bub{max-width:72%;border-radius:16px;padding:6px;font-size:13.5px;line-height:1.35;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.bub.out{align-self:flex-end;background:#d9f4cf;border-bottom-right-radius:5px}
+.bub.out .ph{border-radius:11px;aspect-ratio:4/5;width:96px}
+.bub.out span{display:block;padding:6px 6px 2px}.bub small{display:block;text-align:right;font-size:10.5px;color:#6b8a6a;padding:0 6px 2px}
+.bub.in{align-self:flex-start;background:#fff;border-bottom-left-radius:5px;padding:8px 12px}.bub.in b{display:block;font-size:11.5px;color:var(--pink-deep)}
+/* social post */
+.uv.post{background:linear-gradient(140deg,var(--pink-soft),#fff 55%,var(--blue-soft))}
+.pc{width:38%;background:#fff;border-radius:14px;box-shadow:0 18px 34px -18px rgba(60,30,40,.5);overflow:hidden;transform:rotate(-2deg)}
+.pc .hd{display:flex;align-items:center;gap:7px;padding:8px 9px}.pc .av{width:20px;height:20px;border-radius:50%;background:conic-gradient(var(--pink),var(--gold),var(--pink))}
+.pc .ln{height:6px;border-radius:9px;background:#e9e2d8;width:46%}
+.pc .pic{position:relative;aspect-ratio:4/5}.pc .pic .ph{position:absolute;inset:0}
+.pc .stk{position:absolute;left:50%;top:35%;width:30%;transform:translate(-50%,-50%) rotate(-8deg);z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25));color:#ff5d8a}
+.pc .ft{display:flex;gap:8px;padding:8px 9px;color:var(--ink)}.pc .ft svg{width:15px;height:15px}
+/* invite */
+.uv.inv{background:#f3ebdf}
+.card-inv{width:44%;aspect-ratio:5/6.4;justify-content:center;background:#fffdf8;border-radius:10px;box-shadow:0 18px 30px -16px rgba(80,50,20,.45);padding:9%;display:flex;flex-direction:column;align-items:center;text-align:center;outline:1.5px solid #d8b57a;outline-offset:-8px;transform:rotate(2deg)}
+.card-inv .ph{width:58%;aspect-ratio:4/5;border-radius:999px 999px 10px 10px}
+.card-inv small{margin-top:9%;font:700 8.5px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#b48a45}
+.card-inv b{margin-top:6px;font:italic 500 20px/1 var(--serif);font-variation-settings:"SOFT" 100,"WONK" 1;color:var(--ink)}
+.card-inv i{margin-top:6px;width:40%;height:5px;border-radius:9px;background:#efe4d2}
+/* gift */
+.uv.gift{background:linear-gradient(160deg,var(--blue-soft),#f8fbfc)}
+.desk{position:relative;width:40%;aspect-ratio:4/5;background:#fff;padding:7px;box-shadow:0 20px 30px -14px rgba(20,60,80,.45);transform:rotate(-3deg)}
+.desk .rb1,.desk .rb2{position:absolute;background:var(--pink);opacity:.92;z-index:2}
+.desk .rb1{left:-6px;right:-6px;top:58%;height:12px}.desk .rb2{top:-6px;bottom:-6px;left:58%;width:12px}
+.desk .bow{position:absolute;left:58%;top:58%;width:44px;height:30px;transform:translate(-40%,-55%);z-index:3}
+.tagx{position:absolute;right:16%;bottom:16%;background:#fffaf0;border-radius:6px;padding:7px 11px;font:italic 500 15px/1 var(--serif);font-variation-settings:"SOFT" 100,"WONK" 1;box-shadow:0 8px 14px -8px rgba(0,0,0,.35);transform:rotate(6deg)}
+/* album */
+.uv.alb{background:#efe7dc}
+.book{display:flex;width:74%;aspect-ratio:2/1.25;box-shadow:0 22px 30px -16px rgba(60,35,15,.5);transform:perspective(900px) rotateX(18deg)}
+.book .pg{flex:1;background:#fffdf9;padding:7%;display:flex;flex-direction:column;gap:6%}
+.book .pg:first-child{border-radius:6px 0 0 6px;background:linear-gradient(90deg,#fffdf9 85%,#efe6d8)}.book .pg:last-child{border-radius:0 6px 6px 0;background:linear-gradient(270deg,#fffdf9 85%,#efe6d8)}
+.book .ph{flex:1;border-radius:3px}.book i{display:block;height:4px;width:60%;border-radius:9px;background:#ebe2d4;margin:0 auto}
+.unote{margin-top:22px;text-align:center;color:var(--ink-3);font-size:14px}
+@media(max-width:900px){.ugrid{grid-template-columns:repeat(6,82vw);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1*max(20px,env(safe-area-inset-left,0px)));padding:6px max(20px,env(safe-area-inset-left,0px)) 14px;gap:14px}.ugrid::-webkit-scrollbar{display:none}.use{scroll-snap-align:center}}
+
 /* reviews */
 .rv-top{display:flex;align-items:end;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .score{display:flex;align-items:center;gap:16px}
@@ -467,6 +517,19 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
   <div class="rgrid" id="rgrid"></div>
 </div></section>
 
+<section class="uses" id="uses"><div class="wrap">
+  <div class="head rv-in"><span class="kick">Made to be kept</span><h2>Not just for your phone. <em>For your walls.</em></h2></div>
+  <div class="ugrid">
+    <article class="use"><div class="uv wall"><div class="fr"><div class="mat"><div class="ph"><img src="/baby/lp/flower-nest.webp" alt="" draggable="false" loading="lazy" decoding="async"></div></div></div><span class="shelf"></span></div><h3>Frame it for the nursery</h3><p>Print it, frame it, and hang it where you'll see it every day.</p></article>
+    <article class="use"><div class="uv chat"><div class="bub out"><div class="ph"><img src="/baby/lp/krishna.webp" alt="" draggable="false" loading="lazy" decoding="async"></div><span>Say hello to our little one ♥</span><small>10:42 pm ✓✓</small></div><div class="bub in"><b>Mummy</b>Bas, nazar na lage!</div></div><h3>Announce the arrival</h3><p>Send the family group a photo worth keeping, not a blurry hospital shot.</p></article>
+    <article class="use"><div class="uv post"><div class="pc"><div class="hd"><span class="av"></span><span class="ln"></span></div><div class="pic"><div class="ph"><img src="/baby/lp/rose-heart.webp" alt="" draggable="false" loading="lazy" decoding="async"></div><span class="stk"><svg viewBox="0 0 24 22"><path d="M12 21.5C5.5 16.6 1 12.6 1 7.3 1 3.8 3.7 1 7.1 1c2 0 3.8 1 4.9 2.6C13.1 2 14.9 1 16.9 1 20.3 1 23 3.8 23 7.3c0 5.3-4.5 9.3-11 14.2z" fill="currentColor" stroke="#fff" stroke-width="1.6"/></svg></span></div><div class="ft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-5A8 8 0 1 1 21 12z"/></svg></div></div></div><h3>Post it, your way</h3><p>Share it on Instagram, or pop a heart sticker over the face if you'd rather keep it private.</p></article>
+    <article class="use"><div class="uv inv"><div class="card-inv"><div class="ph"><img src="/baby/lp/marigold.webp" alt="" draggable="false" loading="lazy" decoding="async"></div><small>You're invited</small><b>Naamkaran</b><i></i></div></div><h3>Invites and cards</h3><p>Naamkaran invites, first-birthday cards and thank-you notes with your baby on the front.</p></article>
+    <article class="use"><div class="uv gift"><div class="desk"><div class="ph"><img src="/baby/lp/teddy.webp" alt="" draggable="false" loading="lazy" decoding="async"></div><span class="rb1"></span><span class="rb2"></span><svg class="bow" viewBox="0 0 44 30"><path d="M22 15C14 2 2 4 4 14s14 4 18 1zM22 15c8-13 20-11 18-1s-14 4-18 1z" fill="#ff7aa2"/><circle cx="22" cy="15" r="4.5" fill="#e0527f"/></svg></div><span class="tagx">For Dadi ♥</span></div><h3>A gift for the grandparents</h3><p>A framed portrait is the gift Dadi and Nani will show to everyone who visits.</p></article>
+    <article class="use"><div class="uv alb"><div class="book"><div class="pg"><div class="ph"><img src="/baby/lp/paper-moon.webp" alt="" draggable="false" loading="lazy" decoding="async"></div><i></i></div><div class="pg"><div class="ph"><img src="/baby/lp/mono.webp" alt="" draggable="false" loading="lazy" decoding="async"></div><i></i></div></div></div><h3>Start the baby album</h3><p>Make the first pages of an album you'll keep adding to for years.</p></article>
+  </div>
+  <p class="unote">Every photo downloads in full quality, sharp enough for prints up to 6 × 8 inches.</p>
+</div></section>
+
 <section class="prices" id="prices"><div class="wrap">
   <div class="head center rv-in"><span class="kick">Prices</span><h2>Pay once per shoot. <em>No subscription.</em></h2></div>
   <div class="offer rv-in">Try it before you pay a rupee. Your first photo is free.<a class="btn main" href="/app">Make my free photo</a></div>
@@ -509,6 +572,7 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
     </div>
     <div>
       <details><summary>Is the first photo really free?<i></i></summary><p>Yes. Sign in with your email or Google and your first photo is free. No card needed. After that, photos start at ₹149.</p></details>
+      <details><summary>Can I print and frame the photos?<i></i></summary><p>Yes. Every photo downloads in full quality with no watermark, sharp for prints up to 6 × 8 inches. Frame them for the nursery, print them for the baby album, use them on naamkaran invites, or send them to the family.</p></details>
       <details><summary>What if I don't like a photo?<i></i></summary><p>Use the free remake first. If the photo still isn't made accurately, for example it doesn't look like your baby, write to us within 7 days of your shoot and we'll remake it or refund that photo. Other payments are final.</p></details>
       <details><summary>What happens to my baby's photos?<i></i></summary><p>They are used only to make your portraits. The photos you add are deleted after 90 days, or after each shoot if you choose that. You can delete everything from the app at any time.</p></details>
       <details><summary>Do I need to install an app?<i></i></summary><p>No. Baby Shoot works in your phone's browser. You can add it to your home screen in one tap so it opens like an app.</p></details>
