@@ -55,6 +55,7 @@ h1 em,h2 em{font-style:italic;font-weight:430;font-variation-settings:"SOFT" 100
 .head h2{margin-top:12px}
 .center{text-align:center}.center .lede{margin-left:auto;margin-right:auto}
 section{padding:var(--pad) 0;position:relative}
+@media(max-width:760px){:root{--pad:44px}.unote{margin-top:16px}}
 
 /* photo protection */
 .ph{position:relative;overflow:hidden;background:var(--cream);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -424,7 +425,7 @@ details p{margin:0 0 18px;color:var(--ink-2);font-size:15.5px}
 .fan .ph:nth-child(2){left:28%;top:10%;z-index:2;width:48%;transform:translateY(60px)}
 .fan .ph:nth-child(3){left:52%;top:22%;transform:rotate(9deg) translateY(40px)}
 .fan.in .ph:nth-child(1){transform:rotate(-9deg)}.fan.in .ph:nth-child(2){transform:none}.fan.in .ph:nth-child(3){transform:rotate(9deg)}
-@media(max-width:900px){.fbox{grid-template-columns:1fr}.fan{min-height:280px;order:-1;margin-top:22px}.fan .ph{width:36%}.fan .ph:nth-child(2){width:38%;left:31%}.fan .ph:nth-child(3){left:60%}.fbox .t{padding-top:4px}}
+@media(max-width:900px){.fbox{grid-template-columns:1fr}.fan{min-height:0;height:56vw;max-height:330px;order:-1;margin-top:20px}.fan .ph{width:36%}.fan .ph:nth-child(2){width:38%;left:31%}.fan .ph:nth-child(3){left:60%}.fbox .t{padding-top:4px}}
 
 footer.site{border-top:1px solid var(--line);padding:48px 0 calc(28px + env(safe-area-inset-bottom,0px));color:var(--ink-2);font-size:15px;line-height:1.5}
 footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.site a:hover{color:var(--ink)}
