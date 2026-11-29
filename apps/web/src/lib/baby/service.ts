@@ -1,4 +1,5 @@
 import "server-only";
+import { mediaUrl } from "@/lib/media";
 import sharp from "sharp";
 import { toFile } from "openai";
 import { admin } from "@/lib/supabase";
@@ -185,7 +186,11 @@ export async function shootView(orgId: string, shootId?: string) {
   let q = db.from("baby_shoots").select("id,shape,status,created_at,ref_ids,baby_photos(id,idx,theme_id,status,storage_key,first_key,kept,remade,refunded,feedback)").eq("organization_id", orgId).order("created_at", { ascending: false });
   if (shootId) q = q.eq("id", shootId);
   const { data } = await q.limit(shootId ? 1 : 100);
-  return (data ?? []).map((s) => ({ ...s, baby_photos: ((s as unknown as { baby_photos: { idx: number; status: string }[] }).baby_photos ?? []).filter((p) => p.status !== "deleted").sort((a, b) => a.idx - b.idx) }));
+  // Each finished photo carries stable signed links to cached, resized copies, so the app loads them
+  // straight from the CDN instead of through an authenticated function call per image.
+  const urls = (key: string | null) => (key ? { t: mediaUrl("outputs", key, 640), v: mediaUrl("outputs", key, 1080) } : null);
+  return (data ?? []).map((s) => ({ ...s, baby_photos: ((s as unknown as { baby_photos: { idx: number; status: string; storage_key: string | null; first_key: string | null }[] }).baby_photos ?? []).filter((p) => p.status !== "deleted").sort((a, b) => a.idx - b.idx)
+    .map((p) => (p.status === "done" ? { ...p, urls: { new: urls(p.storage_key), first: urls(p.first_key) } } : p)) }));
 }
 
 /** Erase everything Baby Shoot holds for this workspace. Paid orders and invoices stay, as tax law requires. */

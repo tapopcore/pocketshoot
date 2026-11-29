@@ -53,6 +53,10 @@ async function blobUrl(path){if(blobCache.has(path))return blobCache.get(path);c
 const photoPath=(id,w,take)=>`/api/b/photo?id=${id}${w?'&w='+w:''}${take?'&take='+take:''}`;
 const takeOf=p=>p.remade?(p.kept||'new'):'new';
 function setImg(img,path){img.dataset.src=path;blobUrl(path).then(u=>{if(img.dataset.src===path)img.src=u}).catch(()=>{})}
+/* finished photos come with signed CDN links (t = grid size, v = full view); fall back to the API only if a link is missing */
+const purl=(p,size,take)=>{const u=p&&p.urls;const k=take||takeOf(p);const set=u&&(u[k]||u.new);return set?set[size]:null};
+function showPhoto(img,p,size,take,fallbackW){const url=purl(p,size,take);if(!url){setImg(img,photoPath(p.id,fallbackW,take&&p.remade?take:null));return}
+  img.dataset.src=url;let tries=0;img.onerror=()=>{if(img.dataset.src!==url||tries>=3)return;tries++;setTimeout(()=>{if(img.dataset.src===url)img.src=url+(url.includes('?')?'&':'?')+'r='+tries},900*tries)};img.src=url}
 
 /* ---------- boot and sign-in ---------- */
 async function boot(){
@@ -396,7 +400,7 @@ function updateDevelop(shoot){
   if(devId!==shoot.id||$('#develop').hidden)return;
   const ph=shoot.baby_photos,n=ph.length;
   ph.forEach((p,i)=>{const t=$('#t'+i);if(!t)return;
-    if(p.status==='done'&&!t.classList.contains('real')){const im=t.querySelector(':scope>img');im.onload=()=>{t.classList.add('real','done')};setImg(im,photoPath(p.id,700))}
+    if(p.status==='done'&&!t.classList.contains('real')){const im=t.querySelector(':scope>img');im.onload=()=>{t.classList.add('real','done')};showPhoto(im,p,'t',null,700)}
     if(p.status==='failed'&&!t.classList.contains('fail'))t.classList.add('fail');
     if(p.status==='deleted')t.remove()});
   if(shoot.status!=='done'&&ph.some(p=>p.status==='queued'||p.status==='running'))return;
@@ -441,7 +445,7 @@ function backTo(t){for(let i=H.length-2;i>=0;i--){const e=H[i];if(e.t==='screen'
 function curPhoto(){const v=S.view;if(!v)return null;return doneOf(v.shoot)[v.i]||null}
 function renderView(){zoomSet(1);const {shoot}=S.view;const list=doneOf(shoot);const n=list.length;if(!n){backTo(S.view.from||'studio');return}S.view.i=Math.min(S.view.i,n-1);const p=list[S.view.i],t=byId(p.theme_id);
   const f=$('#r-frame');f.style.setProperty('--ar',AR[shoot.shape]);f.dataset.shape=shoot.shape;f.classList.add('real');
-  const im=$('#r-img');im.removeAttribute('src');im.alt=`${t.name}, ${POS()} photo`;setImg(im,photoPath(p.id,1400,p.remade?(p.kept||'new'):null));
+  const im=$('#r-img');im.alt=`${t.name}, ${POS()} photo`;const th=purl(p,'t');if(th){im.src=th;const big=new Image();big.onload=()=>{if(im.dataset.src===th){im.dataset.src=big.src;im.src=big.src}};im.dataset.src=th;big.src=purl(p,'v')}else{im.removeAttribute('src');showPhoto(im,p,'v',null,1400)}
   $('#r-fill').removeAttribute('src');$('#r-name').textContent=t.name;
   $('#r-shape').textContent=SHAPE_NAME[shoot.shape]+(n>1?` · ${S.view.i+1} of ${n}`:'');$('#r-prev').hidden=S.view.i===0;$('#r-next').hidden=S.view.i===n-1;syncRedo();
   $('#r-main').textContent=S.view.from==='shoots'?'Back to shoots':(n>1?'Back to the shoot':'Shoot another set');fitFrame();showRemaking();closeCompare();$('#r-cmp').hidden=!(shoot.ref_ids&&shoot.ref_ids.length)}
@@ -464,7 +468,7 @@ addEventListener('resize',fitFrame);
 /* takes, feedback and the free remake */
 function syncTakes(){const p=curPhoto();if(!p)return;const used=!!p.remade;$('#takes').hidden=!used;const t=p.kept||'new';$$('#takes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.take===t)));
   $('#fb').hidden=used;$('#fb-q').textContent=`Looks like ${S.baby.name||'your baby'}?`;$$('#fb button').forEach(b=>b.setAttribute('aria-pressed',String(p.feedback===b.dataset.fb)))}
-$$('#takes button').forEach(b=>b.onclick=()=>{const p=curPhoto();if(!p)return;p.kept=b.dataset.take;syncTakes();setImg($('#r-img'),photoPath(p.id,1400,p.kept));api(`/api/b/photos/${p.id}`,{body:{action:'keep',take:p.kept}}).catch(e=>toast(e.message));toast(p.kept==='first'?'Keeping the first take':'Keeping the new take')});
+$$('#takes button').forEach(b=>b.onclick=()=>{const p=curPhoto();if(!p)return;p.kept=b.dataset.take;syncTakes();showPhoto($('#r-img'),p,'v',p.kept,1400);api(`/api/b/photos/${p.id}`,{body:{action:'keep',take:p.kept}}).catch(e=>toast(e.message));toast(p.kept==='first'?'Keeping the first take':'Keeping the new take')});
 $$('#fb button').forEach(b=>b.onclick=()=>{const p=curPhoto();if(!p)return;p.feedback=b.dataset.fb;syncTakes();api(`/api/b/photos/${p.id}`,{body:{action:'feedback',value:p.feedback}}).catch(()=>{});
   if(p.feedback==='yes')toast('Thanks. That helps us get better');else if(!p.remade)$('#r-redo').click();else toast('Thanks. Tell us more from Contact us in You')});
 function syncRedo(){syncTakes();const p=curPhoto();const used=!!p?.remade,running=p&&remaking.has(p.id);$('#r-redo small').textContent=running?'Making':used?'Used':'Free';$('#r-redo').classList.toggle('used',used||running);$('#r-redo').setAttribute('aria-label',used?'Remake, already used for this photo':'Remake this photo, free')}
@@ -545,7 +549,7 @@ function renderShoots(){
     c.innerHTML=`<div class="sc-head"><b>${m.baby_photos.length===1?esc(byId(first.theme_id).name):'Full shoot'}</b><span>${pend.length?`<i class="pending-dot"></i>${done.length} of ${n} ready`:`${n} photo${n>1?'s':''}`} · ${SHAPE_NAME[m.shape]} · ${dayOf(m.created_at)}, ${timeOf(m.created_at)}</span></div>
     <div class="strip" data-shape="${m.shape}" style="--ar:${AR[m.shape]}">${done.map((p,i)=>`<button class="ph-btn real" data-i="${i}" aria-label="Open ${esc(byId(p.theme_id).name)}"><img alt="" data-pid="${p.id}"><span class="ex" aria-hidden="true"><svg><use href="#i-expand"/></svg></span></button>`).join('')}${pend.map(p=>`<button class="ph-btn making" type="button" aria-label="${esc(byId(p.theme_id).name)}, still being made. Open progress"><img src="${IMG[p.theme_id]}" alt=""><span class="mk">Making…</span></button>`).join('')}</div>
     ${done.length?`<div class="sc-acts"><button class="btn soft" data-act="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11m0 0-4-4m4 4 4-4"/><path d="M4.5 15v2.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15"/></svg>${done.length>1?`Save all ${done.length}`:'Save'}</button><button class="btn soft" data-act="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 19.8l1.2-3.9A8 8 0 1 1 8.3 18.7z"/><path d="M9.2 8.6c.3 2.9 2.4 5.2 5.6 6l1-1.3-1.8-1-.8.8c-1.2-.5-2.1-1.4-2.6-2.6l.8-.8-1-1.8z" stroke-width="1.4"/></svg>WhatsApp</button></div>`:''}`;
-    c.querySelectorAll('img[data-pid]').forEach(im=>{const p=done.find(x=>x.id===im.dataset.pid);setImg(im,photoPath(im.dataset.pid,500,p?.remade?(p.kept||'new'):null))});
+    c.querySelectorAll('img[data-pid]').forEach(im=>{const p=done.find(x=>x.id===im.dataset.pid);p?showPhoto(im,p,'t',null,500):setImg(im,photoPath(im.dataset.pid,500))});
     c.querySelectorAll('button.ph-btn:not(.making)').forEach(b=>b.onclick=()=>openPhoto(m,+b.dataset.i,'shoots'));
     c.querySelectorAll('button.ph-btn.making').forEach(b=>b.onclick=()=>{develop(m,{resume:true});watchShoot(m.id);updateDevelop(m)});
     c.querySelector('[data-act="save"]')?.addEventListener('click',()=>savePhotos(done));
