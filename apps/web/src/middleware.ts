@@ -7,6 +7,7 @@ const BABY_ROUTES: Record<string, string> = {
   "/": "/baby/home.html", "/app": "/baby/index.html",
   "/terms": "/b/terms", "/privacy": "/b/privacy", "/refunds": "/b/refunds", "/delivery": "/b/delivery", "/contact": "/b/contact", "/pricing": "/b/pricing",
   "/manifest.webmanifest": "/baby/manifest.webmanifest", "/sw.js": "/baby/sw.js", "/.well-known/assetlinks.json": "/baby/assetlinks.json",
+  "/robots.txt": "/baby/robots.txt", "/sitemap.xml": "/baby/sitemap.xml",
 };
 const BABY_ONLY = new Set(["/terms", "/privacy", "/refunds", "/delivery", "/manifest.webmanifest", "/sw.js", "/.well-known/assetlinks.json"]);
 
@@ -24,7 +25,7 @@ export async function middleware(req: NextRequest) {
     // PocketShoot's own pages don't belong on baby-shoot.com.
     return NextResponse.redirect(new URL("/", req.url));
   }
-  if (BABY_ONLY.has(pathname) || pathname === "/pricing" || pathname === "/contact") return NextResponse.next();
+  if (BABY_ONLY.has(pathname) || pathname === "/pricing" || pathname === "/contact" || pathname === "/robots.txt" || pathname === "/sitemap.xml") return NextResponse.next();
 
   // If Supabase falls back to the Site URL, the sign-in link lands on "/?code=...". Finish sign-in properly.
   if (pathname === "/" && req.nextUrl.searchParams.has("code")) {
@@ -70,6 +71,6 @@ export async function middleware(req: NextRequest) {
 export const config = {
   matcher: [
     "/", "/app/:path*", "/admin/:path*", "/shopify/:path*", "/sign-in",
-    "/terms", "/privacy", "/refunds", "/delivery", "/contact", "/pricing", "/manifest.webmanifest", "/sw.js", "/.well-known/assetlinks.json",
+    "/terms", "/privacy", "/refunds", "/delivery", "/contact", "/pricing", "/manifest.webmanifest", "/sw.js", "/.well-known/assetlinks.json", "/robots.txt", "/sitemap.xml",
   ],
 };
