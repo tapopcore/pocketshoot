@@ -168,6 +168,16 @@ html.veil .ph img{filter:blur(26px) saturate(.6)}
 .float.b .ic{width:34px;height:34px;border-radius:11px;background:var(--blue-soft);color:var(--blue-deep);display:grid;place-items:center}
 .float.b small{display:block;font-weight:500}
 @keyframes bob{50%{transform:translateY(-9px)}}
+.stage .phone{left:36%}
+.prints{position:absolute;left:58%;right:0;top:0;bottom:0;z-index:4;pointer-events:none}
+.print{position:absolute;left:50%;top:50%;width:176px;margin:-125px 0 0 -88px;background:#fff;padding:9px 9px 0;border-radius:6px;box-shadow:0 24px 40px -20px rgba(40,25,10,.55),0 0 0 1px rgba(0,0,0,.04);transition:transform .9s var(--ease),opacity .6s}
+.print .ph{aspect-ratio:4/5;border-radius:3px}
+.print span{display:block;text-align:center;font:italic 500 15px/1 var(--serif);font-variation-settings:"SOFT" 100,"WONK" 1;color:var(--ink-2);padding:10px 0 12px}
+.stage .float.b{right:auto;left:-2%;top:auto;bottom:9%}
+.how-stage{display:none}
+@media(max-width:960px){.stage{height:470px}.stage .phone{left:34%;transform:scale(.74)}.prints{left:56%}.print{width:132px;margin:-96px 0 0 -66px;padding:7px 7px 0}.print span{font-size:12.5px;padding:8px 0 9px}.stage .float.b{left:0;top:auto;bottom:4%;transform:scale(.88);transform-origin:0 100%}}
+@media(max-width:760px){.how-stage{display:block;margin:4px -8px 8px}.how-stage .stage{animation:none;opacity:1;transform:none}#how.has-stage .step .mphone{display:none!important}#how.has-stage .step{padding-bottom:18px}}
+
 @media(max-width:960px){
   .hero .wrap{grid-template-columns:minmax(0,1fr);gap:20px}
   .stage{height:500px;margin:0 -8px}
@@ -476,8 +486,6 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
     </ul>
   </div>
   <div class="stage up" style="animation-delay:.3s" id="stage">
-    <div class="back l"><div class="ph"><img id="bl" src="/baby/lp/paper-moon.webp" alt=""></div></div>
-    <div class="back r"><div class="ph"><img id="br" src="/baby/lp/marigold.webp" alt=""></div></div>
     <div class="phone" id="hphone"><div class="scr"><div class="notch"></div>
       <div class="view" data-v="0"><div class="v-top"><h4>Add photos of your baby</h4><p>2 to 5 clear photos of the face</p>
         <div class="tiles"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="9" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg><i>✓</i></div><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="9" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg><i>✓</i></div><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="9" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg><i>✓</i></div></div></div>
@@ -485,6 +493,7 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
       <div class="view" data-v="1"><div class="making"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#e5ddd0" stroke-width="6"/><circle class="arc" cx="50" cy="50" r="42" fill="none" stroke="#d63f74" stroke-width="6" stroke-linecap="round" transform="rotate(-90 50 50)"/></svg><p id="mk-name">Making Little Krishna<span>Your baby's face, our studio</span></p></div></div>
       <div class="view" data-v="2"><div class="result"><div class="ph"><img id="res" src="/baby/lp/krishna.webp" alt=""></div><div class="flash"></div><span class="chip" style="left:12px;top:46px"><span class="d"></span>Ready</span><span class="chip hd" style="right:12px;bottom:14px">HD download</span></div></div>
     </div></div>
+    <div class="prints" id="prints" aria-hidden="true"></div>
     <div class="float b"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span><span>Under a minute<small>for each photo</small></span></div>
     <div class="float a" id="hero-quote" hidden></div>
   </div>
@@ -675,8 +684,17 @@ function hero(){var id=LOOP[li%LOOP.length],seq=[];
   seq.push([1,1400]);seq.push([2,3000]);
   (function run(k){if(k>=seq.length){li++;return hero()}var st=seq[k];
     if(st[0]===1)$('#mk-name').innerHTML='Making '+NAMES[id]+'<span>Your baby\u2019s face, our studio</span>';
-    if(st[0]===2){$('#res').src=src(id);setTimeout(function(){['#bl','#br'].forEach(function(q,j){var im=$(q);im.style.opacity=0;setTimeout(function(){im.src=src(LOOP[(li+1+j)%LOOP.length]);im.style.opacity=1},700)})},1400)}
+    if(st[0]===2){$('#res').src=src(id);setTimeout(function(){addPrint(id)},1700)}
     hshow(st[0]);setTimeout(function(){run(k+1)},st[1])})(0)}
+var ROT=[5,-6,2];
+function addPrint(id){var box=$('#prints');if(!box||!box.offsetParent)return;var ph=$('#hphone').getBoundingClientRect(),br=box.getBoundingClientRect();
+  var el=document.createElement('div');el.className='print';el.innerHTML='<div class="ph"><img src="'+src(id)+'" alt="" draggable="false"></div><span>'+NAMES[id]+'</span>';box.appendChild(el);
+  var dx=(ph.left+ph.width/2)-(br.left+br.width/2),dy=(ph.top+ph.height/2)-(br.top+br.height/2);
+  var all=$$('.print',box),n=all.length;
+  all.forEach(function(p,i){var age=n-1-i;if(age>=3){p.style.opacity=0;setTimeout(function(){p.remove()},700);return}
+    if(p!==el)p.style.transform='translate('+(-age*10)+'px,'+(age*8)+'px) rotate('+ROT[(i)%3]+'deg) scale('+(1-age*.04)+')'});
+  el.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(.75) rotate(0deg)',opacity:0},{transform:'translate('+dx*.4+'px,'+(dy*.4-30)+'px) scale(.95) rotate('+ROT[(n-1)%3]/2+'deg)',opacity:1,offset:.55},{transform:'translate(0,0) rotate('+ROT[(n-1)%3]+'deg)',opacity:1}],{duration:900,easing:'cubic-bezier(.16,1,.3,1)'});
+  el.style.transform='rotate('+ROT[(n-1)%3]+'deg)'}
 LOOP.forEach(function(id){var i=new Image();i.src=src(id)});
 hero();
 
@@ -717,7 +735,7 @@ if(matchMedia('(min-width:901px)').matches){
 
 /* film */
 (function(){var v=$('#vid'),box=$('#vbox');if(!v)return;var small=matchMedia('(max-width:760px)').matches,loaded=false;
-  if(small){var st=$('#stage');if(st){st.parentNode.insertBefore(box,st);st.style.display='none';box.classList.add('inhero');$('#film').style.display='none'}}
+  if(small){var st=$('#stage');if(st){st.parentNode.insertBefore(box,st);var hs=document.createElement('div');hs.className='how-stage';var hw=$('#how .how-grid')||$('#how .wrap');if(hw){hw.parentNode.insertBefore(hs,hw);hs.appendChild(st);$('#how').classList.add('has-stage')}else st.style.display='none';box.classList.add('inhero');$('#film').style.display='none'}}
   v.poster='/baby/video/poster-'+(small?'9x16':'16x9')+'.jpg';
   function load(){if(loaded)return;loaded=true;v.src='/baby/video/promo-'+(small?'9x16':'16x9')+'.mp4';v.load()}
   var vio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){load();var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.35,rootMargin:'200px 0px'});vio.observe(box);
