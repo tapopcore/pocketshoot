@@ -345,7 +345,7 @@ html.veil .ph img{filter:blur(26px) saturate(.6)}
 .vbox.on .snd span{display:none}
 .vbox .vbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.18);z-index:2}.vbox .vbar i{display:block;height:100%;width:0;background:var(--pink)}
 html.veil .vbox video{filter:blur(26px)}
-@media(max-width:760px){.vbox{aspect-ratio:9/16;max-width:min(420px,100%);max-height:82vh;border-radius:24px}.vbox .snd,.vbox .snd:hover{top:14px;bottom:auto;left:auto;right:14px;transform:none;height:38px;font-size:13.5px;padding:0 14px 0 12px}.vbox.on .snd{top:auto;bottom:14px;height:40px;padding:0}}
+@media(max-width:760px){.vbox.inhero{margin-top:6px;width:100%;opacity:1!important;transform:none!important}.vbox{aspect-ratio:9/16;max-width:min(420px,100%);max-height:82vh;border-radius:24px}.vbox .snd,.vbox .snd:hover{top:14px;bottom:auto;left:auto;right:14px;transform:none;height:38px;font-size:13.5px;padding:0 14px 0 12px}.vbox.on .snd{top:auto;bottom:14px;height:40px;padding:0}}
 
 /* reviews */
 .rv-top{display:flex;align-items:end;justify-content:space-between;gap:24px;flex-wrap:wrap}
@@ -716,6 +716,7 @@ if(matchMedia('(min-width:901px)').matches){
 
 /* film */
 (function(){var v=$('#vid'),box=$('#vbox');if(!v)return;var small=matchMedia('(max-width:760px)').matches,loaded=false;
+  if(small){var st=$('#stage');if(st){st.parentNode.insertBefore(box,st);st.style.display='none';box.classList.add('inhero');$('#film').style.display='none'}}
   v.poster='/baby/video/poster-'+(small?'9x16':'16x9')+'.jpg';
   function load(){if(loaded)return;loaded=true;v.src='/baby/video/promo-'+(small?'9x16':'16x9')+'.mp4';v.load()}
   var vio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){load();var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.35,rootMargin:'200px 0px'});vio.observe(box);
