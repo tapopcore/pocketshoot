@@ -87,8 +87,17 @@ async function doLoad(){
     const start=(location.hash||'').slice(1);
     if(!p.baby_name&&!p.age_band&&!store.get('bs-asked:'+S.email)){store.set('bs-asked:'+S.email,'1');H.length=0;cur=null;openBaby('studio')}
     else show(['studio','shoots','you'].includes(start)?start:'studio',{root:true});
+    resumeStart(!!(!p.baby_name&&!p.age_band));
   }catch(e){bootDone();if(e.status!==401){show('welcome');console.error('load failed',e&&e.stack||e);toast(e.message)}}
 }
+/* a parent who picked a set and a photo on baby-shoot.com lands here ready to shoot */
+async function resumeStart(onboarding){let raw=null;try{raw=localStorage.getItem('bs-start')||sessionStorage.getItem('bs-start')}catch(e){}
+  if(!raw)return;try{localStorage.removeItem('bs-start');sessionStorage.removeItem('bs-start')}catch(e){}
+  let st;try{st=JSON.parse(raw)}catch(e){return}if(!st||!st.img||Date.now()-(st.t||0)>2*86400000)return;
+  if(location.search.includes('start='))history.replaceState(null,'','/app'+location.hash);
+  if(st.set&&byId(st.set)){setMode('one');S.pick=st.set;renderGrid();sync()}
+  if(S.refs.length<5){S.uploading++;renderUps();try{const b=await (await fetch(st.img)).blob();const fd=new FormData();fd.append('photo',new File([b],'photo.jpg',{type:'image/jpeg'}));const r=await api('/api/b/refs',{form:fd});S.refs.push(r.id);S.justAdded=r.id}catch(e){toast(e.code==='too_small'?'That photo is too small. Add the original from your gallery.':"We couldn't add your photo. Please add it again.")}finally{S.uploading--;renderUps();sync()}}
+  if(!onboarding&&S.pick){S.after='one';openPhotos()}}
 function setBalance(b,p){S.balance=b|0;const prof=p||S.me?.profile||{};const made=S.shoots.reduce((a,s)=>a+s.baby_photos.length,0);S.freeLeft=!!prof.free_photo_granted&&S.balance>=1&&!made&&!S.orders.length}
 async function refreshMe(){try{const me=await api('/api/b/me');S.me=me;S.orders=me.orders||[];S.shoots=me.shoots||[];S.refs=me.refs||S.refs;setBalance(me.balance,me.profile);sync();syncDock();renderShoots()}catch(e){}}
 function signedOut(){S.me=null;S.token=null;S.shoots=[];S.refs=[];S.orders=[];blobCache.clear();if(!$('#welcome').hidden)return;closeSheets('force');show('welcome',{root:true})}

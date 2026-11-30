@@ -365,6 +365,47 @@ html.veil .ph img{filter:blur(26px) saturate(.6)}
 html.veil .vbox video{filter:blur(26px)}
 @media(max-width:760px){.vbox.inhero{margin-top:6px;width:100%;opacity:1!important;transform:none!important}.vbox{aspect-ratio:9/16;max-width:min(420px,100%);max-height:82vh;border-radius:24px}.vbox:not(.on) .snd{bottom:14px;padding:9px 18px 9px 9px;gap:10px}.vbox:not(.on) .snd .ic{width:40px;height:40px}.vbox .snd b{font-size:15.5px}}
 
+/* try it now */
+.try{background:linear-gradient(180deg,var(--paper),#fff)}
+.tbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center;background:#fff;border-radius:32px;padding:clamp(20px,3.4vw,40px);box-shadow:0 0 0 1px var(--line),0 40px 80px -60px rgba(60,30,20,.5)}
+.tbox h2{margin-top:12px}.tbox .lede{margin:12px 0 0;color:var(--ink-2)}
+.tsets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:22px}
+.tset{position:relative;border:0;padding:0;background:none;cursor:pointer;border-radius:14px;overflow:hidden;aspect-ratio:4/5;outline:2px solid transparent;outline-offset:2px;transition:outline-color .2s,transform .3s var(--spring)}
+.tset img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.tset[aria-checked="true"]{outline-color:var(--pink-deep);transform:translateY(-3px)}
+.tset[aria-checked="true"]::after{content:"✓";position:absolute;right:5px;top:5px;width:20px;height:20px;border-radius:50%;background:var(--pink-deep);color:#fff;font:800 11px/20px var(--sans);text-align:center}
+.tname{margin-top:10px;font-size:14px;color:var(--ink-2)}.tname b{color:var(--ink)}
+.tup{display:flex;align-items:center;gap:14px;margin-top:20px;padding:14px;border-radius:20px;border:2px dashed var(--line-2);cursor:pointer;transition:border-color .2s,background .2s}
+.tup:hover{border-color:var(--pink);background:var(--pink-soft)}
+.tup.has{border-style:solid;border-color:var(--ok);background:#f2faf5}
+.tup .av{flex:none;width:58px;height:58px;border-radius:50%;background:var(--cream);display:grid;place-items:center;overflow:hidden;color:var(--ink-3)}
+.tup .av img{width:100%;height:100%;object-fit:cover}
+.tup b{display:block;font-size:15.5px}.tup small{display:block;color:var(--ink-2);font-size:13px;margin-top:2px}
+.tgo{margin-top:18px;width:100%}
+.tgo[disabled]{opacity:.45;pointer-events:none}
+.tnote{margin-top:10px;text-align:center;font-size:13px;color:var(--ink-3)}
+.tvis{position:relative;aspect-ratio:4/5;max-height:560px;margin:0 auto;width:100%}
+.tvis .big{position:absolute;inset:0;border-radius:26px;overflow:hidden;box-shadow:0 40px 70px -40px rgba(60,30,20,.6)}
+.tvis .big img{width:100%;height:100%;object-fit:cover;transition:opacity .5s}
+.tvis .me{position:absolute;left:-14px;bottom:22px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:7px 16px 7px 7px;box-shadow:0 20px 40px -18px rgba(0,0,0,.45);font:600 14px/1.2 var(--sans);z-index:2}
+.tvis .me i{width:46px;height:46px;border-radius:50%;background:var(--cream);overflow:hidden;display:grid;place-items:center;color:var(--ink-3);font-style:normal}
+.tvis .me i img{width:100%;height:100%;object-fit:cover}
+.tvis .me small{display:block;color:var(--ink-3);font-weight:500;font-size:12px}
+.tvis .tag2{position:absolute;right:14px;top:14px;z-index:2;background:rgba(255,255,255,.94);border-radius:999px;padding:7px 12px;font:700 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--pink-deep)}
+@media(max-width:900px){.tbox{grid-template-columns:minmax(0,1fr)}.tvis{max-width:360px;order:-1}.tvis .me{left:8px}.tsets{gap:6px;padding:4px 2px}}
+/* expecting */
+.expect{padding-top:0}
+.ebox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;border-radius:28px;padding:clamp(22px,3.4vw,40px);background:linear-gradient(120deg,var(--pink-soft),#fff 50%,var(--blue-soft));box-shadow:0 0 0 1px var(--line)}
+.ebox h3{font-size:clamp(26px,3vw,36px)}.ebox p{margin:8px 0 0;color:var(--ink-2)}
+.eform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.eform label{display:block;font-size:13px;font-weight:600;color:var(--ink-2)}
+.eform select,.eform input[type=tel]{display:block;width:100%;box-sizing:border-box;margin-top:6px;height:50px;border-radius:14px;border:1px solid var(--line-2);background:#fff;padding:0 14px;font:500 16px var(--sans);color:var(--ink)}
+.eform .ck{grid-column:1/-1;display:flex;gap:9px;align-items:flex-start;font-weight:500;font-size:13px;color:var(--ink-2)}
+.eform .ck input{margin-top:2px;width:17px;height:17px;accent-color:var(--pink-deep)}
+.eform .btn{grid-column:1/-1}
+.emsg{grid-column:1/-1;font-size:14px;min-height:1em}
+@media(max-width:760px){.ebox{grid-template-columns:minmax(0,1fr)}}
+
 /* reviews */
 .rv-top{display:flex;align-items:end;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .score{display:flex;align-items:center;gap:16px}
@@ -486,7 +527,7 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
     <div class="up" id="hero-rate"><span class="rate"><b>Newborn</b>Made for babies up to 10 weeks</span></div>
     <h1 id="h1"><span class="w">Your</span> <span class="w">newborn's</span> <span class="w">studio</span> <span class="w">shoot.</span><br><em><span class="w">Made</span> <span class="w">from</span> <span class="w hl">your phone.</span></em></h1>
     <p class="lede up" style="animation-delay:.5s">Add a few photos of your baby. Pick a studio set. Get a portrait with your baby's real face in under a minute, without leaving home.</p>
-    <div class="ctas up" style="animation-delay:.62s"><a class="btn main" href="/app" data-mag>Make my free photo</a><a class="btn ghost" href="#how">See how it works</a></div>
+    <div class="ctas up" style="animation-delay:.62s"><a class="btn main" href="#try" data-mag>Make my free photo</a><a class="btn ghost" href="#how">See how it works</a></div>
     <ul class="assure up" style="animation-delay:.74s">
       <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>No card needed</li>
       <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Free remake</li>
@@ -515,6 +556,22 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
     <div class="vshield" id="vshield"></div>
     <button class="snd" id="snd" type="button" aria-label="Turn on sound"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg></span><span class="t"><b>Tap for sound</b><small>The video is playing muted</small></span></button>
     <div class="vbar"><i id="vbar"></i></div>
+  </div>
+</div></section>
+
+<section class="try" id="try"><div class="wrap">
+  <div class="tbox rv-in">
+    <div>
+      <span class="kick">Try it now, free</span>
+      <h2>Pick a look. Add your baby. <em>See the magic.</em></h2>
+      <p class="lede">Start right here. Your first portrait is free, and it takes about a minute.</p>
+      <div class="tsets" role="radiogroup" aria-label="Choose a set" id="tsets"><button type="button" class="tset" role="radio" aria-checked="true" data-set="krishna" data-name="Little Krishna" aria-label="Little Krishna"><img src="/baby/lp/krishna.webp" alt="" draggable="false" loading="lazy"></button><button type="button" class="tset" role="radio" aria-checked="false" data-set="flower-nest" data-name="Flower nest" aria-label="Flower nest"><img src="/baby/lp/flower-nest.webp" alt="" draggable="false" loading="lazy"></button><button type="button" class="tset" role="radio" aria-checked="false" data-set="balloon" data-name="Hot-air balloon" aria-label="Hot-air balloon"><img src="/baby/lp/balloon.webp" alt="" draggable="false" loading="lazy"></button><button type="button" class="tset" role="radio" aria-checked="false" data-set="rose-heart" data-name="Rose heart" aria-label="Rose heart"><img src="/baby/lp/rose-heart.webp" alt="" draggable="false" loading="lazy"></button><button type="button" class="tset" role="radio" aria-checked="false" data-set="paper-moon" data-name="Crescent moon" aria-label="Crescent moon"><img src="/baby/lp/paper-moon.webp" alt="" draggable="false" loading="lazy"></button><button type="button" class="tset" role="radio" aria-checked="false" data-set="marigold" data-name="Genda phool" aria-label="Genda phool"><img src="/baby/lp/marigold.webp" alt="" draggable="false" loading="lazy"></button></div>
+      <div class="tname" id="tname">Set: <b>Little Krishna</b></div>
+      <label class="tup" id="tup"><input type="file" accept="image/*" id="tfile" hidden><span class="av" id="tav"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10.5H4z"/><circle cx="12" cy="13.5" r="3.6"/></svg></span><span><b id="tupt">Add a photo of your baby</b><small id="tups">A clear photo of the face, from your gallery</small></span></label>
+      <button class="btn main tgo" id="tgo" type="button" disabled>Make my free portrait <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <p class="tnote">No card needed. Next, we ask for your email so your portrait is saved to you.</p>
+    </div>
+    <div class="tvis"><div class="big ph"><img id="tbig" src="/baby/lp/krishna.webp" alt="Newborn studio portrait, Little Krishna set, made with Baby Shoot" draggable="false"></div><span class="tag2">Your baby here</span><div class="me"><i id="tme">?</i><span>Your baby's face<small id="tmes">Add a photo to start</small></span></div></div>
   </div>
 </div></section>
 
@@ -602,6 +659,19 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
     <div class="tc"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></span><div><h3>Accuracy promise</h3><p>If a photo isn't made accurately and the remake doesn't fix it, tell us within 7 days. We'll remake it or refund that photo.</p></div></div>
     <div class="tc"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></span><div><h3>Secure payment</h3><p>UPI, cards and netbanking through Razorpay. We never see your card or bank details.</p></div></div>
     <div class="tc"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 15l3-3 2 2 3-4"/></svg></span><div><h3>HD, ready to print</h3><p>2560 pixels on the long side, sharp enough for an 8 by 10 inch print. GST invoice with every order.</p></div></div>
+  </div>
+</div></section>
+
+<section class="expect" id="expecting"><div class="wrap">
+  <div class="ebox rv-in">
+    <div><span class="kick">Still expecting?</span><h3 style="margin-top:10px">We'll remind you <em>when your little one arrives.</em></h3><p>Newborn photos look best in the first few weeks. Tell us your due month and we'll send one WhatsApp message when it's time. Nothing else.</p></div>
+    <form class="eform" id="eform" novalidate>
+      <label>Due month<select id="edue" required><option value="">Choose</option><option value="2026-12">December 2026</option><option value="2027-01">January 2027</option><option value="2027-02">February 2027</option><option value="2027-03">March 2027</option><option value="2027-04">April 2027</option><option value="2027-05">May 2027</option><option value="2027-06">June 2027</option><option value="2027-07">July 2027</option><option value="2027-08">August 2027</option><option value="2027-09">September 2027</option></select></label>
+      <label>WhatsApp number<input type="tel" id="ephone" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile" maxlength="14" required></label>
+      <label class="ck"><input type="checkbox" id="eok">I agree to get one WhatsApp reminder from Baby Shoot about my newborn's photos.</label>
+      <button class="btn main" type="submit" id="ego">Remind me</button>
+      <div class="emsg" id="emsg" role="status"></div>
+    </form>
   </div>
 </div></section>
 
@@ -710,7 +780,7 @@ hero();
 var heroEl=$('.hero');
 function onScroll(){var y=scrollY,h=document.documentElement.scrollHeight-innerHeight;$('#bar').style.transform='scaleX('+(h>0?y/h:0)+')';$('#nav').classList.toggle('scrolled',y>8);var end=(innerHeight+y)>(document.body.scrollHeight-300);$('#dock').classList.toggle('show',y>heroEl.offsetTop+heroEl.offsetHeight-80&&!end&&!ctaSeen)}
 var ctaSeen=false,seen=new Set();var cio=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?seen.add(e.target):seen.delete(e.target)});ctaSeen=seen.size>0;onScroll()},{rootMargin:'0px 0px -60px 0px'});
-$$('main .btn.main, main .pk .btn, .fbox .btn, #vbox').forEach(function(b){cio.observe(b)});
+$$('main .btn.main, main .pk .btn, .fbox .btn, #vbox, #try .tbox, #eform').forEach(function(b){cio.observe(b)});
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 try{if(localStorage.getItem('bs-auth'))$('#nav-cta').textContent='Open my shoots'}catch(e){}
 
@@ -753,6 +823,18 @@ if(matchMedia('(min-width:901px)').matches){
   v.addEventListener('timeupdate',function(){if(v.duration)$('#vbar').style.width=(v.currentTime/v.duration*100)+'%'});
   ['contextmenu','dragstart'].forEach(function(ev){box.addEventListener(ev,function(e){e.preventDefault()})});
 })();
+
+/* try it now: pick a set and a photo here, then finish in the app after sign-in */
+(function(){var sets=$$('.tset'),file=$('#tfile'),go=$('#tgo'),pick='krishna',img=null;if(!go)return;
+  sets.forEach(function(b){b.onclick=function(){sets.forEach(function(x){x.setAttribute('aria-checked',String(x===b))});pick=b.dataset.set;$('#tname').innerHTML='Set: <b>'+b.dataset.name+'</b>';var big=$('#tbig');big.style.opacity=0;setTimeout(function(){big.src='/baby/lp/'+pick+'.webp';big.alt='Newborn studio portrait, '+b.dataset.name+' set, made with Baby Shoot';big.style.opacity=1},200)}});
+  function shrink(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var m=Math.max(im.width,im.height),k=Math.min(1,1600/m),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.88))};im.onerror=function(){URL.revokeObjectURL(u);no()};im.src=u})}
+  file.onchange=function(){var f=file.files&&file.files[0];if(!f)return;shrink(f).then(function(d){img=d;$('#tav').innerHTML='<img alt="" src="'+d+'">';$('#tme').innerHTML='<img alt="" src="'+d+'">';$('#tupt').textContent='Photo added';$('#tups').textContent='Tap to change it';$('#tmes').textContent='Ready to shoot';$('#tup').classList.add('has');go.disabled=false}).catch(function(){$('#tups').textContent="That photo couldn't be read. Try another one."})};
+  go.onclick=function(){if(!img)return;try{localStorage.setItem('bs-start',JSON.stringify({set:pick,img:img,t:Date.now()}))}catch(e){try{sessionStorage.setItem('bs-start',JSON.stringify({set:pick,img:img,t:Date.now()}))}catch(e2){}}location.href='/app?start=1'};
+})();
+/* expecting parents: one WhatsApp reminder after the due month */
+(function(){var f=$('#eform');if(!f)return;f.onsubmit=function(e){e.preventDefault();var m=$('#emsg'),b=$('#ego'),ph=$('#ephone').value.replace(/\D/g,'').slice(-10),due=$('#edue').value;
+  if(!due){m.textContent='Choose your due month.';return}if(!/^[6-9]\d{9}$/.test(ph)){m.textContent='Enter a 10-digit mobile number.';return}if(!$('#eok').checked){m.textContent='Tick the box so we can message you.';return}
+  b.disabled=true;m.textContent='Saving';fetch('/api/b/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:ph,dueMonth:due,consent:true})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Please try again.');f.innerHTML='<p style="grid-column:1/-1;font-weight:600;font-size:17px">Done. We’ll message you on WhatsApp when it’s time. Congratulations! ♥</p>'})}).catch(function(err){b.disabled=false;m.textContent=err.message})}})();
 /* showcase rail */
 var SHOW=['krishna','balloon','rose-heart','old-master','marigold','cricket','paper-moon','silk-chowki','teddy','flower-nest','mono','kites','lotus','chai','sunrise','diwali'];
 var rail=$('#rail');var one=SHOW.map(function(id){return '<figure class="slide" style="margin:0">'+ph(id,true)+'<figcaption>'+NAMES[id]+'<span>'+STYLE[id]+'</span></figcaption></figure>'}).join('');
