@@ -390,14 +390,14 @@ const FACTS=[
   'Newborns can copy simple faces, like sticking out the tongue, within the first weeks.',
   'A baby\'s first poop, called meconium, is made of things swallowed in the womb.',
   'Newborns have very little control of their neck. Head control builds over the first three months.',
-  'Many newborns are born with fine body hair called lanugo, which falls away in a few weeks.',
+  'Some newborns have fine, soft body hair called lanugo, which falls away in a few weeks.',
   'A newborn\'s head is about a quarter of their whole length.',
   'Babies blink far less than adults, only a few times a minute.',
   'Newborns can sense the difference between their mother\'s milk and another mother\'s by smell.',
   'Skin-to-skin contact helps a newborn keep warm and steadies their heartbeat and breathing.',
   'Babies often sleep with arms up beside the head, a pose many studio photographers love.',
   'Newborn skin can peel a little in the first weeks. It\'s their outer layer adjusting to air.',
-  'In the first weeks, babies dream more than at any other time in life, with lots of active sleep.',
+  'Newborns spend about half their sleep in REM, the stage linked to dreaming, far more than adults.',
   'A newborn can tell faces apart and soon prefers the faces they see most.',
   'Babies cry in the accent of the language they heard in the womb, research suggests.',
   'Newborns hear well from birth. Their hearing is checked in the first days in many hospitals.',
@@ -408,7 +408,7 @@ const FACTS=[
   'A newborn can focus on high-contrast patterns like stripes and checks.',
   'Newborns often keep their hands in fists for the first weeks.',
   'A newborn\'s sense of touch is the most developed sense at birth.',
-  'Babies spend about half their sleep in light, active sleep, so they twitch and make little noises.',
+  'Newborns twitch and make little noises in their sleep. It\'s normal and part of how they rest.',
 ];
 const he=()=>S.baby.sex==='boy'?'he':S.baby.sex==='girl'?'she':'they';
 const nm=()=>S.baby.name||'your baby',Nm=()=>S.baby.name||'Your baby';
