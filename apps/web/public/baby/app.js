@@ -449,7 +449,7 @@ async function finished(shoot){
 
 /* ---------- one photo ---------- */
 const doneOf=shoot=>shoot.baby_photos.filter(p=>p.status==='done');
-function openPhoto(shoot,i,from,o){S.view={shoot,i,from};renderView();show('result',o);fitFrame()}
+function openPhoto(shoot,i,from,o){S.view={shoot,i,from};renderView();show('result',o);fitFrame();showRemaking()}
 function backTo(t){for(let i=H.length-2;i>=0;i--){const e=H[i];if(e.t==='screen'&&!e.dead){if(e.id===t){history.back();return}break}}show(t)}
 function curPhoto(){const v=S.view;if(!v)return null;return doneOf(v.shoot)[v.i]||null}
 function renderView(){zoomSet(1);const {shoot}=S.view;const list=doneOf(shoot);const n=list.length;if(!n){backTo(S.view.from||'studio');return}S.view.i=Math.min(S.view.i,n-1);const p=list[S.view.i],t=byId(p.theme_id);
@@ -495,6 +495,7 @@ async function remake(p){const shoot=S.view.shoot;
   remaking.delete(p.id);showRemaking();syncRedo()}
 let remakeFacts=null;
 function showRemaking(){const p=curPhoto(),f=$('#r-frame'),on=!!(p&&remaking.has(p.id)&&!$('#result').hidden);f.classList.toggle('remaking',on);
+  if(on){closeCompare();$('#r-cmp').hidden=true}else if(p){const sh=S.view&&S.view.shoot;$('#r-cmp').hidden=!(sh&&sh.ref_ids&&sh.ref_ids.length)}
   if(on&&!remakeFacts){remakeFacts=mountFacts(f,['Remaking','Same set, a fresh take of '+(S.baby.name||'your baby')+'. Usually under a minute.'])}
   if(!on&&remakeFacts){remakeFacts.stop();remakeFacts=null}}
 function landed(){const f=$('#r-frame');f.classList.remove('landed');void f.offsetWidth;f.classList.add('landed');setTimeout(()=>f.classList.remove('landed'),1300)}
@@ -507,7 +508,7 @@ async function delPhoto(){const p=curPhoto();if(!p)return;try{await api(`/api/b/
 /* before / after: drag across the photo to compare with the photo the parent added */
 let cmpOn=false;
 function closeCompare(){cmpOn=false;$('#r-cmp').setAttribute('aria-pressed','false');$('#r-frame .cmp')?.remove()}
-$('#r-cmp').onclick=async e=>{e.stopPropagation();if(cmpOn){closeCompare();return}const v=S.view;const ref=v?.shoot.ref_ids?.[0];if(!ref)return;
+$('#r-cmp').onclick=(e)=>{const p=curPhoto();if(p&&remaking.has(p.id))return;cmpClick(e)};const cmpClick=async e=>{e.stopPropagation();if(cmpOn){closeCompare();return}const v=S.view;const ref=v?.shoot.ref_ids?.[0];if(!ref)return;
   zoomSet(1);cmpOn=true;$('#r-cmp').setAttribute('aria-pressed','true');
   const c=document.createElement('div');c.className='cmp';c.style.setProperty('--p','50%');
   c.innerHTML='<img class="before" alt="The photo you added"><span class="line"></span><span class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span><span class="tag b">Your photo</span><span class="tag a">Baby Shoot</span>';

@@ -493,6 +493,8 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
 @keyframes factin{from{opacity:0;transform:translateY(10px)}}
 .fact p{font-size:15.5px;line-height:1.38;font-weight:600;color:#1c1b18;margin:0}
 .fact .fact-k{color:#d63f74}
+.r-frame{container-type:inline-size}
+@container (max-width:300px){.r-frame .fact{left:8px;right:8px;bottom:8px;padding:10px 12px 9px;border-radius:14px}.r-frame .fact p{font-size:13px;line-height:1.35}.r-frame .fact .fact-k{font-size:10.5px}}
 .fact-dots i{background:rgba(214,63,116,.22)}
 /* remaking: the current take stays blurred under a studio light until the new one lands */
 .r-frame.remaking #r-img{filter:blur(18px) saturate(.5) brightness(1.08)!important;transform:scale(1.06)!important;transition:filter .5s}
