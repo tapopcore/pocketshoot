@@ -370,21 +370,78 @@ const FACTS=[
   'The first real social smile usually arrives at around 6 to 8 weeks.',
   'Of everything around them, newborns would rather look at a face.',
   'A newborn\'s heart beats about 120 to 160 times a minute, nearly twice as fast as yours.',
+  'Babies are born without kneecaps that show on an X-ray. They start as soft cartilage.',
+  'Newborns see the world mostly in black, white and grey. Colours fill in over the first months.',
+  'A baby\'s brain roughly doubles in size during the first year.',
+  'Newborns have about 10,000 taste buds, even on the roof of the mouth and inside the cheeks.',
+  'Babies prefer sweet tastes from birth. Breast milk is naturally a little sweet.',
+  'The soft spots on a baby\'s head let the skull grow quickly. They close over the first two years.',
+  'A newborn breathes around 40 to 60 times a minute, much faster than an adult.',
+  'Newborns can turn their head towards a sound within the first days.',
+  'Many babies are born with blue or grey eyes that settle into their true colour over months.',
+  'Hiccups are very common in newborns and usually don\'t bother them at all.',
+  'A newborn\'s fingernails grow fast, which is why tiny mittens are so common.',
+  'Babies startle at loud sounds with arms flung wide. It\'s called the Moro reflex.',
+  'Stroke a newborn\'s cheek and they turn towards it. That\'s the rooting reflex that helps them feed.',
+  'Hold a newborn upright with feet on a surface and they make little stepping movements.',
+  'Newborns lose a little weight in the first days and usually regain it by two weeks.',
+  'A newborn has more water in their body than an adult, about three quarters of their weight.',
+  'Babies can recognise a song or story they often heard in the womb.',
+  'Newborns can copy simple faces, like sticking out the tongue, within the first weeks.',
+  'A baby\'s first poop, called meconium, is made of things swallowed in the womb.',
+  'Newborns have very little control of their neck. Head control builds over the first three months.',
+  'Many newborns are born with fine body hair called lanugo, which falls away in a few weeks.',
+  'A newborn\'s head is about a quarter of their whole length.',
+  'Babies blink far less than adults, only a few times a minute.',
+  'Newborns can sense the difference between their mother\'s milk and another mother\'s by smell.',
+  'Skin-to-skin contact helps a newborn keep warm and steadies their heartbeat and breathing.',
+  'Babies often sleep with arms up beside the head, a pose many studio photographers love.',
+  'Newborn skin can peel a little in the first weeks. It\'s their outer layer adjusting to air.',
+  'In the first weeks, babies dream more than at any other time in life, with lots of active sleep.',
+  'A newborn can tell faces apart and soon prefers the faces they see most.',
+  'Babies cry in the accent of the language they heard in the womb, research suggests.',
+  'Newborns hear well from birth. Their hearing is checked in the first days in many hospitals.',
+  'A baby triples their birth weight by around their first birthday.',
+  'Babies are born able to swallow and breathe in a careful rhythm while feeding.',
+  'Newborns prefer high, sing-song voices, the way most people naturally talk to babies.',
+  'Babies\' first teeth are already forming under the gums at birth.',
+  'A newborn can focus on high-contrast patterns like stripes and checks.',
+  'Newborns often keep their hands in fists for the first weeks.',
+  'A newborn\'s sense of touch is the most developed sense at birth.',
+  'Babies spend about half their sleep in light, active sleep, so they twitch and make little noises.',
 ];
 const he=()=>S.baby.sex==='boy'?'he':S.baby.sex==='girl'?'she':'they';
+const nm=()=>S.baby.name||'your baby',Nm=()=>S.baby.name||'Your baby';
 const LINES=[
-  ()=>`${S.baby.name||'Your baby'} will only be this small for a few weeks. This is how you keep it.`,
-  ()=>`The light is being set up just for ${S.baby.name||'your baby'}.`,
+  ()=>`${Nm()} will only be this small for a few weeks. This is how you keep it.`,
+  ()=>`The light is being set up just for ${nm()}.`,
   ()=>`One day ${he()}'ll look at these and ask, "Was I really that tiny?"`,
-  ()=>`${S.baby.name?S.baby.name+"'s":'Your baby\'s'} first studio shoot, no car ride or crying in a strange room.`,
+  ()=>`${S.baby.name?S.baby.name+"'s":"Your baby's"} first studio shoot, with no car ride and no strange room.`,
+  ()=>`Somewhere in this photo is a moment you'll want on the wall for years.`,
+  ()=>`Tiny fingers, tiny toes. We're making sure every detail of ${nm()} stays true.`,
+  ()=>`The wrap is being folded just so, the way studio photographers do it.`,
+  ()=>`Grandparents are going to ask for a print of this one.`,
+  ()=>`No posing for hours. ${Nm()} gets to stay right where ${he()} is happiest.`,
+  ()=>`These weeks go fast. A photo like this slows them down a little.`,
+  ()=>`${Nm()}'s face is the star. Everything else is just the set.`,
+  ()=>`The soft light is being balanced so ${POS()} skin looks just as it does in your arms.`,
+  ()=>`This is the kind of photo that ends up on a nursery wall.`,
+  ()=>`Studios charge thousands for this moment. ${Nm()} is getting it from home.`,
+  ()=>`One more minute. Good things take a little care.`,
+  ()=>`Picture this framed beside your bed.`,
 ];
-/* a rotating card of facts and warm lines, placed on top of a photo that is still being made */
-function factDeck(){const order=[];const f=[...FACTS].sort(()=>Math.random()-.5);const l=[...LINES].sort(()=>Math.random()-.5);
-  for(let i=0;order.length<10;i++){order.push(['Did you know?',f[i%f.length]]);if(i%2===1&&l.length)order.push([S.baby.name?'For '+S.baby.name:'Meanwhile',l.shift()()])}return order}
+const KICKS=['Did you know?','Tiny fact','Newborn wonder','Fun fact','Little science','A sweet fact'];
+/* a rotating card of facts and warm lines, placed on top of a photo that is still being made.
+   Nothing repeats: each device works through every fact and line before any comes back. */
+function freshPick(key,count,take){let seen=[];try{seen=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+  let pool=[...Array(count).keys()].filter(i=>!seen.includes(i));if(pool.length<take){seen=[];pool=[...Array(count).keys()]}
+  pool.sort(()=>Math.random()-.5);const out=pool.slice(0,take);try{localStorage.setItem(key,JSON.stringify(seen.concat(out)))}catch(e){}return out}
+function factDeck(){const order=[];const f=freshPick('bs-facts',FACTS.length,8),l=freshPick('bs-lines',LINES.length,4);const k=[...KICKS].sort(()=>Math.random()-.5);
+  f.forEach((fi,i)=>{order.push([k[i%k.length],FACTS[fi]]);if(i%2===1&&l.length)order.push([S.baby.name?'For '+S.baby.name:'Meanwhile',LINES[l.shift()]()])});return order}
 function mountFacts(host,first){
   const card=document.createElement('div');card.className='fact';card.setAttribute('aria-live','polite');card.innerHTML='<span class="fact-k"></span><p></p><div class="fact-dots"></div>';host.append(card);
   const order=factDeck();if(first)order.unshift(first);const dots=card.querySelector('.fact-dots');dots.innerHTML=order.slice(0,6).map(()=>'<i></i>').join('');let i=0;
-  const show=()=>{const [k,t]=order[i%order.length];card.classList.add('out');setTimeout(()=>{card.querySelector('.fact-k').textContent=k;card.querySelector('p').textContent=t;card.classList.remove('out');
+  const show=()=>{if(i>=order.length){const more=factDeck();order.push(...more)}const [k,t]=order[i];card.classList.add('out');setTimeout(()=>{card.querySelector('.fact-k').textContent=k;card.querySelector('p').textContent=t;card.classList.remove('out');
       const ds=[...dots.children];const pos=i%ds.length;ds.forEach((d,j)=>{d.classList.remove('on','done');if(j<pos)d.classList.add('done');if(j===pos){void d.offsetWidth;d.classList.add('on')}});i++},i?420:0)};
   show();const t=setInterval(show,5500);return{stop(){clearInterval(t);card.remove()}}}
 let devFacts=null;
