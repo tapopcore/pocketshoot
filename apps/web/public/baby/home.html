@@ -505,6 +505,116 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
 .dock.show{transform:none}.dock .btn{width:100%;height:52px}
 @media(max-width:760px){.dock{display:block}}
 
+/* hero: the look you pick sets the light */
+@property --g1{syntax:"<color>";inherits:true;initial-value:#ff99b7}
+@property --g2{syntax:"<color>";inherits:true;initial-value:#67c1dc}
+.hero{--g1:#ff99b7;--g2:#67c1dc;transition:--g1 1.2s var(--ease),--g2 1.2s var(--ease)}
+.hero::before{background:radial-gradient(closest-side,color-mix(in srgb,var(--g1) 30%,transparent),transparent 70%)}
+.hero::after{background:radial-gradient(closest-side,color-mix(in srgb,var(--g2) 26%,transparent),transparent 70%)}
+.hero h1 .hl::after{background:linear-gradient(90deg,var(--g1),var(--g2))}
+.gel{position:absolute;left:0;top:0;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--g1) 34%,transparent),color-mix(in srgb,var(--g1) 10%,transparent) 55%,transparent);pointer-events:none;z-index:0;opacity:0;transition:opacity .6s var(--ease);will-change:transform}
+.gel.on{opacity:1}
+.hlooks{margin-top:26px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hlooks .lk{font:700 11.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.lk-row{display:flex;gap:8px}
+.lkc{position:relative;width:46px;height:46px;padding:0;border:0;border-radius:50%;cursor:pointer;background:var(--cream);box-shadow:0 0 0 2px #fff,0 0 0 3px var(--line-2),0 8px 16px -10px rgba(40,25,10,.5);transition:transform .35s var(--spring),box-shadow .3s var(--ease)}
+.lkc .ph{display:block;width:100%;height:100%;border-radius:50%}
+.lkc .ph img{transform:scale(1.9) translateY(14%)}
+.lkc:hover{transform:translateY(-3px)}
+.lkc.now{box-shadow:0 0 0 2px #fff,0 0 0 3.5px color-mix(in srgb,var(--g1) 75%,var(--ink)),0 10px 18px -10px rgba(40,25,10,.5)}
+.lkc[aria-checked="true"]{transform:translateY(-3px);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink),0 12px 22px -10px rgba(40,25,10,.55)}
+.lkc:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
+.lk-name{font:italic 500 17px/1.1 var(--serif);font-variation-settings:"SOFT" 100,"WONK" 1;color:var(--ink-2);min-width:9ch}
+@media(max-width:760px){.hlooks{margin:0;justify-content:center;gap:10px}.hlooks .lk{width:100%;text-align:center}.lk-name{display:none}.lk-row{gap:9px}}
+
+/* studio light on photos */
+@media(hover:hover) and (pointer:fine){
+  .lit .ph::after,.lit.ph::after{background:radial-gradient(260px circle at var(--lx,50%) var(--ly,30%),rgba(255,250,240,.26),transparent 62%);opacity:0;transition:opacity .4s var(--ease)}
+  .lit:hover .ph::after,.lit.ph:hover::after{opacity:1}
+}
+
+/* phone to wall story */
+.journey{padding:0;background:linear-gradient(180deg,var(--paper),var(--cream) 50%,var(--paper))}
+.jtrack{position:relative}
+.jsticky{padding:var(--pad) 0}
+.jgrid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:48px;align-items:center}
+.jlines{display:grid;margin-top:16px}
+.jl{grid-area:1/1;opacity:0;transform:translateY(16px);transition:opacity .55s var(--ease),transform .7s var(--ease);pointer-events:none}
+.jl.on{opacity:1;transform:none;pointer-events:auto}
+.jl h2{font-size:clamp(34px,4.2vw,54px)}
+.jl p{font-size:clamp(17px,1.45vw,19px);color:var(--ink-2);margin:16px 0 0;max-width:40ch;text-wrap:pretty}
+.jl .btn{margin-top:26px}
+.jprog{position:relative;margin-top:34px;width:220px;height:3px;border-radius:3px;background:var(--line)}
+.jprog b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--blue),var(--pink))}
+.jprog i{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 2px var(--line-2);transition:box-shadow .3s,background .3s}
+.jprog i.on{background:var(--ink);box-shadow:0 0 0 3px var(--paper)}
+.jvis{position:relative;height:calc(560px * var(--js,1))}
+.jstage{position:absolute;left:50%;top:0;width:460px;height:560px;margin-left:-230px;transform:scale(var(--js,1));transform-origin:50% 0;border-radius:30px;overflow:hidden;transition:opacity .5s var(--ease)}
+.jbg{position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 30%,#fff,transparent 70%),linear-gradient(180deg,#f6f0e6,#ece3d4)}
+.jbg::after{content:"";position:absolute;left:50%;bottom:34px;width:300px;height:40px;margin-left:-150px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,40,20,.16),transparent)}
+.jwall{position:absolute;inset:0;opacity:0;background:linear-gradient(180deg,#e3ebe1 0,#dfe8dc 64%,#f5f1e9 64%,#f5f1e9 100%)}
+.jwall::before{content:"";position:absolute;left:0;right:0;top:64%;height:7px;background:#fbf8f2;box-shadow:0 2px 3px rgba(60,40,20,.12)}
+.jwall::after{content:"";position:absolute;right:-60px;top:-80px;width:360px;height:360px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,170,.55),transparent)}
+.jshelf{position:absolute;right:20px;top:calc(64% + 46px);width:120px;height:8px;border-radius:3px;background:#c9a47a;box-shadow:0 8px 10px -6px rgba(60,40,20,.45)}
+.jshelf .pot{position:absolute;left:14px;bottom:8px;width:26px;height:24px;border-radius:4px 4px 9px 9px;background:#e9dccb}
+.jshelf .pot::before{content:"";position:absolute;left:-7px;bottom:20px;width:40px;height:30px;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 30% 60%,#86a77f 0 34%,transparent 35%),radial-gradient(circle at 70% 55%,#9dbb94 0 30%,transparent 31%),radial-gradient(circle at 50% 25%,#7a9c73 0 30%,transparent 31%)}
+.jshelf .bk{position:absolute;bottom:8px;width:12px;border-radius:2px}
+.jshelf .bk.a{right:40px;height:30px;background:#f2b8c6}.jshelf .bk.b{right:26px;height:26px;background:#9fc9dc}.jshelf .bk.c{right:12px;height:22px;background:#f1d69a;transform:rotate(12deg);transform-origin:0 100%}
+.jp{position:absolute;left:112px;top:37px;width:236px;height:486px;border-radius:40px;background:#141210;padding:10px;box-shadow:0 44px 70px -36px rgba(40,25,10,.6),inset 0 0 0 2px #39342e;z-index:3}
+.jp .jscr{position:relative;width:100%;height:100%;border-radius:30px;overflow:hidden;background:var(--paper)}
+.jp .notch{width:72px;height:20px;top:8px}
+.jgal{position:absolute;inset:0;padding:42px 12px 0}
+.jgal h5{margin:0 0 10px;font:700 15px/1 var(--sans)}
+.jgal .g{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.jgal .g span{position:relative;aspect-ratio:1;border-radius:6px;background:linear-gradient(150deg,var(--a,#efe4d6),var(--b,#d9c8b1));display:grid;place-items:center;color:rgba(120,95,70,.5);transition:transform .35s var(--spring),box-shadow .3s}
+.jgal .g span svg{width:46%;height:46%}
+.jgal .g span.f{color:rgba(120,85,60,.75)}
+.jgal .g span.sel{transform:scale(.9);box-shadow:0 0 0 2.5px var(--pink-deep)}
+.jgal .g span.sel::after{content:"✓";position:absolute;right:4px;top:4px;width:17px;height:17px;border-radius:50%;background:var(--pink-deep);color:#fff;font:800 10px/17px var(--sans);text-align:center}
+.jsheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:14px 14px 16px;box-shadow:0 -14px 30px -18px rgba(40,25,10,.4);transform:translateY(100%)}
+.jsheet h6{margin:0 0 10px;font:700 13.5px/1 var(--sans)}
+.jsheet .s{display:flex;gap:8px}
+.jsheet .s .ph{width:56px;height:70px;border-radius:10px;transition:box-shadow .3s}
+.jsheet .s .ph.on{box-shadow:0 0 0 2.5px var(--ink)}
+.jsheet .go{margin-top:12px;height:40px;border-radius:999px;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 13px/1 var(--sans);transition:transform .2s}
+.jsheet .go.down{transform:scale(.95)}
+.jres{position:absolute;inset:0;opacity:0;background:var(--paper);padding:46px 10px 0}
+.jres .ph{width:196px;height:245px;border-radius:12px}
+.jres .ph img{will-change:filter,transform}
+.jscan{position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#fff 30%,#fff 70%,transparent);box-shadow:0 0 18px 6px rgba(255,255,255,.75);z-index:2;opacity:0}
+.jres .row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:0 2px}
+.jres .row b{font:700 14px/1.1 var(--sans)}.jres .row small{display:block;font:500 11.5px/1.2 var(--sans);color:var(--ink-3);margin-top:3px}
+.jchip{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border-radius:999px;background:var(--blue-soft);color:var(--blue-deep);font:700 11px/1 var(--sans);opacity:0;transform:scale(.6);transition:transform .4s var(--spring),opacity .25s}
+.jchip.on{opacity:1;transform:none}
+.jres .dl{margin-top:14px;height:42px;border-radius:999px;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 13px/1 var(--sans);opacity:.25;transition:opacity .4s}
+.jres .dl.on{opacity:1}
+.jart{position:absolute;left:88px;top:98px;width:284px;height:364px;z-index:4;transform-origin:50% 40%}
+.jframe{position:absolute;inset:0;border-radius:4px;opacity:0;background:linear-gradient(135deg,#caa078,#a9784c 45%,#c9a079);box-shadow:0 30px 44px -22px rgba(50,30,10,.6),inset 0 0 0 1px rgba(255,255,255,.25)}
+.jframe::before{content:"";position:absolute;inset:14px;background:#fbf8f2;box-shadow:inset 0 2px 6px rgba(50,30,10,.35)}
+.jwire{position:absolute;left:50%;top:-46px;width:150px;height:50px;margin-left:-75px;opacity:0}
+.jprint{position:absolute;left:22px;top:22px;width:240px;height:320px;transform-origin:0 0;visibility:hidden}
+.jprint .paper{position:absolute;inset:0;background:#fff;border-radius:2px;box-shadow:0 22px 36px -18px rgba(50,30,10,.5),0 0 0 1px rgba(0,0,0,.04)}
+.jprint .ph{position:absolute;left:14px;top:14px;width:212px;height:265px;border-radius:1px}
+.jprint .cap{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:italic 500 14px/1 var(--serif);font-variation-settings:"SOFT" 100,"WONK" 1;color:var(--ink-3)}
+.jdims{position:absolute;inset:0;pointer-events:none;opacity:0;font:700 11.5px/1 var(--sans);letter-spacing:.06em;color:var(--blue-deep)}
+.jdims .h,.jdims .v{position:absolute;display:flex;align-items:center;justify-content:center}
+.jdims .h{left:22px;right:22px;bottom:-24px;height:14px;border-left:1.5px solid;border-right:1.5px solid}
+.jdims .h::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.5px dashed}
+.jdims .v{top:22px;bottom:22px;right:-30px;width:14px;border-top:1.5px solid;border-bottom:1.5px solid}
+.jdims .v::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1.5px dashed}
+.jdims span{position:relative;background:var(--cream);padding:3px 6px;border-radius:6px;white-space:nowrap}
+.jdims .v span{transform:rotate(90deg)}
+@media(min-width:900px) and (min-height:620px){
+  .journey .jtrack{height:330vh}
+  .journey .jsticky{position:sticky;top:64px;height:calc(100vh - 64px);padding:0;display:flex;align-items:center}
+  .journey .jsticky>.wrap{width:100%}
+}
+@media(max-width:899px){
+  .jgrid{grid-template-columns:minmax(0,1fr);gap:22px}
+  .jtext{text-align:center}.jl p{margin-left:auto;margin-right:auto}.jprog{margin:22px auto 0}
+  .jl .btn{display:none}
+}
+
 .rv-in{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
 .rv-in.in{opacity:1;transform:none}
 [hidden]{display:none!important}
@@ -522,7 +632,7 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
 </div></header>
 
 <main>
-<section class="hero"><div class="wrap">
+<section class="hero"><div class="gel" id="gel" aria-hidden="true"></div><div class="wrap">
   <div>
     <div class="up" id="hero-rate"><span class="rate"><b>Newborn</b>Made for babies up to 10 weeks</span></div>
     <h1 id="h1"><span class="w">Your</span> <span class="w">newborn's</span> <span class="w">studio</span> <span class="w">shoot.</span><br><em><span class="w">Made</span> <span class="w">from</span> <span class="w hl">your phone.</span></em></h1>
@@ -533,6 +643,7 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
       <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Free remake</li>
       <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>HD download</li>
     </ul>
+    <div class="hlooks up" style="animation-delay:.86s" id="hlooks"><span class="lk">Try a look</span><div class="lk-row" role="radiogroup" aria-label="Try a look"><button type="button" class="lkc" role="radio" aria-checked="false" data-set="krishna" aria-label="Little Krishna"><span class="ph"><img src="/baby/lp/krishna.webp" alt="" draggable="false" decoding="async"></span></button><button type="button" class="lkc" role="radio" aria-checked="false" data-set="flower-nest" aria-label="Flower nest"><span class="ph"><img src="/baby/lp/flower-nest.webp" alt="" draggable="false" decoding="async"></span></button><button type="button" class="lkc" role="radio" aria-checked="false" data-set="balloon" aria-label="Hot-air balloon"><span class="ph"><img src="/baby/lp/balloon.webp" alt="" draggable="false" decoding="async"></span></button><button type="button" class="lkc" role="radio" aria-checked="false" data-set="rose-heart" aria-label="Rose heart"><span class="ph"><img src="/baby/lp/rose-heart.webp" alt="" draggable="false" decoding="async"></span></button><button type="button" class="lkc" role="radio" aria-checked="false" data-set="paper-moon" aria-label="Crescent moon"><span class="ph"><img src="/baby/lp/paper-moon.webp" alt="" draggable="false" decoding="async"></span></button><button type="button" class="lkc" role="radio" aria-checked="false" data-set="marigold" aria-label="Genda phool"><span class="ph"><img src="/baby/lp/marigold.webp" alt="" draggable="false" decoding="async"></span></button></div><span class="lk-name" id="lkname" aria-live="polite"></span></div>
   </div>
   <div class="stage up" style="animation-delay:.3s" id="stage">
     <div class="phone" id="hphone"><div class="scr"><div class="notch"></div>
@@ -571,7 +682,7 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
       <button class="btn main tgo" id="tgo" type="button" disabled>Make my free portrait <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <p class="tnote">No card needed. Next, we ask for your email so your portrait is saved to you.</p>
     </div>
-    <div class="tvis"><div class="big ph"><img id="tbig" src="/baby/lp/krishna.webp" alt="Newborn studio portrait, Little Krishna set, made with Baby Shoot" draggable="false"></div><span class="tag2">Your baby here</span><div class="me"><i id="tme">?</i><span>Your baby's face<small id="tmes">Add a photo to start</small></span></div></div>
+    <div class="tvis"><div class="big ph lit"><img id="tbig" src="/baby/lp/krishna.webp" alt="Newborn studio portrait, Little Krishna set, made with Baby Shoot" draggable="false"></div><span class="tag2">Your baby here</span><div class="me"><i id="tme">?</i><span>Your baby's face<small id="tmes">Add a photo to start</small></span></div></div>
   </div>
 </div></section>
 
@@ -618,15 +729,41 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
   <div class="rgrid" id="rgrid"></div>
 </div></section>
 
+<section class="journey" id="journey" aria-label="From your phone to your wall"><div class="jtrack" id="jtrack"><div class="jsticky"><div class="wrap jgrid">
+  <div class="jtext">
+    <span class="kick">From phone to wall</span>
+    <div class="jlines">
+      <div class="jl on"><h2>It starts with a photo <em>from your gallery.</em></h2><p>Any clear photo of your baby's face. The one you took this morning is fine.</p></div>
+      <div class="jl"><h2>About a minute later, <em>it's a studio portrait.</em></h2><p>Your baby, in the set you picked. Check it next to your own photo, and remake it free if you want.</p></div>
+      <div class="jl"><h2>Print it, up to <em>6 × 8 inches.</em></h2><p>Full quality, no watermark. Any photo shop or print app near you can print it.</p></div>
+      <div class="jl"><h2>Then hang it <em>where you'll see it every day.</em></h2><p>The nursery, the living room, or Dadi's bedside table.</p><a class="btn main" href="#try" data-mag>Make my free photo <span class="arrow">→</span></a></div>
+    </div>
+    <div class="jprog" aria-hidden="true"><b id="jfill"></b><i style="left:0"></i><i style="left:33.33%"></i><i style="left:66.66%"></i><i style="left:100%"></i></div>
+  </div>
+  <div class="jvis" id="jvis" aria-hidden="true"><div class="jstage" id="jstage">
+    <div class="jbg"></div>
+    <div class="jwall"><span class="jshelf"><span class="pot"></span><span class="bk a"></span><span class="bk b"></span><span class="bk c"></span></span></div>
+    <div class="jp"><div class="jscr"><div class="notch"></div>
+      <div class="jgal"><h5>Recents</h5><div class="g"><span style="--a:#efe4d6;--b:#d9c8b1"></span><span class="f" style="--a:#e6eef0;--b:#c9d8dd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="9" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></span><span style="--a:#f3e3e3;--b:#e2c3c5"></span><span style="--a:#efe6d8;--b:#dccdb6"></span><span class="f" style="--a:#f4e7da;--b:#e3c9ae"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="9" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></span><span style="--a:#e9ece2;--b:#ced6c0"></span><span class="f" style="--a:#f1e5e8;--b:#dcc2ca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="9" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></span><span style="--a:#f2eadf;--b:#ddcbb2"></span><span style="--a:#e7ebf1;--b:#c8d1de"></span><span style="--a:#f3e8dc;--b:#e0cbb3"></span><span style="--a:#ede6e0;--b:#d6c8bb"></span><span style="--a:#f0e9e1;--b:#dccfc0"></span></div></div>
+      <div class="jsheet"><h6>Pick a set</h6><div class="s"><div class="ph"><img data-j="a" src="/baby/lp/flower-nest.webp" alt="" draggable="false" loading="lazy"></div><div class="ph on"><img data-j="main" src="/baby/lp/krishna.webp" alt="" draggable="false" loading="lazy"></div><div class="ph"><img data-j="b" src="/baby/lp/balloon.webp" alt="" draggable="false" loading="lazy"></div></div><div class="go">Make my photo</div></div>
+      <div class="jres"><div class="ph"><img data-j="main" src="/baby/lp/krishna.webp" alt="" draggable="false" loading="lazy"><i class="jscan"></i></div><div class="row"><span><b data-jn>Little Krishna</b><small>Your baby, our studio</small></span><span class="jchip">✓ Ready</span></div><div class="dl">Download in HD</div></div>
+    </div></div>
+    <div class="jart"><div class="jframe"></div><svg class="jwire" viewBox="0 0 150 50" fill="none"><path d="M6 49 75 8 144 49" stroke="#8a7560" stroke-width="1.5"/><circle cx="75" cy="7" r="4.5" fill="#6d5a47"/></svg>
+      <div class="jprint"><div class="paper"></div><div class="ph"><img data-j="main" src="/baby/lp/krishna.webp" alt="" draggable="false" loading="lazy"></div><span class="cap" data-jn>Little Krishna</span></div>
+      <div class="jdims"><div class="h"><span>6 in</span></div><div class="v"><span>8 in</span></div></div>
+    </div>
+  </div></div>
+</div></div></div></section>
+
 <section class="uses" id="uses"><div class="wrap">
-  <div class="head rv-in"><span class="kick">Made to be kept</span><h2>Not just for your phone. <em>For your walls.</em></h2></div>
+  <div class="head rv-in"><span class="kick">Made to be kept</span><h2>Not just for the wall. <em>For everyone you love.</em></h2></div>
   <div class="ugrid">
-    <article class="use"><div class="uv wall"><div class="fr"><div class="mat"><div class="ph"><img src="/baby/lp/flower-nest.webp" alt="Newborn studio portrait, flower nest set, made with Baby Shoot" draggable="false" loading="lazy" decoding="async"></div></div></div><span class="shelf"></span></div><h3>Frame it for the nursery</h3><p>Print it, frame it, and hang it where you'll see it every day.</p></article>
-    <article class="use"><div class="uv chat"><div class="bub out"><div class="ph"><img src="/baby/lp/krishna.webp" alt="Newborn studio portrait, Little Krishna set, made with Baby Shoot" draggable="false" loading="lazy" decoding="async"></div><span>Say hello to our little one ♥</span><small>10:42 pm ✓✓</small></div><div class="bub in"><b>Mummy</b>Bas, nazar na lage!</div></div><h3>Announce the arrival</h3><p>Send the family group a photo worth keeping, not a blurry hospital shot.</p></article>
-    <article class="use"><div class="uv post"><div class="pc"><div class="hd"><span class="av"></span><span class="ln"></span></div><div class="pic"><div class="ph"><img src="/baby/lp/rose-heart.webp" alt="Newborn studio portrait, rose heart set, made with Baby Shoot" draggable="false" loading="lazy" decoding="async"></div><span class="stk"><svg viewBox="0 0 24 22"><path d="M12 21.5C5.5 16.6 1 12.6 1 7.3 1 3.8 3.7 1 7.1 1c2 0 3.8 1 4.9 2.6C13.1 2 14.9 1 16.9 1 20.3 1 23 3.8 23 7.3c0 5.3-4.5 9.3-11 14.2z" fill="currentColor" stroke="#fff" stroke-width="1.6"/></svg></span></div><div class="ft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-5A8 8 0 1 1 21 12z"/></svg></div></div></div><h3>Post it, your way</h3><p>Share it on Instagram, or pop a heart sticker over the face if you'd rather keep it private.</p></article>
-    <article class="use"><div class="uv inv"><div class="card-inv"><div class="ph"><img src="/baby/lp/marigold.webp" alt="Newborn studio portrait, marigold set, made with Baby Shoot" draggable="false" loading="lazy" decoding="async"></div><small>You're invited</small><b>Naamkaran</b><i></i></div></div><h3>Invites and cards</h3><p>Naamkaran invites, first-birthday cards and thank-you notes with your baby on the front.</p></article>
-    <article class="use"><div class="uv gift"><div class="desk"><div class="ph"><img src="/baby/lp/teddy.webp" alt="Newborn studio portrait, teddy bear set, made with Baby Shoot" draggable="false" loading="lazy" decoding="async"></div><span class="rb1"></span><span class="rb2"></span><svg class="bow" viewBox="0 0 44 30"><path d="M22 15C14 2 2 4 4 14s14 4 18 1zM22 15c8-13 20-11 18-1s-14 4-18 1z" fill="#ff7aa2"/><circle cx="22" cy="15" r="4.5" fill="#e0527f"/></svg></div><span class="tagx">For Dadi ♥</span></div><h3>A gift for the grandparents</h3><p>A framed portrait is the gift Dadi and Nani will show to everyone who visits.</p></article>
-    <article class="use"><div class="uv alb"><div class="book"><div class="pg"><div class="ph"><img src="/baby/lp/paper-moon.webp" alt="Newborn studio portrait, crescent moon set, made with Baby Shoot" draggable="false" loading="lazy" decoding="async"></div><i></i></div><div class="pg"><div class="ph"><img src="/baby/lp/mono.webp" alt="Newborn studio portrait, black and white set, made with Baby Shoot" draggable="false" loading="lazy" decoding="async"></div><i></i></div></div></div><h3>Start the baby album</h3><p>Make the first pages of an album you'll keep adding to for years.</p></article>
+    <article class="use lit"><div class="uv wall"><div class="fr"><div class="mat"><div class="ph"><img src="/baby/lp/flower-nest.webp" alt="Newborn studio portrait, flower nest set, made with Baby Shoot" draggable="false" loading="lazy" decoding="async"></div></div></div><span class="shelf"></span></div><h3>Frame it for the nursery</h3><p>Print it, frame it, and hang it where you'll see it every day.</p></article>
+    <article class="use lit"><div class="uv chat"><div class="bub out"><div class="ph"><img src="/baby/lp/krishna.webp" alt="Newborn studio portrait, Little Krishna set, made with Baby Shoot" draggable="false" loading="lazy" decoding="async"></div><span>Say hello to our little one ♥</span><small>10:42 pm ✓✓</small></div><div class="bub in"><b>Mummy</b>Bas, nazar na lage!</div></div><h3>Announce the arrival</h3><p>Send the family group a photo worth keeping, not a blurry hospital shot.</p></article>
+    <article class="use lit"><div class="uv post"><div class="pc"><div class="hd"><span class="av"></span><span class="ln"></span></div><div class="pic"><div class="ph"><img src="/baby/lp/rose-heart.webp" alt="Newborn studio portrait, rose heart set, made with Baby Shoot" draggable="false" loading="lazy" decoding="async"></div><span class="stk"><svg viewBox="0 0 24 22"><path d="M12 21.5C5.5 16.6 1 12.6 1 7.3 1 3.8 3.7 1 7.1 1c2 0 3.8 1 4.9 2.6C13.1 2 14.9 1 16.9 1 20.3 1 23 3.8 23 7.3c0 5.3-4.5 9.3-11 14.2z" fill="currentColor" stroke="#fff" stroke-width="1.6"/></svg></span></div><div class="ft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-5A8 8 0 1 1 21 12z"/></svg></div></div></div><h3>Post it, your way</h3><p>Share it on Instagram, or pop a heart sticker over the face if you'd rather keep it private.</p></article>
+    <article class="use lit"><div class="uv inv"><div class="card-inv"><div class="ph"><img src="/baby/lp/marigold.webp" alt="Newborn studio portrait, marigold set, made with Baby Shoot" draggable="false" loading="lazy" decoding="async"></div><small>You're invited</small><b>Naamkaran</b><i></i></div></div><h3>Invites and cards</h3><p>Naamkaran invites, first-birthday cards and thank-you notes with your baby on the front.</p></article>
+    <article class="use lit"><div class="uv gift"><div class="desk"><div class="ph"><img src="/baby/lp/teddy.webp" alt="Newborn studio portrait, teddy bear set, made with Baby Shoot" draggable="false" loading="lazy" decoding="async"></div><span class="rb1"></span><span class="rb2"></span><svg class="bow" viewBox="0 0 44 30"><path d="M22 15C14 2 2 4 4 14s14 4 18 1zM22 15c8-13 20-11 18-1s-14 4-18 1z" fill="#ff7aa2"/><circle cx="22" cy="15" r="4.5" fill="#e0527f"/></svg></div><span class="tagx">For Dadi ♥</span></div><h3>A gift for the grandparents</h3><p>A framed portrait is the gift Dadi and Nani will show to everyone who visits.</p></article>
+    <article class="use lit"><div class="uv alb"><div class="book"><div class="pg"><div class="ph"><img src="/baby/lp/paper-moon.webp" alt="Newborn studio portrait, crescent moon set, made with Baby Shoot" draggable="false" loading="lazy" decoding="async"></div><i></i></div><div class="pg"><div class="ph"><img src="/baby/lp/mono.webp" alt="Newborn studio portrait, black and white set, made with Baby Shoot" draggable="false" loading="lazy" decoding="async"></div><i></i></div></div></div><h3>Start the baby album</h3><p>Make the first pages of an album you'll keep adding to for years.</p></article>
   </div>
   <p class="unote">Every photo downloads in full quality, sharp enough for prints up to 6 × 8 inches.</p>
 </div></section>
@@ -658,7 +795,7 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
     <div class="tc"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></span><div><h3>Free remake</h3><p>Every photo includes one remake. A photo that fails goes back to your account.</p></div></div>
     <div class="tc"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></span><div><h3>Accuracy promise</h3><p>If a photo isn't made accurately and the remake doesn't fix it, tell us within 7 days. We'll remake it or refund that photo.</p></div></div>
     <div class="tc"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></span><div><h3>Secure payment</h3><p>UPI, cards and netbanking through Razorpay. We never see your card or bank details.</p></div></div>
-    <div class="tc"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 15l3-3 2 2 3-4"/></svg></span><div><h3>HD, ready to print</h3><p>2560 pixels on the long side, sharp enough for an 8 by 10 inch print. GST invoice with every order.</p></div></div>
+    <div class="tc"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 15l3-3 2 2 3-4"/></svg></span><div><h3>HD, ready to print</h3><p>Full quality with no watermark, sharp for prints up to 6 × 8 inches. GST invoice with every order.</p></div></div>
   </div>
 </div></section>
 
@@ -753,16 +890,20 @@ addEventListener('keyup',function(e){if(e.key==='PrintScreen'){try{navigator.cli
 /* hero: words stagger */
 $$('#h1 .w').forEach(function(w,i){w.style.animationDelay=(0.08+i*0.07)+'s'});
 
-/* hero phone loop: photos in, making, reveal */
-var LOOP=['krishna','balloon','rose-heart','marigold','paper-moon','diwali'];
-var hv=$$('#hphone .view'),li=0,phase=0;
+/* hero phone loop: photos in, making, reveal. The look on screen sets the hero's light. */
+var LOOP=['krishna','flower-nest','balloon','rose-heart','paper-moon','marigold'];
+var THEME={krishna:['#2f9c90','#e3ae4c'],'flower-nest':['#93b88e','#f2b3c4'],balloon:['#74b3e3','#a9d2ee'],'rose-heart':['#f08aa8','#f7bfd0'],'paper-moon':['#e2b75a','#9aa7cf'],marigold:['#f4a416','#f07b22']};
+var heroBox=$('.hero'),hv=$$('#hphone .view'),li=0,heroTok=0,picked=null,trySelect=null,jSet=null;
 function hshow(n){hv.forEach(function(v,i){v.classList.toggle('on',i===n)})}
-function hero(){var id=LOOP[li%LOOP.length],seq=[];
-  if(li%3===0)seq.push([0,1500]);
-  seq.push([1,1400]);seq.push([2,3000]);
-  (function run(k){if(k>=seq.length){li++;return hero()}var st=seq[k];
-    if(st[0]===1)$('#mk-name').innerHTML='Making '+NAMES[id]+'<span>Your baby\u2019s face, our studio</span>';
-    if(st[0]===2){$('#res').src=src(id);setTimeout(function(){addPrint(id)},1700)}
+function inHero(){var st=$('#stage');return !!(st&&st.closest('.hero'))}
+function light(id,force){var t=THEME[id];if(!t||(!force&&!inHero()))return;heroBox.style.setProperty('--g1',t[0]);heroBox.style.setProperty('--g2',t[1]);
+  $$('.lkc').forEach(function(c){c.classList.toggle('now',c.dataset.set===id)});if(!picked)$('#lkname').textContent=NAMES[id]}
+function hero(first){var tok=++heroTok,id=first||LOOP[li%LOOP.length],seq=[];
+  if(!first&&li%3===0)seq.push([0,1500]);
+  seq.push([1,first?1100:1400]);seq.push([2,first?7000:3000]);
+  (function run(k){if(tok!==heroTok)return;if(k>=seq.length){li++;return hero()}var st=seq[k];
+    if(st[0]===1)$('#mk-name').innerHTML='Making '+NAMES[id]+'<span>Your baby’s face, our studio</span>';
+    if(st[0]===2){$('#res').src=src(id);light(id);setTimeout(function(){if(tok===heroTok)addPrint(id)},1700)}
     hshow(st[0]);setTimeout(function(){run(k+1)},st[1])})(0)}
 var ROT=[5,-6,2];
 function addPrint(id){var box=$('#prints');if(!box||!box.offsetParent)return;var ph=$('#hphone').getBoundingClientRect(),br=box.getBoundingClientRect();
@@ -775,6 +916,71 @@ function addPrint(id){var box=$('#prints');if(!box||!box.offsetParent)return;var
   el.style.transform='rotate('+ROT[(n-1)%3]+'deg)'}
 LOOP.forEach(function(id){var i=new Image();i.src=src(id)});
 hero();
+
+/* try a look: pick a set in the hero */
+var heroCta=$('.hero .ctas .btn.main');
+function pickLook(id){picked=id;
+  $$('.lkc').forEach(function(c){c.setAttribute('aria-checked',String(c.dataset.set===id))});
+  $('#lkname').textContent=NAMES[id];heroCta.firstChild.textContent='Try '+NAMES[id]+' free';
+  if(trySelect)trySelect(id);if(jSet)jSet(id);
+  if(inHero()){li=LOOP.indexOf(id);hero(id)}
+  else{light(id,true);var t=$('#try');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}}
+$$('.lkc').forEach(function(c){c.onclick=function(){pickLook(c.dataset.set)}});
+$('#hlooks').addEventListener('keydown',function(e){if(!/^Arrow(Left|Right)$/.test(e.key))return;var cs=$$('.lkc'),i=cs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();var n=cs[(i+(e.key==='ArrowRight'?1:cs.length-1))%cs.length];n.focus();n.click()});
+light('krishna',true);
+
+/* studio light: a soft gel light follows the pointer in the hero, and a highlight follows it across photos */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  var gel=$('#gel'),gx=0,gy=0,tx=0,ty=0,gRun=false;
+  function gStep(){gx+=(tx-gx)*.12;gy+=(ty-gy)*.12;gel.style.transform='translate3d('+gx.toFixed(1)+'px,'+gy.toFixed(1)+'px,0)';if(Math.abs(tx-gx)+Math.abs(ty-gy)>.5)requestAnimationFrame(gStep);else gRun=false}
+  heroBox.addEventListener('pointermove',function(e){var r=heroBox.getBoundingClientRect();tx=e.clientX-r.left;ty=e.clientY-r.top;if(!gel.classList.contains('on')){gx=tx;gy=ty;gel.classList.add('on')}if(!gRun){gRun=true;requestAnimationFrame(gStep)}});
+  heroBox.addEventListener('pointerleave',function(){gel.classList.remove('on')});
+  document.addEventListener('pointermove',function(e){var p=e.target.closest&&e.target.closest('.lit .ph,.ph.lit');if(!p)return;var r=p.getBoundingClientRect();p.style.setProperty('--lx',(e.clientX-r.left)+'px');p.style.setProperty('--ly',(e.clientY-r.top)+'px')},{passive:true});
+}
+
+/* phone to wall: scroll-driven on large screens, plays by itself on phones */
+(function(){var root=$('#journey');if(!root)return;
+  var stage=$('#jstage'),vis=$('#jvis'),track=$('#jtrack'),lines=$$('.jl',root),dots=$$('.jprog i',root),fill=$('#jfill');
+  var tiles=$$('.jgal .g span',root),sheet=$('.jsheet',root),go=$('.jsheet .go',root),res=$('.jres',root),rimg=$('.jres .ph img',root),scan=$('.jscan',root),chip=$('.jchip',root),dl=$('.jres .dl',root),rrow=$('.jres .row',root);
+  var phone=$('.jp',root),art=$('.jart',root),print=$('.jprint',root),paper=$('.jprint .paper',root),dims=$('.jdims',root),frame=$('.jframe',root),wire=$('.jwire',root),wall=$('.jwall',root);
+  var C=function(x){return x<0?0:x>1?1:x},seg=function(p,a,b){return C((p-a)/(b-a))},io=function(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
+  var S0=196/212,X0=9.06,Y0=-29.94,lastSt=-1;
+  jSet=function(id){var others=LOOP.filter(function(x){return x!==id});
+    $$('[data-j="main"]',root).forEach(function(i){i.src=src(id)});$$('[data-j="a"]',root).forEach(function(i){i.src=src(others[0])});$$('[data-j="b"]',root).forEach(function(i){i.src=src(others[1])});
+    $$('[data-jn]',root).forEach(function(n){n.textContent=NAMES[id]})};
+  function render(p){
+    var st=Math.min(3,Math.floor(p*4+1e-4));
+    if(st!==lastSt){lastSt=st;lines.forEach(function(l,i){l.classList.toggle('on',i===st)})}
+    dots.forEach(function(d,i){d.classList.toggle('on',p>=i/3-1e-3)});fill.style.width=(p*100)+'%';
+    tiles[4].classList.toggle('sel',p>.06);tiles[6].classList.toggle('sel',p>.1);
+    sheet.style.transform='translateY('+(100-io(seg(p,.13,.2))*100)+'%)';go.classList.toggle('down',p>.215&&p<.25);
+    res.style.opacity=seg(p,.24,.27);
+    var d=io(seg(p,.27,.44));rimg.style.filter=d<1?'blur('+(16*(1-d)).toFixed(1)+'px) saturate('+(.55+.45*d).toFixed(2)+')':'none';rimg.style.transform='scale('+(1.08-.08*d).toFixed(3)+')';
+    scan.style.transform='translateY('+(d*245).toFixed(1)+'px)';scan.style.opacity=(d>0&&d<1)?1:0;
+    chip.classList.toggle('on',p>.43);dl.classList.toggle('on',p>.43);
+    var c=io(seg(p,.5,.66));rimg.style.visibility=p>=.5?'hidden':'visible';
+    phone.style.transform='translateY('+(c*70).toFixed(1)+'px) scale('+(1-.12*c).toFixed(3)+')';phone.style.opacity=1-seg(p,.53,.64);
+    print.style.visibility=p>=.5?'visible':'hidden';
+    var s=S0+(1-S0)*c;print.style.transform='translate('+(X0*(1-c)).toFixed(2)+'px,'+(Y0*(1-c)).toFixed(2)+'px) scale('+s.toFixed(4)+') rotate('+(-2.5*Math.sin(c*Math.PI)).toFixed(2)+'deg)';
+    paper.style.opacity=C(c/.3);var fo=(1-seg(p,.5,.54)).toFixed(2);rrow.style.opacity=fo;dl.style.opacity=p>=.5?fo:'';
+    dims.style.opacity=seg(p,.63,.7)*(1-seg(p,.76,.81));
+    var w=io(seg(p,.76,.9));wall.style.opacity=w;frame.style.opacity=w;wire.style.opacity=seg(p,.84,.92);
+    frame.style.transform='scale('+(1.06-.06*w).toFixed(3)+')';
+    art.style.transform='translate('+(-34*w).toFixed(1)+'px,'+(-26*w).toFixed(1)+'px) scale('+(1-.12*w).toFixed(3)+')'}
+  function fit(){var col=vis.clientWidth,pinned=matchMedia('(min-width:900px) and (min-height:620px)').matches;
+    var avail=pinned?innerHeight-64-60:Math.min(560,innerHeight*.62);vis.style.setProperty('--js',Math.min(pinned?1.18:1,col/460,avail/560).toFixed(3))}
+  fit();addEventListener('resize',fit);
+  var pin=matchMedia('(min-width:900px) and (min-height:620px)'),still=matchMedia('(prefers-reduced-motion: reduce)').matches,raf=0,auto=null;
+  function onS(){raf=0;var r=track.getBoundingClientRect(),run=r.height-(innerHeight-64);render(C((64-r.top)/(run>0?run:1)))}
+  function scrollMode(){addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(onS)},{passive:true});onS()}
+  function autoMode(){var T=[.235,.47,.72,1],k=0,cur=0,from=0,t0=0,phase='hold',holdTo=0,vis2=false;render(0);
+    new IntersectionObserver(function(es){vis2=es[0].isIntersecting;if(vis2&&!auto){holdTo=performance.now()+700;auto=requestAnimationFrame(tick)}},{threshold:.3}).observe(stage);
+    function tick(t){auto=null;if(!vis2)return;
+      if(phase==='hold'){if(t>=holdTo){if(k>=T.length){stage.style.opacity=0;setTimeout(function(){k=0;cur=0;render(0);stage.style.opacity=1;holdTo=performance.now()+900},500);holdTo=Infinity}else{phase='move';from=cur;t0=t}}}
+      else{var dur=still?1:1500,q=C((t-t0)/dur);cur=from+(T[k]-from)*io(q);render(cur);if(q>=1){phase='hold';holdTo=t+(k===T.length-1?3200:1700);k++}}
+      auto=requestAnimationFrame(tick)}}
+  if(pin.matches)scrollMode();else autoMode();
+})();
 
 /* scroll progress, nav, dock */
 var heroEl=$('.hero');
@@ -813,7 +1019,7 @@ if(matchMedia('(min-width:901px)').matches){
 
 /* film */
 (function(){var v=$('#vid'),box=$('#vbox');if(!v)return;var small=matchMedia('(max-width:760px)').matches,loaded=false;
-  if(small){var st=$('#stage');if(st){st.parentNode.insertBefore(box,st);var hs=document.createElement('div');hs.className='how-stage';var hw=$('#how .how-grid')||$('#how .wrap');if(hw){hw.parentNode.insertBefore(hs,hw);hs.appendChild(st);$('#how').classList.add('has-stage')}else st.style.display='none';box.classList.add('inhero');$('#film').style.display='none'}}
+  if(small){var st=$('#stage');if(st){st.parentNode.insertBefore(box,st);var hs=document.createElement('div');hs.className='how-stage';var hw=$('#how .how-grid')||$('#how .wrap');if(hw){hw.parentNode.insertBefore(hs,hw);hs.appendChild(st);$('#how').classList.add('has-stage')}else st.style.display='none';box.classList.add('inhero');var hl=$('#hlooks');if(hl){box.parentNode.insertBefore(hl,box.nextSibling);$('.lk',hl).textContent='Pick a look to start'}$('#film').style.display='none'}}
   v.poster='/baby/video/poster-'+(small?'9x16':'16x9')+'.jpg';
   function load(){if(loaded)return;loaded=true;v.src='/baby/video/promo-'+(small?'9x16':'16x9')+'.mp4?v=2';v.load()}
   var vio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){load();var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.35,rootMargin:'200px 0px'});vio.observe(box);
@@ -826,6 +1032,7 @@ if(matchMedia('(min-width:901px)').matches){
 
 /* try it now: pick a set and a photo here, then finish in the app after sign-in */
 (function(){var sets=$$('.tset'),file=$('#tfile'),go=$('#tgo'),pick='krishna',img=null;if(!go)return;
+  trySelect=function(id){var b=$('.tset[data-set="'+id+'"]');if(b&&b.getAttribute('aria-checked')!=='true')b.click()};
   sets.forEach(function(b){b.onclick=function(){sets.forEach(function(x){x.setAttribute('aria-checked',String(x===b))});pick=b.dataset.set;$('#tname').innerHTML='Set: <b>'+b.dataset.name+'</b>';var big=$('#tbig');big.style.opacity=0;setTimeout(function(){big.src='/baby/lp/'+pick+'.webp';big.alt='Newborn studio portrait, '+b.dataset.name+' set, made with Baby Shoot';big.style.opacity=1},200)}});
   function shrink(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var m=Math.max(im.width,im.height),k=Math.min(1,1600/m),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.88))};im.onerror=function(){URL.revokeObjectURL(u);no()};im.src=u})}
   file.onchange=function(){var f=file.files&&file.files[0];if(!f)return;shrink(f).then(function(d){img=d;$('#tav').innerHTML='<img alt="" src="'+d+'">';$('#tme').innerHTML='<img alt="" src="'+d+'">';$('#tupt').textContent='Photo added';$('#tups').textContent='Tap to change it';$('#tmes').textContent='Ready to shoot';$('#tup').classList.add('has');go.disabled=false}).catch(function(){$('#tups').textContent="That photo couldn't be read. Try another one."})};
@@ -837,7 +1044,7 @@ if(matchMedia('(min-width:901px)').matches){
   b.disabled=true;m.textContent='Saving';fetch('/api/b/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:ph,dueMonth:due,consent:true})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Please try again.');f.innerHTML='<p style="grid-column:1/-1;font-weight:600;font-size:17px">Done. We’ll message you on WhatsApp when it’s time. Congratulations! ♥</p>'})}).catch(function(err){b.disabled=false;m.textContent=err.message})}})();
 /* showcase rail */
 var SHOW=['krishna','balloon','rose-heart','old-master','marigold','cricket','paper-moon','silk-chowki','teddy','flower-nest','mono','kites','lotus','chai','sunrise','diwali'];
-var rail=$('#rail');var one=SHOW.map(function(id){return '<figure class="slide" style="margin:0">'+ph(id,true)+'<figcaption>'+NAMES[id]+'<span>'+STYLE[id]+'</span></figcaption></figure>'}).join('');
+var rail=$('#rail');var one=SHOW.map(function(id){return '<figure class="slide lit" style="margin:0">'+ph(id,true)+'<figcaption>'+NAMES[id]+'<span>'+STYLE[id]+'</span></figcaption></figure>'}).join('');
 rail.innerHTML=one+one+one;
 function railFx(){var c=rail.scrollLeft+rail.clientWidth/2;$$('.slide',rail).forEach(function(s){var m=s.offsetLeft+s.offsetWidth/2,d=Math.max(-1,Math.min(1,(m-c)/(rail.clientWidth*.6)));s.style.transform='translateY('+(Math.abs(d)*18)+'px) rotate('+(d*4)+'deg) scale('+(1-Math.abs(d)*.08)+')'})}
 var stepW=function(){var s=$$('.slide',rail);return s.length>1?s[1].offsetLeft-s[0].offsetLeft:300};

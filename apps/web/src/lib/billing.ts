@@ -158,8 +158,10 @@ export async function createInvoice(orderId: string) {
   const seller = (await getSettings()).seller;
   const issued = new Date();
   const fy = financialYear(issued);
-  const { data: seq } = await db.rpc("next_invoice_seq", { p_fy: fy });
-  const number = formatInvoiceNumber(seller.invoicePrefix, fy, seq as number);
+  // Baby Shoot keeps its own consecutive series (BS/...) under the same GSTIN; other orders use the seller prefix.
+  const baby = order.channel === "baby";
+  const { data: seq } = await db.rpc("next_invoice_seq", { p_fy: baby ? `BS:${fy}` : fy });
+  const number = formatInvoiceNumber(baby ? "BS" : seller.invoicePrefix, fy, seq as number);
   const org = (order as unknown as { organizations: { name: string; billing_name: string | null; billing_address: string | null } }).organizations;
   const pack = order.pack_snapshot as { name: string; credits: number };
   const { data: inv, error } = await db.from("invoices").insert({
