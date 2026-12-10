@@ -176,7 +176,7 @@ html.veil .ph img{filter:blur(26px) saturate(.6)}
 .stage .float.b{right:auto;left:-2%;top:auto;bottom:9%}
 .how-stage{display:none}
 @media(max-width:960px){.stage{height:470px}.stage .phone{left:34%;transform:scale(.74)}.prints{left:56%}.print{width:132px;margin:-96px 0 0 -66px;padding:7px 7px 0}.print span{font-size:12.5px;padding:8px 0 9px}.stage .float.b{left:0;top:auto;bottom:4%;transform:scale(.88);transform-origin:0 100%}}
-@media(max-width:760px){.how-stage{display:block;margin:4px -8px 8px}.how-stage .stage{animation:none;opacity:1;transform:none}#how.has-stage .step .mphone{display:none!important}#how.has-stage .step{padding-bottom:18px}}
+@media(max-width:760px){.how-stage{display:block;margin:-38px -8px -6px}.how-stage .stage{animation:none;opacity:1;transform:none}#how.has-stage .step .mphone{display:none!important}#how.has-stage .step{padding-bottom:18px}}
 
 @media(max-width:960px){
   .hero .wrap{grid-template-columns:minmax(0,1fr);gap:20px}
@@ -399,12 +399,12 @@ html.veil .vbox video{filter:blur(26px)}
 .ebox h3{font-size:clamp(26px,3vw,36px)}.ebox p{margin:8px 0 0;color:var(--ink-2)}
 .eform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .eform label{display:block;font-size:13px;font-weight:600;color:var(--ink-2)}
-.eform select,.eform input[type=tel]{display:block;width:100%;box-sizing:border-box;margin-top:6px;height:50px;border-radius:14px;border:1px solid var(--line-2);background:#fff;padding:0 14px;font:500 16px var(--sans);color:var(--ink)}
+.eform select,.eform input[type=tel]{display:block;width:100%;box-sizing:border-box;margin-top:6px;height:52px;border-radius:14px;border:1.5px solid var(--line-2);background:#fff;padding:0 14px;font:500 16px var(--sans);color:var(--ink)}
 .eform .ck{grid-column:1/-1;display:flex;gap:9px;align-items:flex-start;font-weight:500;font-size:13px;color:var(--ink-2)}
 .eform .ck input{margin-top:2px;width:17px;height:17px;accent-color:var(--pink-deep)}
 .eform .btn{grid-column:1/-1}
 .emsg{grid-column:1/-1;font-size:14px;min-height:1em}
-@media(max-width:760px){.ebox{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.ebox{grid-template-columns:minmax(0,1fr)}.eform{grid-template-columns:minmax(0,1fr);gap:12px}}
 
 /* reviews */
 .rv-top{display:flex;align-items:end;justify-content:space-between;gap:24px;flex-wrap:wrap}
@@ -447,7 +447,7 @@ html.veil .vbox video{filter:blur(26px)}
 @media(max-width:560px){.packs{grid-template-columns:1fr}}
 
 /* trust */
-.trust{padding-top:0}
+.trust{padding-top:clamp(34px,4.6vw,60px)}
 .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-radius:26px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
 .tc{background:#fff;padding:22px;display:flex;gap:14px;align-items:flex-start}
 .tc .ic{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue-deep)}
@@ -538,8 +538,8 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
 .jtrack{position:relative}
 .jsticky{padding:var(--pad) 0}
 .jgrid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:48px;align-items:center}
-.jlines{display:grid;margin-top:16px}
-.jl{grid-area:1/1;opacity:0;transform:translateY(16px);transition:opacity .55s var(--ease),transform .7s var(--ease);pointer-events:none}
+.jlines{display:grid;margin-top:16px;transition:height .45s var(--ease)}
+.jl{grid-area:1/1;align-self:start;opacity:0;transform:translateY(16px);transition:opacity .55s var(--ease),transform .7s var(--ease);pointer-events:none}
 .jl.on{opacity:1;transform:none;pointer-events:auto}
 .jl h2{font-size:clamp(34px,4.2vw,54px)}
 .jl p{font-size:clamp(17px,1.45vw,19px);color:var(--ink-2);margin:16px 0 0;max-width:40ch;text-wrap:pretty}
@@ -610,7 +610,9 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
   .journey .jsticky>.wrap{width:100%}
 }
 @media(max-width:899px){
-  .jgrid{grid-template-columns:minmax(0,1fr);gap:22px}
+  .jgrid{grid-template-columns:minmax(0,1fr);gap:18px}
+  .journey .jsticky{padding:var(--pad) 0 14px}
+  .uses{padding-top:30px}
   .jtext{text-align:center}.jl p{margin-left:auto;margin-right:auto}.jprog{margin:22px auto 0}
   .jl .btn{display:none}
 }
@@ -663,6 +665,37 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
   .gpick{gap:8px}.gpick b{font-size:18px;white-space:nowrap}.gpick span{font-size:13px}
   .gticks{flex-direction:column;align-items:center;gap:8px}
 }
+
+/* gift, as a real offer rather than a line of text */
+.giftbar{display:flex;align-items:center;gap:18px;margin-top:26px;padding:20px 22px;border-radius:24px;background:linear-gradient(115deg,var(--pink-soft),#fff 52%,var(--blue-soft));box-shadow:0 0 0 1.5px var(--line),0 26px 44px -34px rgba(214,63,116,.55)}
+.giftbar .gb-ic{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:#fff;color:var(--pink-deep);box-shadow:0 10px 20px -12px rgba(214,63,116,.7)}
+.giftbar .gb-ic svg{width:28px;height:28px}
+.giftbar .gb-t{flex:1;min-width:0}
+.giftbar .gb-t b{display:block;font:600 21px/1.15 var(--serif);font-variation-settings:"SOFT" 100;letter-spacing:-.02em}
+.giftbar .gb-t span{display:block;margin-top:4px;font-size:14.5px;color:var(--ink-2);line-height:1.4;text-wrap:pretty}
+.giftbar .btn{flex:none;height:50px;padding:0 22px;font-size:15px}
+@media(max-width:700px){.giftbar{flex-direction:column;text-align:center;gap:14px;padding:22px 18px}.giftbar .gb-t span{max-width:34ch;margin-left:auto;margin-right:auto}.giftbar .btn{width:100%}}
+.pgift{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;padding:10px 12px;border-radius:999px;font:700 13.5px/1 var(--sans);color:var(--pink-deep);background:var(--pink-soft);text-decoration:none;transition:background .2s,transform .25s var(--spring)}
+.pgift svg{width:16px;height:16px}
+.pgift:hover{background:var(--pink);color:var(--pink-ink);transform:translateY(-1px)}
+.pk.hot .pgift{background:rgba(255,255,255,.12);color:var(--pink)}
+.pk.hot .pgift:hover{background:rgba(255,255,255,.2);color:#fff}
+
+/* expecting form fields */
+.eform select{appearance:none;-webkit-appearance:none;padding-right:46px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235f584e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:16px}
+.eform select:focus,.eform input[type=tel]:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(214,63,116,.14)}
+.eform .tel{position:relative;display:block;margin-top:6px}
+.eform .tel i{position:absolute;left:15px;top:50%;transform:translateY(-50%);font:600 16px/1 var(--sans);font-style:normal;color:var(--ink-2);pointer-events:none}
+.eform .tel i::after{content:"";position:absolute;right:-10px;top:-10px;bottom:-10px;width:1.5px;background:var(--line-2)}
+.eform .tel input[type=tel]{margin-top:0;padding-left:64px;letter-spacing:.02em}
+
+/* privacy, said plainly where it matters */
+.safebar{display:flex;align-items:center;gap:12px;margin-top:18px;padding:14px 16px;border-radius:18px;background:var(--blue-soft);box-shadow:inset 0 0 0 1.5px rgba(29,127,158,.18)}
+.safebar svg{flex:none;width:22px;height:22px;color:var(--blue-deep)}
+.safebar p{margin:0;font-size:14px;line-height:1.45;color:var(--ink-2);text-wrap:pretty}
+.safebar b{color:var(--ink)}
+@media(max-width:760px){.safebar{margin-top:16px}}
+
 
 .rv-in{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
 .rv-in.in{opacity:1;transform:none}
@@ -826,16 +859,16 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
       <a class="btn ghost" href="/app">Make my free photo</a></div>
     <div class="pk rv-in"><h3>6-photo shoot</h3><div class="amt"><b>₹699</b><s>₹894</s></div><div class="per">₹117 a photo</div>
       <ul><li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>6 different sets</li><li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Free remake on each</li></ul>
-      <a class="btn ghost" href="/app">Plan my 6-photo shoot</a></div>
+      <a class="btn ghost" href="/app">Plan my 6-photo shoot</a><a class="pgift" href="#gift" data-gpack="baby_6"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg>Gift this shoot</a></div>
     <div class="pk hot rv-in"><span class="badge">Most popular</span><h3>10-photo shoot</h3><div class="amt"><b>₹1,099</b><s>₹1,490</s></div><div class="per">₹110 a photo</div>
       <ul><li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>10 different sets</li><li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Free remake on each</li></ul>
-      <a class="btn main" href="/app">Plan my 10-photo shoot</a></div>
+      <a class="btn main" href="/app">Plan my 10-photo shoot</a><a class="pgift" href="#gift" data-gpack="baby_10"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg>Gift this shoot</a></div>
     <div class="pk rv-in"><span class="badge b">Best value</span><h3>15-photo shoot</h3><div class="amt"><b>₹1,499</b><s>₹2,235</s></div><div class="per">₹100 a photo</div>
       <ul><li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>15 different sets</li><li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Free remake on each</li></ul>
-      <a class="btn ghost" href="/app">Plan my 15-photo shoot</a></div>
+      <a class="btn ghost" href="/app">Plan my 15-photo shoot</a><a class="pgift" href="#gift" data-gpack="baby_15"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg>Gift this shoot</a></div>
   </div>
   <p class="gst">Prices include GST. Pay by UPI, card or netbanking. Paid photos stay in your account for 12 months.</p>
-  <div class="giftline"><a href="#gift"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg>Buying for a new parent? Gift any shoot</a></div>
+  <div class="giftbar rv-in"><span class="gb-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg></span><span class="gb-t"><b>Buying for a new parent?</b><span>Gift any shoot and they pick the sets themselves. The link reaches them on WhatsApp, the GST invoice stays in your name.</span></span><a class="btn main" href="#gift" data-mag>Gift a shoot <span class="arrow">→</span></a></div>
 </div></section>
 
 <section class="gift" id="gift"><div class="wrap ggrid">
@@ -873,10 +906,10 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
 
 <section class="expect" id="expecting"><div class="wrap">
   <div class="ebox rv-in">
-    <div><span class="kick">Still expecting?</span><h3 style="margin-top:10px">We'll remind you <em>when your little one arrives.</em></h3><p>Newborn photos look best in the first few weeks. Tell us your due month and we'll send one WhatsApp message when it's time. Nothing else.</p><p class="egift">Not expecting yourself? <a href="#gift">Gift a shoot</a> to someone who is.</p></div>
+    <div><span class="kick">Still expecting?</span><h3 style="margin-top:10px">We'll remind you <em>when your little one arrives.</em></h3><p>Newborn photos look best in the first few weeks. Tell us your due month and we'll send one WhatsApp message when it's time. Nothing else.</p><p class="egift">Not expecting yourself? <a href="#gift">Gift a shoot</a> to someone who is.</p><div class="safebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><p><b>Your number stays private.</b> One message, no marketing, no sharing with anyone else.</p></div></div>
     <form class="eform" id="eform" novalidate>
       <label>Due month<select id="edue" required><option value="">Choose</option><option value="2026-12">December 2026</option><option value="2027-01">January 2027</option><option value="2027-02">February 2027</option><option value="2027-03">March 2027</option><option value="2027-04">April 2027</option><option value="2027-05">May 2027</option><option value="2027-06">June 2027</option><option value="2027-07">July 2027</option><option value="2027-08">August 2027</option><option value="2027-09">September 2027</option></select></label>
-      <label>WhatsApp number<input type="tel" id="ephone" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile" maxlength="14" required></label>
+      <label>WhatsApp number<span class="tel"><i>+91</i><input type="tel" id="ephone" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" maxlength="14" required></span></label>
       <label class="ck"><input type="checkbox" id="eok">I agree to get one WhatsApp reminder from Baby Shoot about my newborn's photos.</label>
       <button class="btn main" type="submit" id="ego">Remind me</button>
       <div class="emsg" id="emsg" role="status"></div>
@@ -1016,6 +1049,9 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
   var stage=$('#jstage'),vis=$('#jvis'),track=$('#jtrack'),lines=$$('.jl',root),dots=$$('.jprog i',root),fill=$('#jfill');
   var tiles=$$('.jgal .g span',root),sheet=$('.jsheet',root),go=$('.jsheet .go',root),res=$('.jres',root),rimg=$('.jres .ph img',root),scan=$('.jscan',root),chip=$('.jchip',root),dl=$('.jres .dl',root),rrow=$('.jres .row',root);
   var phone=$('.jp',root),art=$('.jart',root),print=$('.jprint',root),paper=$('.jprint .paper',root),dims=$('.jdims',root),frame=$('.jframe',root),wire=$('.jwire',root),wall=$('.jwall',root);
+  var lbox=$('.jlines',root);
+  function sizeLines(){if(lbox&&lines[lastSt])lbox.style.height=lines[lastSt].offsetHeight+'px'}
+  addEventListener('resize',sizeLines);
   var C=function(x){return x<0?0:x>1?1:x},seg=function(p,a,b){return C((p-a)/(b-a))},io=function(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
   var S0=196/212,X0=9.06,Y0=-29.94,lastSt=-1;
   jSet=function(id){var others=LOOP.filter(function(x){return x!==id});
@@ -1023,7 +1059,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
     $$('[data-jn]',root).forEach(function(n){n.textContent=NAMES[id]})};
   function render(p){
     var st=Math.min(3,Math.floor(p*4+1e-4));
-    if(st!==lastSt){lastSt=st;lines.forEach(function(l,i){l.classList.toggle('on',i===st)})}
+    if(st!==lastSt){lastSt=st;lines.forEach(function(l,i){l.classList.toggle('on',i===st)});sizeLines()}
     dots.forEach(function(d,i){d.classList.toggle('on',p>=i/3-1e-3)});fill.style.width=(p*100)+'%';
     tiles[4].classList.toggle('sel',p>.06);tiles[6].classList.toggle('sel',p>.1);
     sheet.style.transform='translateY('+(100-io(seg(p,.13,.2))*100)+'%)';go.classList.toggle('down',p>.215&&p<.25);
@@ -1062,6 +1098,14 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
   var im=$$('.gvis .gc .ph img'),k=0;if(im.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(function(){if(document.hidden)return;im[k].classList.remove('on');k=(k+1)%im.length;im[k].classList.add('on')},3000);
 })();
 
+/* one FAQ open at a time */
+$$('#faq details').forEach(function(d){d.addEventListener('toggle',function(){
+  if(d.open)$$('#faq details').forEach(function(o){if(o!==d)o.open=false})})});
+
+/* a gift link on a price card opens the gift section with that size chosen */
+$$('.pgift[data-gpack]').forEach(function(a){a.addEventListener('click',function(){
+  var b=$('.gpick button[data-pack="'+a.dataset.gpack+'"]');if(b)setTimeout(function(){b.click()},60)})});
+
 /* scroll progress, nav, dock */
 var heroEl=$('.hero');
 function onScroll(){var y=scrollY,h=document.documentElement.scrollHeight-innerHeight;$('#bar').style.transform='scaleX('+(h>0?y/h:0)+')';$('#nav').classList.toggle('scrolled',y>8);var end=(innerHeight+y)>(document.body.scrollHeight-300);$('#dock').classList.toggle('show',y>heroEl.offsetTop+heroEl.offsetHeight-80&&!end&&!ctaSeen)}
@@ -1099,7 +1143,7 @@ if(matchMedia('(min-width:901px)').matches){
 
 /* film */
 (function(){var v=$('#vid'),box=$('#vbox');if(!v)return;var small=matchMedia('(max-width:760px)').matches,loaded=false;
-  if(small){var st=$('#stage');if(st){st.parentNode.insertBefore(box,st);var hs=document.createElement('div');hs.className='how-stage';var hw=$('#how .how-grid')||$('#how .wrap');if(hw){hw.parentNode.insertBefore(hs,hw);hs.appendChild(st);$('#how').classList.add('has-stage')}else st.style.display='none';box.classList.add('inhero');var hl=$('#hlooks');if(hl){box.parentNode.insertBefore(hl,box.nextSibling);$('.lk',hl).textContent='Pick a look to start'}$('#film').style.display='none'}}
+  if(small){var st=$('#stage');if(st){st.parentNode.insertBefore(box,st);var hs=document.createElement('div');hs.className='how-stage';var hw=$('#how .how-grid')||$('#how .wrap');if(hw){hw.parentNode.insertBefore(hs,hw);hs.appendChild(st);$('#how').classList.add('has-stage')}else st.style.display='none';box.classList.add('inhero');var hl=$('#hlooks');if(hl)hl.style.display='none';$('#film').style.display='none'}}
   v.poster='/baby/video/poster-'+(small?'9x16':'16x9')+'.jpg';
   function load(){if(loaded)return;loaded=true;v.src='/baby/video/promo-'+(small?'9x16':'16x9')+'.mp4?v=2';v.load()}
   var vio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){load();var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.35,rootMargin:'200px 0px'});vio.observe(box);
