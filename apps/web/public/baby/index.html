@@ -200,18 +200,19 @@ h1,h2,h3,p{margin:0}
 .col:nth-child(3){animation-duration:80s}
 .col img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;display:block}
 @keyframes drift{from{transform:translateY(0)}to{transform:translateY(-50%)}}
-.w-shade{position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--paper) 94%,transparent) 0,color-mix(in srgb,var(--paper) 70%,transparent) 9%,transparent 18%,transparent 23%,color-mix(in srgb,var(--paper) 88%,transparent) 37%,var(--paper) 46%)}
+.w-shade{position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--paper) 94%,transparent) 0,color-mix(in srgb,var(--paper) 70%,transparent) 9%,transparent 18%)}
 .w-top{position:absolute;top:0;left:0;right:0;padding-top:calc(18px + env(safe-area-inset-top,0px));z-index:3}
 .w-body{position:absolute;left:0;right:0;bottom:0;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:20px;z-index:2}
 .w-body{container-type:inline-size}
 /* sized to the column, so the headline always holds three lines, at any width or text zoom */
 .w-body h1{font-size:min(40px,12cqi);line-height:1.02;position:relative}
 /* a soft band only behind the headline: the wall stays alive above it and still shows faintly through it */
-.w-body h1::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:-48px;bottom:-28px;left:calc(-1 * max(20px,env(safe-area-inset-left,0px)));right:calc(-1 * max(20px,env(safe-area-inset-right,0px)));background:linear-gradient(180deg,transparent 0,color-mix(in srgb,var(--paper) 74%,transparent) 48px,color-mix(in srgb,var(--paper) 86%,transparent) 65%,color-mix(in srgb,var(--paper) 94%,transparent) 100%)}
+.w-body h1::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:-56px;bottom:-200vh;left:calc(-1 * max(20px,env(safe-area-inset-left,0px)));right:calc(-1 * max(20px,env(safe-area-inset-right,0px)));background:linear-gradient(180deg,transparent 0,color-mix(in srgb,var(--paper) 72%,transparent) 56px,color-mix(in srgb,var(--paper) 88%,transparent) 150px,var(--paper) 196px)}
 .w-body>*{animation:rise .7s cubic-bezier(.16,1,.3,1) both}
 .w-body>*:nth-child(2){animation-delay:.08s}.w-body>*:nth-child(3){animation-delay:.16s}.w-body>*:nth-child(4){animation-delay:.24s}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
 .w-body p{color:var(--ink-2);text-wrap:pretty}
+.w-body h1+p{text-wrap:balance}
 .w-body .btn.white{background:var(--brand);color:var(--brand-ink)}
 .w-body .btn.white svg{background:#fff;border-radius:50%;padding:3px;width:26px;height:26px;box-sizing:border-box}
 .w-body .btn.ghost{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
@@ -816,7 +817,7 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
     <div class="w-top gut"><div class="logo" style="--wm-h:24px"><img class="mark l" src="/baby/brand/mark.png" alt="" style="height:38px"><img class="mark d" src="/baby/brand/markDark.png" alt="" style="height:38px"><span class="wm" role="img" aria-label="Baby Shoot"><i class="b"></i><i class="s"></i></span></div></div>
     <div class="w-body gut">
       <h1 class="disp">Your newborn's studio <span class="script">shoot</span>, from your phone photos.</h1>
-      <p>Studio sets for every mood. Pick one, or let us plan the whole shoot. Your first photo is free.</p>
+      <p>Pick a studio set, or let us plan the whole shoot. Your first photo is free.</p>
       <div style="display:flex;flex-direction:column;gap:10px">
         <button class="btn white" id="w-google" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5L6.4 10C7.2 7.8 9.4 6 12 6z"/></svg>Continue with Google</button>
         <button class="btn ghost" id="w-phone" type="button">Continue with email</button>
