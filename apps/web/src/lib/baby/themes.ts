@@ -147,6 +147,9 @@ export const BABY_THEMES: BabyTheme[] = [
   T("toy-train", "Choo choo", "Playful", "Wooden train and tracks", ["#d64b3c", "#f0d9a8"], "a long wooden toy train with brightly painted carriages on a cream quilt", "a red knit romper and a little conductor's cap", "lying on the tummy along the train, chin on hands", "side"),
 ];
 
+/** Sets written but not yet shown to parents (their example photos are still being made). Surprise me never picks these. */
+export const BABY_HIDDEN = new Set<string>(["little-doctor","sushi-roll","bhole","tiny-toes","chin-on-hands","mango","ashirwad","kailash","busy-bee","avocado","watermelon","hatched","bansuri","professor","fist-bump","papa-hands","feet-heart","rings","lashes","side-sleeper","hammock","swing","stork","traveller","tabla","ganpati","ram-lalla","navratri","pongal","rakhi","mehendi","jhoola","royal","pilot","astronaut","yogi","bunny","haathi","lion","peapod","strawberry","pumpkin","seashell","snowflake","christmas","silhouette","rainbow","fairy-lights","milk-bath","sailor","toy-train"]);
+
 export const BABY_FAMILIES: BabyFamily[] = ["Classic", "Minimal", "Floral", "Fine art", "Sky", "Playful", "Indian", "Dress-up"];
 export const BABY_SIZES: Record<BabyShape, { width: number; height: number }> = { "4:5": { width: 1024, height: 1280 }, "1:1": { width: 1152, height: 1152 }, "9:16": { width: 864, height: 1536 } };
 export const babyTheme = (id: string) => BABY_THEMES.find((t) => t.id === id);

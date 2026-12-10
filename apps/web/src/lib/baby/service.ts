@@ -9,7 +9,7 @@ import { classifyHttpError } from "@/lib/providers";
 import { getObject, putObject, removeObjects } from "@/lib/storage";
 import { normalizeEmail } from "@/lib/credits";
 import type { AuthContext } from "@/lib/auth";
-import { BABY_SIZES, babyPrompt, babyTheme, type BabySex, type BabyShape, type BabyState } from "./themes";
+import { BABY_HIDDEN, BABY_SIZES, BABY_THEMES, babyPrompt, babyTheme, type BabySex, type BabyShape, type BabyState } from "./themes";
 
 const MODEL = "gpt-image-2.5-sunburst";
 /** "high" costs more per photo but keeps faces and fine detail noticeably better. */
@@ -70,6 +70,40 @@ export async function saveRef(orgId: string, file: File) {
 
 export class BabyError extends Error {
   constructor(public status: number, public code: string, message: string) { super(message); }
+}
+
+export async function surpriseBalance(orgId: string): Promise<number> {
+  const { data } = await admin().rpc("baby_surprise_balance", { p_org: orgId });
+  return (data as number | null) ?? 0;
+}
+
+/**
+ * Surprise me: we pick the set, never the parent, so the surprise price only ever buys a random set.
+ * Prefers a set this family hasn't made yet, spread across styles.
+ */
+export async function startSurprise(ctx: AuthContext, input: { shape: BabyShape; refIds: string[]; pay: "surprise" | "credits"; avoid?: string[] }) {
+  if (!BABY_SIZES[input.shape]) throw new BabyError(400, "bad_request", "Unknown photo shape.");
+  const db = admin();
+  const { data: refs } = await db.from("baby_refs").select("id").eq("organization_id", ctx.orgId).in("id", input.refIds.slice(0, 5));
+  if (!refs?.length) throw new BabyError(400, "no_photos", "Add at least one photo of your baby.");
+  const { data: made } = await db.from("baby_photos").select("theme_id").eq("organization_id", ctx.orgId).limit(2000);
+  const seen = new Set((made ?? []).map((m) => m.theme_id as string));
+  const avoid = new Set((input.avoid ?? []).slice(0, 20));
+  const live = BABY_THEMES.filter((t) => !BABY_HIDDEN.has(t.id));
+  const pools = [live.filter((t) => !seen.has(t.id) && !avoid.has(t.id)), live.filter((t) => !avoid.has(t.id)), live];
+  const pool = pools.find((p) => p.length)!;
+  const fams = [...new Set(pool.map((t) => t.family))];
+  const fam = fams[Math.floor(Math.random() * fams.length)];
+  const inFam = pool.filter((t) => t.family === fam);
+  const theme = inFam[Math.floor(Math.random() * inFam.length)];
+  const { data: shoot, error } = await db.from("baby_shoots").insert({ organization_id: ctx.orgId, user_id: ctx.userId, shape: input.shape, ref_ids: refs.map((r) => r.id), credits_spent: input.pay === "credits" ? 1 : 0, paid_with: input.pay }).select("id").single();
+  if (error) throw error;
+  const { data: ok } = input.pay === "surprise"
+    ? await db.rpc("baby_surprise_spend", { p_org: ctx.orgId, p_source: `shoot:${shoot.id}` })
+    : await db.rpc("baby_spend", { p_org: ctx.orgId, p_shoot: shoot.id, p_quantity: 1 });
+  if (!ok) { await db.from("baby_shoots").delete().eq("id", shoot.id); return null; }
+  await db.from("baby_photos").insert({ shoot_id: shoot.id, organization_id: ctx.orgId, idx: 0, theme_id: theme.id, moment: Math.floor(Math.random() * 4) });
+  return { id: shoot.id as string, themeId: theme.id };
 }
 
 /** Create a shoot, spend its credits and queue every photo. Returns null when the wallet is short. */
@@ -174,6 +208,13 @@ export async function makePhoto(photoId: string, refs: Buffer[], shape: BabyShap
 
 export async function refundPhoto(orgId: string, photoId: string) {
   const db = admin();
+  // A surprise photo was paid at the surprise price, so it comes back as a surprise photo.
+  const { data: ph } = await db.from("baby_photos").select("baby_shoots(paid_with)").eq("id", photoId).maybeSingle();
+  if ((ph?.baby_shoots as { paid_with?: string } | null)?.paid_with === "surprise") {
+    const { error } = await db.rpc("baby_surprise_add", { p_org: orgId, p_n: 1, p_source: `refund:${photoId}` });
+    if (!error) await db.from("baby_photos").update({ refunded: true }).eq("id", photoId);
+    return;
+  }
   const { error } = await db.rpc("grant_credits", {
     p_org: orgId, p_kind: "restored", p_entry_type: "adjustment_credit", p_quantity: 1, p_expires_at: null,
     p_source_type: "baby_failed_photo", p_source_ref: photoId, p_idempotency_key: `babyrefund:${photoId}`, p_note: "Photo didn't work, credit returned",

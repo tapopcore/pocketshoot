@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { body, handler } from "@/lib/api";
 import { admin } from "@/lib/supabase";
-import { babyBalance, babyPacks, ensureBabyAccount, shootView } from "@/lib/baby/service";
+import { babyBalance, babyPacks, ensureBabyAccount, shootView, surpriseBalance } from "@/lib/baby/service";
 import { paymentMode } from "@/lib/billing";
 import { buyerGifts } from "@/lib/baby/gifts";
 
@@ -12,14 +12,15 @@ export const dynamic = "force-dynamic";
 export const GET = handler(async (req, ctx) => {
   const profile = await ensureBabyAccount(ctx);
   const db = admin();
-  const [balance, packs, shoots, refs, orders, gifts] = await Promise.all([
+  const [balance, packs, shoots, refs, orders, gifts, surprise] = await Promise.all([
     babyBalance(ctx.orgId), babyPacks(), shootView(ctx.orgId),
     db.from("baby_refs").select("id,created_at").eq("organization_id", ctx.orgId).order("created_at", { ascending: false }).limit(5),
     db.from("orders").select("id,total_minor,credits,paid_at,invoice_id,pack_snapshot").eq("organization_id", ctx.orgId).eq("channel", "baby").eq("status", "paid").order("paid_at", { ascending: false }).limit(50),
     buyerGifts(ctx.orgId),
+    surpriseBalance(ctx.orgId),
   ]);
   return {
-    email: ctx.email, profile, balance, packs, shoots, gifts, payments: paymentMode(),
+    email: ctx.email, profile, balance, surprise, packs, shoots, gifts, payments: paymentMode(),
     refs: (refs.data ?? []).map((r) => r.id),
     orders: (orders.data ?? []).map((o) => ({ id: o.id, total: o.total_minor, credits: o.credits, paidAt: o.paid_at, invoiceId: o.invoice_id, name: (o.pack_snapshot as { name?: string })?.name ?? "" })),
   };

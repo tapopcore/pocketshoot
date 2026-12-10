@@ -56,6 +56,20 @@
 .sp-tag{flex:none;padding:7px 11px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:12.5px;font-weight:800;white-space:nowrap}
 .sp-again{margin-bottom:10px}.sp-again svg{width:20px;height:20px;color:var(--brand-deep)}
 @media (prefers-reduced-motion:reduce){.surprise::after{animation:none}}
+
+.surprise .sp-tag s{opacity:.6;margin-right:5px;font-weight:600}
+.surprise.deal{box-shadow:inset 0 0 0 2px var(--brand)}
+.sp-off{position:absolute;top:0;right:16px;padding:4px 9px 5px;border-radius:0 0 10px 10px;background:#ffd84d;color:#3a2c00;font:800 11px/1 var(--text);font-style:normal;letter-spacing:.02em}
+.surprise.deal .sp-tag{margin-top:10px}
+.sp-rt{font-style:normal;font-size:13px;font-weight:700;color:var(--ink-2);margin-left:4px}.sp-rt s{opacity:.6;margin-right:3px}
+.spdeal{position:relative;padding:20px 18px 18px;border-radius:22px;background:linear-gradient(135deg,var(--brand-soft),var(--accent-soft));overflow:hidden}
+.spdeal h3{font-size:24px}.spdeal p{margin-top:6px;color:var(--ink-2);font-size:15px;max-width:30ch}
+.sp-burst{position:absolute;bottom:16px;right:16px;display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#ffd84d;color:#3a2c00;font:800 22px/1 var(--display);letter-spacing:-.03em;transform:rotate(10deg);box-shadow:0 10px 18px -10px rgba(120,90,0,.6);text-align:center;clip-path:polygon(50% 0,61% 12%,76% 5%,80% 21%,95% 24%,90% 39%,100% 50%,90% 61%,95% 76%,80% 79%,76% 95%,61% 88%,50% 100%,39% 88%,24% 95%,20% 79%,5% 76%,10% 61%,0 50%,10% 39%,5% 24%,20% 21%,24% 5%,39% 12%)}
+.sp-burst small{display:block;font-size:11px;font-weight:800;margin-top:-6px}
+.sp-price{display:flex;align-items:flex-end;gap:12px;margin-top:14px}
+.sp-price b{font-family:var(--display);font-size:52px;font-weight:800;line-height:.9;letter-spacing:-.04em;color:var(--brand-deep)}
+.sp-price span{font-size:13px;color:var(--ink-2);line-height:1.3;padding-bottom:4px}.sp-price s{display:block;font-family:var(--display);font-size:22px;font-weight:800;color:var(--ink-3)}
+.gpacks.sp2{grid-template-columns:repeat(2,minmax(0,1fr))}
 </style>
 <title>Baby Shoot</title>
 <style>
@@ -806,7 +820,7 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
     <div class="scroll" id="studio-scroll">
       <div class="gut" id="nudge-wrap"></div>
       <div class="gut title"><h1 class="disp" id="studio-h"></h1></div>
-      <div class="gut"><button class="surprise" id="surprise" type="button"><span class="sp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/></svg></span><span class="sp-t"><b>Surprise me</b><span id="sp-sub"></span></span><span class="sp-tag" id="sp-tag"></span></button></div>
+      <div class="gut"><button class="surprise" id="surprise" type="button"><span class="sp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/></svg></span><span class="sp-t"><b>Surprise me</b><span id="sp-sub"></span></span><span class="sp-tag" id="sp-tag"></span><i class="sp-off" id="sp-off" hidden>67% off</i></button></div>
       <section class="hero" id="hero" aria-label="Offers" aria-roledescription="carousel"><div class="hero-track" id="hero-track"></div><div class="hero-dots" id="hero-dots" aria-hidden="true"></div></section>
       <div class="gut"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="Search sets: moon, flowers, Krishna" autocomplete="off" enterkeyhint="search" aria-label="Search sets"><button id="q-x" type="button" aria-label="Clear search" hidden><svg><use href="#i-x"/></svg></button></label></div>
       <div class="chips gut" role="group" aria-label="Styles" id="chips"></div>
@@ -876,7 +890,7 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
       <p class="r-uses">Frame it, print it for the album, or send it to the family. Sharp for prints up to 6 × 8 inches.</p>
       <div class="takes" id="takes" role="group" aria-label="Which take to keep" hidden><button type="button" data-take="first">First take</button><button type="button" data-take="new">New take</button></div>
       <div class="fb" id="fb"><span id="fb-q"></span><div><button type="button" data-fb="yes">Yes</button><button type="button" data-fb="no">No</button></div></div>
-      <button class="btn soft sp-again" id="r-surprise" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/></svg>Surprise me again</button>
+      <button class="btn soft sp-again" id="r-surprise" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/></svg>Surprise me again<em class="sp-rt" id="r-sp-tag"></em></button>
       <button class="btn main" id="r-main">Shoot another set</button>
     </div>
   </section>
@@ -964,6 +978,26 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
       <p class="payerr" id="pay-err" role="alert" hidden>Payment didn't go through. No money was taken. Try again, or pick another way to pay.</p>
       <button class="btn main" id="pay-go"></button>
       <p class="fine">UPI, cards and netbanking on the next step. Price includes GST.<br>Secure payment by Razorpay.</p>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet-surprise" role="dialog" aria-modal="true" aria-labelledby="sp-h">
+    <div class="grab"></div><button class="sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button>
+    <div class="body gut">
+      <div class="spdeal">
+        <span class="sp-burst">67%<small>off</small></span>
+        <h3 id="sp-h">Surprise me</h3>
+        <p>We pick a set your baby hasn't tried yet. Same studio quality, same free remake.</p>
+        <div class="sp-price"><b>₹49</b><span><s>₹149</s>the usual price of a photo</span></div>
+      </div>
+      <div class="gpacks sp2" id="sp-packs" role="group" aria-label="How many surprises">
+        <button class="gpk" type="button" data-n="1" aria-pressed="true"><b>1 surprise</b><span>₹49</span></button>
+        <button class="gpk" type="button" data-n="5" aria-pressed="false"><i>Keep tapping</i><b>5 surprises</b><span>₹245</span></button>
+      </div>
+      <p class="payerr" id="sp-err" role="alert" hidden></p>
+      <button class="btn main" id="sp-go"></button>
+      <button class="linkbtn" id="sp-use" type="button" style="align-self:center" hidden></button>
+      <p class="fine">You don't choose the set, that's the surprise. UPI, cards and netbanking. Price includes GST. Secure payment by Razorpay.</p>
     </div>
   </div>
 

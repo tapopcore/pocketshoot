@@ -134,7 +134,10 @@ export async function markOrderPaid(orderId: string, payment: { gateway: string;
 
   // A Baby Shoot bought as a gift: the photos wait for whoever claims the gift link, not the buyer.
   const isGift = order.channel === "baby" && (await activateGift(orderId));
-  if (!isGift) await grantPaidCredits({ orgId: order.organization_id, orderId, credits: order.credits, bonus: order.bonus_credits, channel: order.channel });
+  // Surprise photos go to their own wallet, so the surprise price can only buy a set the app picks.
+  const isSurprise = order.channel === "baby" && String((order.pack_snapshot as { code?: string } | null)?.code ?? "").startsWith("baby_surprise");
+  if (isSurprise) await db.rpc("baby_surprise_add", { p_org: order.organization_id, p_n: order.credits, p_source: `order:${orderId}` });
+  if (!isGift && !isSurprise) await grantPaidCredits({ orgId: order.organization_id, orderId, credits: order.credits, bonus: order.bonus_credits, channel: order.channel });
   if (order.coupon_id) {
     const { data: c } = await db.from("coupons").select("redeemed_count").eq("id", order.coupon_id).single();
     if (c) await db.from("coupons").update({ redeemed_count: c.redeemed_count + 1 }).eq("id", order.coupon_id);
@@ -147,9 +150,11 @@ export async function markOrderPaid(orderId: string, payment: { gateway: string;
 
 export async function markOrderRefunded(orderId: string, reason: string) {
   const db = admin();
-  const { data: updated } = await db.from("orders").update({ status: "refunded" }).eq("id", orderId).eq("status", "paid").select("organization_id");
+  const { data: updated } = await db.from("orders").update({ status: "refunded" }).eq("id", orderId).eq("status", "paid").select("organization_id,credits,pack_snapshot");
   if (!updated?.length) return;
   await voidGift(orderId);
+  const o = updated[0];
+  if (String((o.pack_snapshot as { code?: string } | null)?.code ?? "").startsWith("baby_surprise")) await db.rpc("baby_surprise_add", { p_org: o.organization_id, p_n: -o.credits, p_source: `orderrefund:${orderId}` });
   const { data: removed } = await db.rpc("chargeback_order", { p_order: orderId, p_reason: reason });
   await audit({ orgId: updated[0].organization_id }, "order.refunded", { type: "order", id: orderId }, { reason, creditsRemoved: removed });
 }

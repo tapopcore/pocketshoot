@@ -82,7 +82,7 @@ async function doLoad(){
     const p=me.profile||{};S.baby={name:p.baby_name||'',age:p.age_band||'',sex:p.sex||''};
     S.prefs={...S.prefs,...(p.prefs||{})};applyTheme();renderPrefs();
     S.refs=me.refs||[];S.packs=me.packs||[];S.orders=me.orders||[];S.shoots=me.shoots||[];
-    setBalance(me.balance,p);
+    S.surprise=me.surprise|0;setBalance(me.balance,p);
     renderChips();renderGrid();renderShoots();sync();bootDone();
     S.shoots.filter(s=>s.status==='running').forEach(s=>watchShoot(s.id));
     if(S.freeLeft&&!store.get('bs-freehint:'+S.email)){store.set('bs-freehint:'+S.email,'1');setTimeout(()=>toast('Your first photo is free. Pick any set.'),900)}
@@ -103,7 +103,7 @@ async function resumeStart(onboarding){let raw=null;try{raw=localStorage.getItem
   if(S.refs.length<5){S.uploading++;renderUps();try{const b=await (await fetch(st.img)).blob();const fd=new FormData();fd.append('photo',new File([b],'photo.jpg',{type:'image/jpeg'}));const r=await api('/api/b/refs',{form:fd});S.refs.push(r.id);S.justAdded=r.id}catch(e){toast(e.code==='too_small'?'That photo is too small. Add the original from your gallery.':"We couldn't add your photo. Please add it again.")}finally{S.uploading--;renderUps();sync()}}
   if(!onboarding&&S.pick){S.after='one';openPhotos()}}
 function setBalance(b,p){S.balance=b|0;const prof=p||S.me?.profile||{};const made=S.shoots.reduce((a,s)=>a+s.baby_photos.length,0);S.freeLeft=!!prof.free_photo_granted&&S.balance>=1&&!made&&!S.orders.length}
-async function refreshMe(){try{const me=await api('/api/b/me');S.me=me;setTimeout(renderGiftRow);S.orders=me.orders||[];S.shoots=me.shoots||[];S.refs=me.refs||S.refs;setBalance(me.balance,me.profile);sync();syncDock();renderShoots()}catch(e){}}
+async function refreshMe(){try{const me=await api('/api/b/me');S.me=me;S.surprise=me.surprise|0;setTimeout(renderGiftRow);S.orders=me.orders||[];S.shoots=me.shoots||[];S.refs=me.refs||S.refs;setBalance(me.balance,me.profile);sync();syncDock();renderShoots()}catch(e){}}
 function signedOut(){S.me=null;S.token=null;S.shoots=[];S.refs=[];S.orders=[];blobCache.clear();if(!$('#welcome').hidden)return;closeSheets('force');show('welcome',{root:true})}
 
 $('#w-google').onclick=async()=>{if(!S.sb)return;const b=$('#w-google');b.disabled=true;const {error}=await S.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/app',queryParams:{prompt:'select_account'}}});if(error){b.disabled=false;toast("Google sign-in didn't open. Try email instead.")}};
@@ -281,6 +281,7 @@ function renderUps(){
   const go=$('#ph-go');$('#ph-done').hidden=!!S.after;$('#consent-line').hidden=!S.after;
   if(!S.after){go.hidden=true;$('#shape-wrap').hidden=true;$('#summary').hidden=true;return}
   go.hidden=false;$('#shape-wrap').hidden=false;$('#summary').hidden=false;
+  if(S.after==='surprise'){$('#summary').innerHTML=`<span class="sp-ic" style="width:40px;height:46px">${DICE}</span><span><b>Surprise photo</b><span>${spTag(true)} · ready in about 1 minute</span></span>`;go.disabled=!n||S.uploading>0;go.textContent=S.uploading?'Adding your photos':!n?'Add a photo first':'Make my surprise photo';return}
   const ids=S.after==='one'?[S.pick]:S.mix;const k=ids.length;
   $('#summary').innerHTML=`<span class="stack">${ids.slice(0,3).map(i=>`<img src="${IMG[i]}" alt="">`).join('')}</span><span><b>${S.after==='one'?esc(byId(S.pick).name):k+' photos, mixed sets'}</b><span>${tagOf(k)} · ready in about ${k===1?'1 minute':Math.max(2,Math.ceil(k/4))+' minutes'}</span></span>`;
   go.disabled=!n||S.uploading>0;
@@ -302,7 +303,7 @@ $('#file').addEventListener('change',async e=>{
 });
 SHAPES.forEach(([k,l,[w,h]])=>{const b=document.createElement('button');b.className='shape';b.setAttribute('aria-pressed',String(k===S.shape));b.innerHTML=`<i style="width:${w}px;height:${h}px"></i>${l}<small>${k}</small>`;b.onclick=()=>{S.shape=k;$$('.shape').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};$('#shapes').append(b)});
 function openPhotos(){S.shape=S.prefs.shape||'4:5';$$('.shape').forEach((x,i)=>x.setAttribute('aria-pressed',String(SHAPES[i][0]===S.shape)));renderUps();openSheet('photos')}
-$('#ph-go').onclick=()=>{const ids=S.after==='one'?[S.pick]:[...S.mix];if(!covered(ids.length)){openPay(ids);return}startShoot(ids,$('#ph-go'))};
+$('#ph-go').onclick=()=>{if(S.after==='surprise'){surprise($('#ph-go'));return}const ids=S.after==='one'?[S.pick]:[...S.mix];if(!covered(ids.length)){openPay(ids);return}startShoot(ids,$('#ph-go'))};
 
 async function startShoot(ids,btn){
   S.celebrate=!S.shoots.some(x=>x.baby_photos.some(p=>p.status==='done'));
@@ -354,24 +355,56 @@ $('#pay-go').onclick=async()=>{
   rz.open();
 };
 
-/* ---------- surprise me: one tap, a set they haven't made yet, the photos they already added ---------- */
-function surprisePick(){const made=new Set(S.shoots.flatMap(x=>x.baby_photos.map(p=>p.theme_id)));
-  let recent=[];try{recent=JSON.parse(store.get('bs-surprised')||'[]')}catch(e){}
-  const fams=FAMS.slice(1).filter(f=>THEMES.some(t=>t.fam===f));
-  for(const pool of [t=>!made.has(t.id)&&!recent.includes(t.id),t=>!recent.includes(t.id),()=>true]){
-    const fs=fams.filter(f=>THEMES.some(t=>t.fam===f&&pool(t)));if(!fs.length)continue;
-    const f=fs[Math.floor(Math.random()*fs.length)],list=THEMES.filter(t=>t.fam===f&&pool(t));
-    const id=list[Math.floor(Math.random()*list.length)].id;store.set('bs-surprised',JSON.stringify([id,...recent].slice(0,12)));return id}
-  return THEMES[0].id}
-function syncSurprise(){const has=S.refs.length>0;
-  $('#sp-sub').textContent=has?'One tap makes a new photo in a set you haven\'t tried.':'Add photos once, then one tap makes a new photo.';
-  $('#sp-tag').textContent=S.freeLeft?'Free':covered(1)?`${S.balance} left`:rupee(priceRupees(1));
-  const r=$('#r-surprise');if(r)r.hidden=!has}
-function surprise(btn){if(busy)return;const id=surprisePick();S.shape=S.prefs.shape||'4:5';
+/* ---------- surprise me: one tap, we pick a set they haven't made, from the photos they already added. ₹49 a photo. ---------- */
+const SP_PRICE=49,SP_FULL=149,SP_OFF=Math.round((1-SP_PRICE/SP_FULL)*100);
+const DICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/></svg>';
+let spN=1;
+function spTag(plain){if(S.freeLeft)return 'Free';if((S.surprise|0)>0)return `${S.surprise} left`;return plain?`${rupee(SP_PRICE)}, usually ${rupee(SP_FULL)}`:`<s>${rupee(SP_FULL)}</s>${rupee(SP_PRICE)}`}
+function syncSurprise(){const has=S.refs.length>0,deal=!S.freeLeft&&!(S.surprise>0);
+  $('#sp-sub').textContent=deal?`${rupee(SP_PRICE)} a photo instead of ${rupee(SP_FULL)}. We pick the set.`:has?'One tap makes a new photo in a set you haven\'t tried.':'Add photos once, then one tap makes a new photo.';
+  $('#sp-tag').innerHTML=spTag();$('#surprise').classList.toggle('deal',deal);$('#sp-off').hidden=!deal;
+  const r=$('#r-surprise');if(r){r.hidden=!has;$('#r-sp-tag').innerHTML=deal?`<s>${rupee(SP_FULL)}</s> ${rupee(SP_PRICE)}`:''}}
+let spRecent=[];try{spRecent=JSON.parse(store.get('bs-surprised')||'[]')}catch(e){}
+function surprise(btn){if(busy)return;S.shape=S.prefs.shape||'4:5';
   const card=$('#surprise');card.classList.remove('roll');void card.offsetWidth;card.classList.add('roll');
-  if(!S.refs.length){S.pick=id;S.after='one';setMode('one');renderGrid();openPhotos();return}
-  if(!covered(1)&&!S.freeLeft){openPay([id]);return}
-  setTimeout(()=>startShoot([id],btn||null),350)}
+  if(!S.refs.length){S.after='surprise';openPhotos();return}
+  if(S.freeLeft){startSurprise('credits',btn);return}
+  if(S.surprise>0){startSurprise('surprise',btn);return}
+  openSurprisePay()}
+async function startSurprise(pay,btn){if(busy)return;busy=true;
+  S.celebrate=!S.shoots.some(x=>x.baby_photos.some(p=>p.status==='done'));
+  if(btn&&btn.id!=='surprise'){btn.disabled=true;btn.classList.add('busy');btn.textContent='Rolling the dice'}
+  try{const r=await api('/api/b/surprise',{body:{shape:S.shape,refIds:S.refs.slice(0,5),pay,avoid:spRecent.slice(0,12)},timeout:40000});
+    spRecent=[r.themeId,...spRecent].slice(0,12);store.set('bs-surprised',JSON.stringify(spRecent));
+    if(pay==='surprise')S.surprise=Math.max(0,(S.surprise|0)-1);else{S.balance=Math.max(0,S.balance-1);S.freeLeft=false}
+    const shoot={id:r.id,shape:S.shape,status:'running',created_at:new Date().toISOString(),baby_photos:[{id:'tmp0',idx:0,theme_id:r.themeId,status:'queued'}]};
+    S.shoots.unshift(shoot);busy=false;closeSheets('force');develop(shoot);watchShoot(r.id);sync();
+  }catch(e){busy=false;if(btn&&btn.id!=='surprise'){btn.disabled=false;btn.classList.remove('busy');btn.textContent=btn.id==='r-surprise'?'Surprise me again':'Make my surprise photo'}
+    if(e.code==='needs_payment'){await refreshMe();openSurprisePay();return}toast(e.message)}}
+function openSurprisePay(){spN=1;spSync();$('#sp-err').hidden=true;
+  const use=$('#sp-use');use.hidden=!(S.balance>0);if(S.balance>0)use.textContent=`Use 1 of my ${S.balance} photos instead`;
+  if(!loadRazorpay.ok&&S.cfg?.payments==='razorpay')loadRazorpay().catch(()=>{});
+  closeSheets('swap');openSheet('surprise')}
+function spSync(){$$('#sp-packs .gpk').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===spN)));const b=$('#sp-go');b.className='btn main';b.disabled=false;b.textContent=spN===1?`Pay ${rupee(SP_PRICE)} and make my photo`:`Pay ${rupee(SP_PRICE*spN)} for ${spN} surprises`}
+$$('#sp-packs .gpk').forEach(b=>b.onclick=()=>{spN=+b.dataset.n;spSync()});
+$('#sp-use').onclick=()=>{closeSheets('force');startSurprise('credits',null)};
+function spFailed(msg){busy=false;spSync();if(msg){$('#sp-err').textContent=msg;$('#sp-err').hidden=false}}
+async function spPaid(){const b=$('#sp-go');b.classList.remove('busy');b.classList.add('paid');b.innerHTML='<svg><use href="#i-check"/></svg>Paid';
+  for(let i=0;i<5;i++){await refreshMe();if(S.surprise>0)break;await sleep(1500)}busy=false;
+  if(S.surprise>0){closeSheets('force');startSurprise('surprise',null)}else spFailed("We're confirming your payment. Your surprise photos will appear within a few minutes. If money was taken and they don't, contact us.")}
+$('#sp-go').onclick=async()=>{if(busy)return;const b=$('#sp-go');busy=true;b.disabled=true;b.classList.add('busy');b.textContent='Opening payment';$('#sp-err').hidden=true;
+  let order;try{order=await api('/api/b/checkout',{body:{pack:spN===5?'baby_surprise_5':'baby_surprise_1'}})}catch(e){spFailed(e.message);return}
+  if(order.mode==='sandbox'){try{await api('/api/checkout/sandbox',{body:{orderId:order.orderId}});await spPaid()}catch(e){spFailed(e.message)}return}
+  try{await loadRazorpay()}catch(e){spFailed(e.message);return}
+  b.textContent='Waiting for payment';
+  const rz=new Razorpay({key:order.keyId,amount:order.amount,currency:order.currency,name:'Baby Shoot',description:order.description||'Surprise photo',image:location.origin+'/baby/icons/icon-192.png',order_id:order.razorpayOrderId,
+    prefill:{email:S.email||undefined},notes:{order_id:order.orderId},theme:{color:'#d63f74'},
+    handler:async resp=>{b.textContent='Confirming payment';
+      for(let i=0;i<3;i++){try{await api('/api/checkout/verify',{body:resp});break}catch(e){if(e.status&&e.status<500&&e.status!==0)break;await sleep(1500)}}
+      await spPaid()},
+    modal:{ondismiss:()=>{if(busy&&!b.classList.contains('paid'))spFailed(null)},confirm_close:true}});
+  rz.on('payment.failed',r=>{spFailed(r?.error?.description?`${r.error.description} No money was taken.`:"Payment didn't go through. No money was taken. Try again.")});
+  rz.open()};
 $('#surprise').onclick=()=>surprise();
 $('#r-surprise').onclick=()=>surprise($('#r-surprise'));
 
@@ -744,7 +777,7 @@ function sync(){
   const hk=[S.freeLeft,S.balance,S.baby.name,S.packs.length].join('|');if(hk!==S.heroKey){S.heroKey=hk;renderHero()}
 }
 function renderPrices(){
-  const rows=S.packs.length?S.packs:[{code:'baby_1',name:'One photo',credits:1,price_minor:14900},{code:'baby_6',name:'6-photo shoot',credits:6,price_minor:69900},{code:'baby_10',name:'10-photo shoot',credits:10,price_minor:109900},{code:'baby_15',name:'15-photo shoot',credits:15,price_minor:149900}];
+  const own=S.packs.filter(x=>!String(x.code).startsWith('baby_surprise'));const rows=own.length?own:[{code:'baby_1',name:'One photo',credits:1,price_minor:14900},{code:'baby_6',name:'6-photo shoot',credits:6,price_minor:69900},{code:'baby_10',name:'10-photo shoot',credits:10,price_minor:109900},{code:'baby_15',name:'15-photo shoot',credits:15,price_minor:149900}];
   const single=rows.find(r=>r.credits===1)?.price_minor/100||149;const p15=priceRupees(15);let pick=15;
   const card=r=>{const n=r.credits,pr=r.price_minor/100,each=Math.round(pr/n),off=Math.round((1-pr/(single*n))*100);
     const rb=n===1&&S.freeLeft?'<i class="rb p">First one free</i>':n===15?'<i class="rb y">Best value</i>':n===10?'<i class="rb">Most popular</i>':'';
