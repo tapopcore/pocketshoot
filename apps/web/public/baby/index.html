@@ -75,17 +75,25 @@
 .gpacks.sp2{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 /* the privacy promise, at a size a tired parent cannot miss */
-.safe{padding:16px 17px;border-radius:20px;background:#fff;box-shadow:0 0 0 1.5px rgba(29,127,158,.2),0 18px 34px -24px rgba(0,0,0,.45);text-align:left}
-.safe-h{display:flex;align-items:center;gap:11px}
-.safe-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:#e9f6fa;color:#1d7f9e}
-.safe-ic svg{width:22px;height:22px}
-.safe-h b{font:800 16.5px/1.22 var(--text);letter-spacing:-.01em;color:#16130f}
-.safe ul{list-style:none;margin:13px 0 0;padding:0;display:grid;gap:9px}
-.safe li{display:flex;gap:10px;align-items:flex-start;font:500 13.5px/1.4 var(--text);color:#5f584e;text-wrap:pretty}
-.safe li svg{flex:none;width:16px;height:16px;color:#23a05a;margin-top:2px}
-.safe li b{font-weight:800;color:#16130f}
-.safe .safe-x{display:block;margin-top:11px;font:600 12.5px/1.4 var(--text);color:#8a8277}
-.safe.tint{background:var(--sheet);box-shadow:inset 0 0 0 1.5px rgba(29,127,158,.18)}
+/* the privacy promise, in type rather than in a box */
+.priv{position:relative;padding-top:15px}
+.priv:before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--line)}
+.priv-k{display:flex;align-items:center;gap:7px;font:800 10.5px/1 var(--text);letter-spacing:.17em;text-transform:uppercase;color:var(--brand-deep)}
+.priv-k svg{flex:none;width:13px;height:13px}
+.priv-m{margin:11px 0 0;font:700 17.5px/1.3 var(--text);letter-spacing:-.025em;color:var(--ink);text-wrap:pretty}
+.priv-s{margin:7px 0 0;font:500 13px/1.48 var(--text);color:var(--ink-3);text-wrap:pretty}
+.priv.mid{text-align:center}
+.priv.mid .priv-k{justify-content:center}
+.priv.mid .priv-m,.priv.mid .priv-s{margin-left:auto;margin-right:auto}
+.priv.mid .priv-m{max-width:24ch;text-wrap:balance}
+.priv.mid .priv-s{max-width:34ch;text-wrap:balance}
+.priv-one{display:flex;align-items:flex-start;gap:8px;margin:0;font:600 13px/1.45 var(--text);color:var(--ink-3)}
+.priv-one svg{flex:none;width:14px;height:14px;margin-top:2px;color:var(--brand-deep)}
+.pspec{margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
+.pspec>div{display:grid;grid-template-columns:minmax(0,.5fr) minmax(0,1fr);gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}
+.pspec dt{font:800 10px/1.4 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.pspec dd{margin:0;font:650 14.5px/1.32 var(--text);letter-spacing:-.012em;color:var(--ink);text-wrap:pretty}
+.pspec dd em{font-style:normal;font-weight:800;color:var(--brand-deep)}
 </style>
 <title>Baby Shoot</title>
 <style>
@@ -790,7 +798,7 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
         <button class="btn ghost" id="w-phone" type="button">Continue with email</button>
       </div>
       <p class="w-gift" id="w-gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg><span id="w-gift-t"></span></p>
-      <div class="safe"><div class="safe-h"><span class="safe-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 6v6c0 4.6-3.4 8.5-8 9.2-4.6-.7-8-4.6-8-9.2V6z"/><rect x="9" y="11" width="6" height="5" rx="1.6"/><path d="M10.3 11V9.7a1.7 1.7 0 0 1 3.4 0V11"/></svg></span><b>Your baby's photos stay yours</b></div><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Encrypted</b> when you send them, and on our servers in India.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Used only</b> to make your portraits. Nothing else.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Never</b> sold, shared, or used to train AI.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Deleted</b> after 90 days, or the moment you delete them.</span></li></ul></div>
+      <div class="priv mid"><span class="priv-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Private by design</span><p class="priv-m">Encrypted. Never sold. Never used to train AI.</p><p class="priv-s">Stored in India. Deleted after 90 days.</p></div>
       <nav class="w-links" aria-label="About Baby Shoot"><a href="/pricing">Prices</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a><a href="/delivery">Delivery</a><a href="/contact">Contact</a></nav>
     </div>
   </section>
@@ -801,7 +809,7 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
         <button class="ic" style="background:var(--sheet);margin-left:-2px" aria-label="Back" id="ph-back"><svg><use href="#i-back"/></svg></button>
         <div id="p-step1" style="display:flex;flex-direction:column;gap:26px">
           <div><h1 class="disp" style="font-size:30px;line-height:1.06">Your email</h1><p class="muted" style="margin-top:8px">We'll email you a code to sign you in. No password needed.</p></div>
-          <div class="safe"><div class="safe-h"><span class="safe-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 6v6c0 4.6-3.4 8.5-8 9.2-4.6-.7-8-4.6-8-9.2V6z"/><rect x="9" y="11" width="6" height="5" rx="1.6"/><path d="M10.3 11V9.7a1.7 1.7 0 0 1 3.4 0V11"/></svg></span><b>Private, and it stays that way</b></div><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Your email</b> is only used to sign you in.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Your baby's photos</b> are encrypted and never sold or shared.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Never</b> used to train AI, by us or anyone else.</span></li></ul></div>
+          <p class="priv-one"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Your email only signs you in. Your baby's photos stay encrypted, and are never used to train AI.</p>
           <label class="field"><span>Email</span><input id="f-tel" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="you@example.com" enterkeyhint="send"></label>
         </div>
         <div id="p-step2" hidden style="display:flex;flex-direction:column;gap:22px">
@@ -975,7 +983,7 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
     <div class="body gut">
       <div><h3 id="ph-h"></h3><p class="muted" style="margin-top:6px;font-size:15px">Add 1 to 5 photos from your phone. Different angles help us get the face right.</p></div>
       <ul class="tips" aria-label="What makes a good photo"><li><svg><use href="#i-check"/></svg>Face clearly visible</li><li><svg><use href="#i-check"/></svg>Daylight, no flash</li><li><svg><use href="#i-check"/></svg>No filters or stickers</li></ul>
-      <div class="safe tint"><div class="safe-h"><span class="safe-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 6v6c0 4.6-3.4 8.5-8 9.2-4.6-.7-8-4.6-8-9.2V6z"/><rect x="9" y="11" width="6" height="5" rx="1.6"/><path d="M10.3 11V9.7a1.7 1.7 0 0 1 3.4 0V11"/></svg></span><b>These photos are safe here</b></div><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Encrypted</b> the moment you add them.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Used only</b> to make your portraits.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Never</b> sold, shared, or used to train AI.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Deleted</b> after 90 days, or whenever you say.</span></li></ul><span class="safe-x">You can delete every photo yourself from You, at any time.</span></div>
+      <div class="priv"><span class="priv-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Where these photos go</span><dl class="pspec"><div><dt>Stored</dt><dd>Encrypted, on servers in India</dd></div><div><dt>Used for</dt><dd>Your portraits, nothing else</dd></div><div><dt>AI training</dt><dd><em>Never</em></dd></div><div><dt>Deleted</dt><dd>After 90 days, or when you ask</dd></div></dl><p class="priv-s">You can delete every photo yourself from You, at any time.</p></div>
       <div class="ups" id="ups"></div>
       <div style="display:flex;flex-direction:column;gap:8px"><div class="meter" id="meter"><i></i><i></i><i></i><i></i><i></i></div><div class="likeness"><span>More angles, better likeness</span><b id="like-word"></b></div></div>
       <div id="shape-wrap" style="display:flex;flex-direction:column;gap:10px"><span style="font-weight:650;font-size:14px">Photo shape</span><div class="shapes" role="group" aria-label="Photo shape" id="shapes"></div></div>
