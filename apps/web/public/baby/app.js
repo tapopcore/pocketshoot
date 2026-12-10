@@ -8,7 +8,7 @@ const SEXES=[['boy','Boy'],['girl','Girl'],['','Rather not say']];
 const AGE_TXT={'u2':'under 2 weeks','2-4':'2 to 4 weeks','1-2':'1 to 2 months','2+':'over 2 months'};
 const AR={'4:5':'4/5','1:1':'1/1','9:16':'9/16'}, SHAPE_NAME={'4:5':'Post · 4:5','1:1':'Square · 1:1','9:16':'Story · 9:16'};
 const SHAPES=[['4:5','Post',[18,22]],['1:1','Square',[20,20]],['9:16','Story',[14,25]]];
-const CAM={overhead:'From above',eye:'At eye level',close:'Close-up'};
+const CAM={overhead:'From above',eye:'At eye level',close:'Close-up',side:'From the side',three:'Three-quarter'};
 const S={cfg:null,sb:null,token:null,email:'',me:null,baby:{name:'',age:'',sex:''},refs:[],thumbs:{},uploading:0,bad:null,mode:'one',pick:null,count:6,mix:[],fam:'All',shape:'4:5',
   balance:0,freeLeft:false,packs:[],orders:[],shoots:[],after:null,view:null,back:'studio',prefs:{shape:'4:5',theme:'light',notify:true,keep:true},nudged:false,watch:new Set()};
 const PRICE={1:149,6:699,10:1099,15:1499};
@@ -180,14 +180,14 @@ const watchIn=el=>io?io.observe(el):el.classList.add('in');
 function renderRails(){const r=$('#rails');r.innerHTML='';if(!browsing())return;
   const rails=[['Studio favourites','The sets we would start with',FAVES.map(byId).filter(x=>x&&x.blurb)],...FAMS.slice(1).map(f=>[f,FAM_SUB[f]||'',THEMES.filter(t=>t.fam===f)])];
   rails.forEach(([h,sub,list])=>{if(!list.length)return;const sec=document.createElement('section');sec.className='rail';
-    sec.innerHTML=`<div class="rail-h gut"><div><h2>${esc(h)}</h2>${sub?`<p>${esc(sub)}</p>`:''}</div>${FAMS.includes(h)?`<button type="button">See all ${list.length}</button>`:''}</div><div class="rail-row"></div>`;
+    sec.innerHTML=`<div class="rail-h gut"><div><h2>${esc(h)}</h2>${sub?`<p>${esc(sub)}</p>`:''}</div>${FAMS.includes(h)?`<button type="button">See all</button>`:''}</div><div class="rail-row"></div>`;
     const row=sec.querySelector('.rail-row');list.forEach((t,i)=>{const el=tileEl(t,i);row.append(el);watchIn(el)});
     const more=sec.querySelector('.rail-h button');if(more)more.onclick=()=>{S.fam=h;renderChips();renderGrid();scrollToSets()};r.append(sec)})}
 function renderGrid(){
   renderRails();
   const g=$('#grid');g.innerHTML='';const list=THEMES.filter(matches);
   $('#grid-t').textContent=browsing()?'All sets':S.q?`Results for "${S.q}"`:[S.fam!=='All'?S.fam:'',S.cam?ANGLES.find(a=>a[0]===S.cam)[1]:''].filter(Boolean).join(' · ');
-  $('#grid-n').textContent=`${list.length} set${list.length===1?'':'s'}`;
+  $('#grid-n').textContent='';
   if(!list.length){g.innerHTML=`<div class="empty" style="grid-column:1/-1;padding-block:30px"><b>No sets match that yet</b><span class="muted small">Try another word, or <button class="linkbtn" id="clear-f">see every set</button>.</span></div>`;$('#clear-f').onclick=()=>{S.fam='All';S.cam='';S.q='';$('#q').value='';$('#q-x').hidden=true;renderChips();renderGrid()}}
   list.forEach((t,i)=>{const el=tileEl(t,i);g.append(el);watchIn(el)});
   syncDock();
@@ -353,6 +353,27 @@ $('#pay-go').onclick=async()=>{
   rz.on('payment.failed',r=>{payFailed(r?.error?.description?`${r.error.description} No money was taken.`:null)});
   rz.open();
 };
+
+/* ---------- surprise me: one tap, a set they haven't made yet, the photos they already added ---------- */
+function surprisePick(){const made=new Set(S.shoots.flatMap(x=>x.baby_photos.map(p=>p.theme_id)));
+  let recent=[];try{recent=JSON.parse(store.get('bs-surprised')||'[]')}catch(e){}
+  const fams=FAMS.slice(1).filter(f=>THEMES.some(t=>t.fam===f));
+  for(const pool of [t=>!made.has(t.id)&&!recent.includes(t.id),t=>!recent.includes(t.id),()=>true]){
+    const fs=fams.filter(f=>THEMES.some(t=>t.fam===f&&pool(t)));if(!fs.length)continue;
+    const f=fs[Math.floor(Math.random()*fs.length)],list=THEMES.filter(t=>t.fam===f&&pool(t));
+    const id=list[Math.floor(Math.random()*list.length)].id;store.set('bs-surprised',JSON.stringify([id,...recent].slice(0,12)));return id}
+  return THEMES[0].id}
+function syncSurprise(){const has=S.refs.length>0;
+  $('#sp-sub').textContent=has?'One tap makes a new photo in a set you haven\'t tried.':'Add photos once, then one tap makes a new photo.';
+  $('#sp-tag').textContent=S.freeLeft?'Free':covered(1)?`${S.balance} left`:rupee(priceRupees(1));
+  const r=$('#r-surprise');if(r)r.hidden=!has}
+function surprise(btn){if(busy)return;const id=surprisePick();S.shape=S.prefs.shape||'4:5';
+  const card=$('#surprise');card.classList.remove('roll');void card.offsetWidth;card.classList.add('roll');
+  if(!S.refs.length){S.pick=id;S.after='one';setMode('one');renderGrid();openPhotos();return}
+  if(!covered(1)&&!S.freeLeft){openPay([id]);return}
+  setTimeout(()=>startShoot([id],btn||null),350)}
+$('#surprise').onclick=()=>surprise();
+$('#r-surprise').onclick=()=>surprise($('#r-surprise'));
 
 /* ---------- gifts: buy a shoot for another parent, or claim one ---------- */
 const GIFT_PACKS=['baby_6','baby_10','baby_15'];
@@ -705,7 +726,7 @@ function sync(){
   const made=S.shoots.reduce((a,m)=>a+doneOf(m).length,0);
   const nw=$('#nudge-wrap');nw.innerHTML=(!S.baby.name&&made&&!S.nudged)?'<div class="nudge"><span><b>Add your baby\'s name</b>Every shoot gets their name.</span><button class="linkbtn" id="nudge-go">Add</button><button class="x2" aria-label="Not now" id="nudge-x"><svg><use href="#i-x"/></svg></button></div>':'';
   if($('#nudge-go')){$('#nudge-go').onclick=()=>openBaby('you-studio');$('#nudge-x').onclick=()=>{S.nudged=true;sync()}}
-  $('#studio-h').innerHTML=`Pick a set for <span class="script">${esc(NAME())}</span>`;
+  $('#studio-h').innerHTML=`Pick a set for <span class="script">${esc(NAME())}</span>`;syncSurprise();
   $('#shoots-h').innerHTML=S.baby.name?`<span class="script">${esc(S.baby.name)}'s</span> shoots`:'Your shoots';
   $('#ph-h').textContent=`Add ${POS()} photos`;
   $('#chip-text').textContent=S.baby.name||'Add baby';

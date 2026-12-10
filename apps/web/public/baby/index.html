@@ -41,6 +41,21 @@
 .gform .cnt{font-size:12px;color:var(--ink-3);text-align:right;margin-top:-6px}
 .w-gift{display:none;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.92);color:#1c1b18;font-size:14px;font-weight:600;line-height:1.35}
 .w-gift.on{display:flex}.w-gift svg{flex:none;width:22px;height:22px;color:#d63f74}
+
+/* surprise me: one tap, a random set, the photos already added */
+.surprise{position:relative;display:flex;align-items:center;gap:14px;width:100%;margin:4px 0 16px;padding:14px 14px 14px 16px;border-radius:20px;text-align:left;background:linear-gradient(115deg,var(--brand-soft),var(--accent-soft));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--brand) 30%,transparent);overflow:hidden;transition:transform .2s}
+.surprise:active{transform:scale(.98)}
+.surprise::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);transform:translateX(-100%);animation:spShine 4.5s 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes spShine{0%,70%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.sp-ic{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--paper);color:var(--brand-deep);box-shadow:0 8px 16px -10px rgba(214,63,116,.6)}
+.sp-ic svg{width:26px;height:26px}
+.surprise.roll .sp-ic svg{animation:spRoll .7s cubic-bezier(.3,1.4,.5,1)}
+@keyframes spRoll{0%{transform:rotate(0) scale(1)}50%{transform:rotate(200deg) scale(.8)}100%{transform:rotate(360deg) scale(1)}}
+.sp-t{flex:1;min-width:0}.sp-t b{display:block;font-family:var(--display);font-size:18px;font-weight:800;letter-spacing:-.02em}
+.sp-t span{display:block;font-size:13px;line-height:1.35;color:var(--ink-2);margin-top:2px}
+.sp-tag{flex:none;padding:7px 11px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:12.5px;font-weight:800;white-space:nowrap}
+.sp-again{margin-bottom:10px}.sp-again svg{width:20px;height:20px;color:var(--brand-deep)}
+@media (prefers-reduced-motion:reduce){.surprise::after{animation:none}}
 </style>
 <title>Baby Shoot</title>
 <style>
@@ -791,6 +806,7 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
     <div class="scroll" id="studio-scroll">
       <div class="gut" id="nudge-wrap"></div>
       <div class="gut title"><h1 class="disp" id="studio-h"></h1></div>
+      <div class="gut"><button class="surprise" id="surprise" type="button"><span class="sp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/></svg></span><span class="sp-t"><b>Surprise me</b><span id="sp-sub"></span></span><span class="sp-tag" id="sp-tag"></span></button></div>
       <section class="hero" id="hero" aria-label="Offers" aria-roledescription="carousel"><div class="hero-track" id="hero-track"></div><div class="hero-dots" id="hero-dots" aria-hidden="true"></div></section>
       <div class="gut"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="Search sets: moon, flowers, Krishna" autocomplete="off" enterkeyhint="search" aria-label="Search sets"><button id="q-x" type="button" aria-label="Clear search" hidden><svg><use href="#i-x"/></svg></button></label></div>
       <div class="chips gut" role="group" aria-label="Styles" id="chips"></div>
@@ -860,6 +876,7 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
       <p class="r-uses">Frame it, print it for the album, or send it to the family. Sharp for prints up to 6 × 8 inches.</p>
       <div class="takes" id="takes" role="group" aria-label="Which take to keep" hidden><button type="button" data-take="first">First take</button><button type="button" data-take="new">New take</button></div>
       <div class="fb" id="fb"><span id="fb-q"></span><div><button type="button" data-fb="yes">Yes</button><button type="button" data-fb="no">No</button></div></div>
+      <button class="btn soft sp-again" id="r-surprise" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/></svg>Surprise me again</button>
       <button class="btn main" id="r-main">Shoot another set</button>
     </div>
   </section>
