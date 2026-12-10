@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="/baby/icons/icon-180.png">
 <meta property="og:title" content="Baby Shoot"><meta property="og:description" content="Newborn studio portraits from your phone photos. Your first photo is free.">
 <meta property="og:image" content="https://baby-shoot.com/baby/sets/krishna.webp"><meta property="og:url" content="https://baby-shoot.com/">
-<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}
 :root{--wm-baby:url("/baby/brand/baby.png");--wm-shoot:url("/baby/brand/shoot.png")}.r-uses{margin:10px 0 0;text-align:center;font-size:13px;line-height:1.45;color:var(--ink-2,#67625a)}
 
 /* gifts */
@@ -88,6 +88,12 @@
 .priv-m{margin:11px 0 0;font:700 17.5px/1.3 var(--text);letter-spacing:-.025em;color:var(--ink);text-wrap:pretty}
 .priv-s{margin:7px 0 0;font:500 13px/1.48 var(--text);color:var(--ink-3);text-wrap:pretty}
 .priv.mid{text-align:center}
+.wpriv{display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}
+.wpriv .pseal{flex:none;width:54px;height:54px;margin:0}
+.wpriv .pseal:before{inset:4px}
+.wpriv .pseal svg{width:21px;height:21px}
+.wpriv .priv-m{margin:0;font-size:15.5px;line-height:1.3;letter-spacing:-.02em}
+.wpriv .priv-s{margin:3px 0 0;font-size:12.5px;text-wrap:balance}
 .priv.nr{padding-top:0}
 .priv.nr:before{display:none}
 .priv.nr .priv-m{margin-top:14px}
@@ -195,11 +201,11 @@ h1,h2,h3,p{margin:0}
 .col img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;display:block}
 @keyframes drift{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 .w-shade{position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--paper) 94%,transparent) 0,color-mix(in srgb,var(--paper) 70%,transparent) 9%,transparent 18%,transparent 23%,color-mix(in srgb,var(--paper) 88%,transparent) 37%,var(--paper) 46%)}
-.w-top{position:absolute;top:0;left:0;right:0;padding-top:calc(18px + env(safe-area-inset-top,0px));z-index:2}
+.w-top{position:absolute;top:0;left:0;right:0;padding-top:calc(18px + env(safe-area-inset-top,0px));z-index:3}
 .w-body{position:absolute;left:0;right:0;bottom:0;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:20px;z-index:2}
-/* the shade follows the text, so the headline keeps its contrast on any screen height */
-.w-body::before{content:"";position:absolute;left:0;right:0;top:-150px;bottom:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,transparent 0,color-mix(in srgb,var(--paper) 58%,transparent) 11%,color-mix(in srgb,var(--paper) 90%,transparent) 19%,color-mix(in srgb,var(--paper) 98%,transparent) 29%,var(--paper) 38%)}
-.w-body h1{font-size:clamp(32px,9.6vw,40px);line-height:1.02}
+.w-body h1{font-size:clamp(32px,9.6vw,40px);line-height:1.02;position:relative}
+/* a soft band only behind the headline: the wall stays alive above it and still shows faintly through it */
+.w-body h1::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:-48px;bottom:-28px;left:calc(-1 * max(20px,env(safe-area-inset-left,0px)));right:calc(-1 * max(20px,env(safe-area-inset-right,0px)));background:linear-gradient(180deg,transparent 0,color-mix(in srgb,var(--paper) 74%,transparent) 48px,color-mix(in srgb,var(--paper) 86%,transparent) 65%,color-mix(in srgb,var(--paper) 94%,transparent) 100%)}
 .w-body>*{animation:rise .7s cubic-bezier(.16,1,.3,1) both}
 .w-body>*:nth-child(2){animation-delay:.08s}.w-body>*:nth-child(3){animation-delay:.16s}.w-body>*:nth-child(4){animation-delay:.24s}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
@@ -544,7 +550,7 @@ h1,h2,h3,p{margin:0}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.tray.go img{opacity:1;filter:none;transform:none}}
 </style>
 <style>
-.w-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;margin-top:-6px}
+.w-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px clamp(9px,3.2vw,14px);font-size:12px;margin-top:-6px}
 .w-links a{color:var(--ink-3);text-decoration:none}
 .w-links a:hover{color:var(--ink)}
 a.row{text-decoration:none;color:inherit}
@@ -813,7 +819,7 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
         <button class="btn ghost" id="w-phone" type="button">Continue with email</button>
       </div>
       <p class="w-gift" id="w-gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg><span id="w-gift-t"></span></p>
-      <div class="priv mid nr"><span class="pseal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span><p class="priv-m">Encrypted. Never sold. Never used to train AI.</p><p class="priv-s">Stored in India. Deleted after 90 days.</p></div>
+      <div class="wpriv"><span class="pseal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span><div><p class="priv-m">Encrypted. Never sold.<br>Never used to train AI.</p><p class="priv-s">Stored in India. Deleted after 90 days.</p></div></div>
       <nav class="w-links" aria-label="About Baby Shoot"><a href="/pricing">Prices</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a><a href="/delivery">Delivery</a><a href="/contact">Contact</a></nav>
     </div>
   </section>
