@@ -80,9 +80,17 @@
 .priv:before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--line)}
 .priv-k{display:flex;align-items:center;gap:7px;font:800 10.5px/1 var(--text);letter-spacing:.17em;text-transform:uppercase;color:var(--brand-deep)}
 .priv-k svg{flex:none;width:13px;height:13px}
+.pseal{position:relative;display:grid;place-items:center;align-content:center;width:68px;height:68px;margin:0 auto;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#fff,#ffe1ea 58%,#ffc7da);color:var(--brand-deep);
+  transform:rotate(-7deg);box-shadow:0 0 0 1px rgba(214,63,116,.12),0 2px 0 rgba(255,255,255,.7),0 16px 24px -16px rgba(214,63,116,.7)}
+.pseal:before{content:"";position:absolute;inset:5px;border-radius:50%;border:1.3px dashed currentColor;opacity:.6}
+.pseal svg{width:26px;height:26px}
 .priv-m{margin:11px 0 0;font:700 17.5px/1.3 var(--text);letter-spacing:-.025em;color:var(--ink);text-wrap:pretty}
 .priv-s{margin:7px 0 0;font:500 13px/1.48 var(--text);color:var(--ink-3);text-wrap:pretty}
 .priv.mid{text-align:center}
+.priv.nr{padding-top:0}
+.priv.nr:before{display:none}
+.priv.nr .priv-m{margin-top:14px}
 .priv.mid .priv-k{justify-content:center}
 .priv.mid .priv-m,.priv.mid .priv-s{margin-left:auto;margin-right:auto}
 .priv.mid .priv-m{max-width:24ch;text-wrap:balance}
@@ -90,10 +98,15 @@
 .priv-one{display:flex;align-items:flex-start;gap:8px;margin:0;font:600 13px/1.45 var(--text);color:var(--ink-3)}
 .priv-one svg{flex:none;width:14px;height:14px;margin-top:2px;color:var(--brand-deep)}
 .pspec{margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
-.pspec>div{display:grid;grid-template-columns:minmax(0,.5fr) minmax(0,1fr);gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}
-.pspec dt{font:800 10px/1.4 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.pspec>div{display:grid;grid-template-columns:minmax(0,.58fr) minmax(0,1fr);gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.pspec dt{display:flex;align-items:center;gap:8px;font:800 10px/1.4 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.pspec dt i{flex:none;line-height:0;color:var(--accent-deep)}
+.pspec>div:nth-child(even) dt i{color:var(--brand-deep)}
+.pspec dt svg{width:22px;height:22px}
 .pspec dd{margin:0;font:650 14.5px/1.32 var(--text);letter-spacing:-.012em;color:var(--ink);text-wrap:pretty}
-.pspec dd em{font-style:normal;font-weight:800;color:var(--brand-deep)}
+.pspec dd em{font-style:normal;font-weight:800;color:var(--brand-deep);font-size:19px;letter-spacing:-.02em}
+.pspec>div.peak{margin:0 -12px;padding:12px;border-radius:16px;border-bottom:0;background:linear-gradient(135deg,var(--paper),var(--brand-soft) 60%,#ffe3ec);box-shadow:0 14px 26px -22px rgba(214,63,116,.6)}
+.pspec>div.peak+div{border-top:1px solid var(--line)}
 </style>
 <title>Baby Shoot</title>
 <style>
@@ -798,7 +811,7 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
         <button class="btn ghost" id="w-phone" type="button">Continue with email</button>
       </div>
       <p class="w-gift" id="w-gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg><span id="w-gift-t"></span></p>
-      <div class="priv mid"><span class="priv-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Private by design</span><p class="priv-m">Encrypted. Never sold. Never used to train AI.</p><p class="priv-s">Stored in India. Deleted after 90 days.</p></div>
+      <div class="priv mid nr"><span class="pseal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span><p class="priv-m">Encrypted. Never sold. Never used to train AI.</p><p class="priv-s">Stored in India. Deleted after 90 days.</p></div>
       <nav class="w-links" aria-label="About Baby Shoot"><a href="/pricing">Prices</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a><a href="/delivery">Delivery</a><a href="/contact">Contact</a></nav>
     </div>
   </section>
@@ -983,7 +996,7 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
     <div class="body gut">
       <div><h3 id="ph-h"></h3><p class="muted" style="margin-top:6px;font-size:15px">Add 1 to 5 photos from your phone. Different angles help us get the face right.</p></div>
       <ul class="tips" aria-label="What makes a good photo"><li><svg><use href="#i-check"/></svg>Face clearly visible</li><li><svg><use href="#i-check"/></svg>Daylight, no flash</li><li><svg><use href="#i-check"/></svg>No filters or stickers</li></ul>
-      <div class="priv"><span class="priv-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Where these photos go</span><dl class="pspec"><div><dt>Stored</dt><dd>Encrypted, on servers in India</dd></div><div><dt>Used for</dt><dd>Your portraits, nothing else</dd></div><div><dt>AI training</dt><dd><em>Never</em></dd></div><div><dt>Deleted</dt><dd>After 90 days, or when you ask</dd></div></dl><p class="priv-s">You can delete every photo yourself from You, at any time.</p></div>
+      <div class="priv"><span class="priv-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Where these photos go</span><dl class="pspec"><div><dt><i><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.2" y="12" width="19.6" height="11.8" rx="3.4"/><path d="M8.6 12V9a5.4 5.4 0 0 1 10.8 0v3"/><circle cx="14" cy="16.9" r="1.7"/><path d="M14 18.6v2.2"/></svg></i>Stored</dt><dd>Encrypted, on servers in India</dd></div><div><dt><i><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 10.6a2.6 2.6 0 0 1 2.6-2.6h1.9l1.6-2.4h8.9l1.6 2.4h2a2.6 2.6 0 0 1 2.6 2.6v9.2a2.6 2.6 0 0 1-2.6 2.6H6a2.6 2.6 0 0 1-2.6-2.6z"/><path d="M14 19.4c-2.4-1.7-3.8-3-3.8-4.5a2.1 2.1 0 0 1 3.8-1.2 2.1 2.1 0 0 1 3.8 1.2c0 1.5-1.4 2.8-3.8 4.5z"/></svg></i>Used for</dt><dd>Your portraits, nothing else</dd></div><div class="peak"><dt><i><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.8" y="7.8" width="12.4" height="12.4" rx="3.2"/><rect x="11.9" y="11.9" width="4.2" height="4.2" rx="1.2"/><path d="M11.4 7.8V4.6M16.6 7.8V4.6M11.4 20.2v3.2M16.6 20.2v3.2M7.8 11.4H4.6M7.8 16.6H4.6M20.2 11.4h3.2M20.2 16.6h3.2"/><path d="M5.2 22.8 22.8 5.2"/></svg></i>AI training</dt><dd><em>Never</em></dd></div><div><dt><i><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="5.4" width="13.2" height="16" rx="3.2"/><circle cx="12.2" cy="10.6" r="1.5"/><path d="M6.1 17.6l2.9-2.7a1.8 1.8 0 0 1 2.4 0l1.3 1.2"/><circle cx="21.6" cy="18.6" r="5"/><path d="M21.6 15.9v2.7l1.9 1.2"/></svg></i>Deleted</dt><dd>After 90 days, or when you ask</dd></div></dl><p class="priv-s">You can delete every photo yourself from You, at any time.</p></div>
       <div class="ups" id="ups"></div>
       <div style="display:flex;flex-direction:column;gap:8px"><div class="meter" id="meter"><i></i><i></i><i></i><i></i><i></i></div><div class="likeness"><span>More angles, better likeness</span><b id="like-word"></b></div></div>
       <div id="shape-wrap" style="display:flex;flex-direction:column;gap:10px"><span style="font-weight:650;font-size:14px">Photo shape</span><div class="shapes" role="group" aria-label="Photo shape" id="shapes"></div></div>
