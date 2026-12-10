@@ -74,14 +74,18 @@
 .sp-price span{font-size:13px;color:var(--ink-2);line-height:1.3;padding-bottom:4px}.sp-price s{display:block;font-family:var(--display);font-size:22px;font-weight:800;color:var(--ink-3)}
 .gpacks.sp2{grid-template-columns:repeat(2,minmax(0,1fr))}
 
-/* privacy, said plainly on every screen where a parent hands over a photo */
-.safe{display:flex;align-items:flex-start;gap:11px;padding:13px 15px;border-radius:18px;background:rgba(255,255,255,.93);box-shadow:0 10px 22px -16px rgba(0,0,0,.4);text-align:left}
-.safe svg{flex:none;width:21px;height:21px;color:#1d7f9e;margin-top:1px}
-.safe p{margin:0;font:600 13.5px/1.42 var(--text);color:#2a2721;text-wrap:pretty}
-.safe b{color:#16130f}
-.safe .more{display:block;margin-top:3px;font-weight:600;color:#5f584e;font-size:12.5px}
-.safe.flat{background:var(--sheet);box-shadow:none}
-.safe.tint{background:var(--brand-soft);box-shadow:none}
+/* the privacy promise, at a size a tired parent cannot miss */
+.safe{padding:16px 17px;border-radius:20px;background:#fff;box-shadow:0 0 0 1.5px rgba(29,127,158,.2),0 18px 34px -24px rgba(0,0,0,.45);text-align:left}
+.safe-h{display:flex;align-items:center;gap:11px}
+.safe-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:#e9f6fa;color:#1d7f9e}
+.safe-ic svg{width:22px;height:22px}
+.safe-h b{font:800 16.5px/1.22 var(--text);letter-spacing:-.01em;color:#16130f}
+.safe ul{list-style:none;margin:13px 0 0;padding:0;display:grid;gap:9px}
+.safe li{display:flex;gap:10px;align-items:flex-start;font:500 13.5px/1.4 var(--text);color:#5f584e;text-wrap:pretty}
+.safe li svg{flex:none;width:16px;height:16px;color:#23a05a;margin-top:2px}
+.safe li b{font-weight:800;color:#16130f}
+.safe .safe-x{display:block;margin-top:11px;font:600 12.5px/1.4 var(--text);color:#8a8277}
+.safe.tint{background:var(--sheet);box-shadow:inset 0 0 0 1.5px rgba(29,127,158,.18)}
 </style>
 <title>Baby Shoot</title>
 <style>
@@ -786,7 +790,7 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
         <button class="btn ghost" id="w-phone" type="button">Continue with email</button>
       </div>
       <p class="w-gift" id="w-gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg><span id="w-gift-t"></span></p>
-      <div class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><p><b>Your baby's photos stay private.</b> Sent and stored encrypted, used only to make your portraits, and never sold, shared or used to train AI.<span class="more">Deleted after 90 days, or whenever you delete them.</span></p></div>
+      <div class="safe"><div class="safe-h"><span class="safe-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 6v6c0 4.6-3.4 8.5-8 9.2-4.6-.7-8-4.6-8-9.2V6z"/><rect x="9" y="11" width="6" height="5" rx="1.6"/><path d="M10.3 11V9.7a1.7 1.7 0 0 1 3.4 0V11"/></svg></span><b>Your baby's photos stay yours</b></div><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Encrypted</b> when you send them, and on our servers in India.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Used only</b> to make your portraits. Nothing else.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Never</b> sold, shared, or used to train AI.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Deleted</b> after 90 days, or the moment you delete them.</span></li></ul></div>
       <nav class="w-links" aria-label="About Baby Shoot"><a href="/pricing">Prices</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a><a href="/delivery">Delivery</a><a href="/contact">Contact</a></nav>
     </div>
   </section>
@@ -797,7 +801,7 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
         <button class="ic" style="background:var(--sheet);margin-left:-2px" aria-label="Back" id="ph-back"><svg><use href="#i-back"/></svg></button>
         <div id="p-step1" style="display:flex;flex-direction:column;gap:26px">
           <div><h1 class="disp" style="font-size:30px;line-height:1.06">Your email</h1><p class="muted" style="margin-top:8px">We'll email you a code to sign you in. No password needed.</p></div>
-          <div class="safe flat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><p><b>Your email and your baby's photos stay private.</b> Encrypted, never sold or shared, and never used to train AI.</p></div>
+          <div class="safe"><div class="safe-h"><span class="safe-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 6v6c0 4.6-3.4 8.5-8 9.2-4.6-.7-8-4.6-8-9.2V6z"/><rect x="9" y="11" width="6" height="5" rx="1.6"/><path d="M10.3 11V9.7a1.7 1.7 0 0 1 3.4 0V11"/></svg></span><b>Private, and it stays that way</b></div><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Your email</b> is only used to sign you in.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Your baby's photos</b> are encrypted and never sold or shared.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Never</b> used to train AI, by us or anyone else.</span></li></ul></div>
           <label class="field"><span>Email</span><input id="f-tel" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="you@example.com" enterkeyhint="send"></label>
         </div>
         <div id="p-step2" hidden style="display:flex;flex-direction:column;gap:22px">
@@ -971,7 +975,7 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
     <div class="body gut">
       <div><h3 id="ph-h"></h3><p class="muted" style="margin-top:6px;font-size:15px">Add 1 to 5 photos from your phone. Different angles help us get the face right.</p></div>
       <ul class="tips" aria-label="What makes a good photo"><li><svg><use href="#i-check"/></svg>Face clearly visible</li><li><svg><use href="#i-check"/></svg>Daylight, no flash</li><li><svg><use href="#i-check"/></svg>No filters or stickers</li></ul>
-      <div class="safe tint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><p><b>These photos are encrypted and private.</b> They are used only to make your portraits, never sold, never shared, never used to train AI, and deleted after 90 days.</p></div>
+      <div class="safe tint"><div class="safe-h"><span class="safe-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 6v6c0 4.6-3.4 8.5-8 9.2-4.6-.7-8-4.6-8-9.2V6z"/><rect x="9" y="11" width="6" height="5" rx="1.6"/><path d="M10.3 11V9.7a1.7 1.7 0 0 1 3.4 0V11"/></svg></span><b>These photos are safe here</b></div><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Encrypted</b> the moment you add them.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Used only</b> to make your portraits.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Never</b> sold, shared, or used to train AI.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Deleted</b> after 90 days, or whenever you say.</span></li></ul><span class="safe-x">You can delete every photo yourself from You, at any time.</span></div>
       <div class="ups" id="ups"></div>
       <div style="display:flex;flex-direction:column;gap:8px"><div class="meter" id="meter"><i></i><i></i><i></i><i></i><i></i></div><div class="likeness"><span>More angles, better likeness</span><b id="like-word"></b></div></div>
       <div id="shape-wrap" style="display:flex;flex-direction:column;gap:10px"><span style="font-weight:650;font-size:14px">Photo shape</span><div class="shapes" role="group" aria-label="Photo shape" id="shapes"></div></div>
