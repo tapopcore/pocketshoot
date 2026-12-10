@@ -9,6 +9,38 @@
 <meta property="og:image" content="https://baby-shoot.com/baby/sets/krishna.webp"><meta property="og:url" content="https://baby-shoot.com/">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}
 :root{--wm-baby:url("/baby/brand/baby.png");--wm-shoot:url("/baby/brand/shoot.png")}.r-uses{margin:10px 0 0;text-align:center;font-size:13px;line-height:1.45;color:var(--ink-2,#67625a)}
+
+/* gifts */
+.gcard{position:relative;border-radius:22px;padding:14px;background:linear-gradient(160deg,var(--brand-soft),var(--accent-soft));display:flex;gap:14px;align-items:center;overflow:hidden}
+.gcard .gp{flex:none;width:86px;height:108px;border-radius:12px;overflow:hidden;background:#fff;padding:5px 5px 14px;box-shadow:0 12px 22px -12px rgba(40,25,10,.5);transform:rotate(-4deg)}
+.gcard .gp img{width:100%;height:100%;object-fit:cover;border-radius:3px;display:block}
+.gcard .gt{min-width:0;padding-right:14px}
+.gcard small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brand-deep)}
+.gcard b{display:block;font-family:var(--display);font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:4px;overflow-wrap:anywhere}
+.gcard span{display:block;font-size:13.5px;color:var(--ink-2);margin-top:4px}
+.gcard q{display:block;margin-top:8px;font-family:var(--script);font-size:19px;line-height:1.2;color:var(--ink);quotes:none;overflow-wrap:anywhere}
+.gcard .bow{position:absolute;right:8px;top:-4px;width:34px;height:24px;opacity:.95}
+.glink{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:14px;background:var(--sheet);font:600 14px/1.3 var(--text);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.gacts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.gacts .btn{min-height:52px;padding:0 18px;white-space:nowrap;font-size:15px}
+.btn.wa{background:#1fae5b;color:#fff}
+.glist{display:flex;flex-direction:column;gap:8px}
+.grow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--sheet);text-align:left;width:100%;box-sizing:border-box}
+.grow .l{flex:1;min-width:0}.grow b{display:block;font-size:15px}.grow .l span{display:block;font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.grow .st{font-size:12px;font-weight:800;padding:5px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent-deep);white-space:nowrap}
+.grow .st.ok{background:#e6f4ec;color:var(--ok)}
+.gpacks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gpk{position:relative;padding:14px 8px 12px;border-radius:16px;box-shadow:inset 0 0 0 1.5px var(--line);text-align:center;transition:box-shadow .2s,transform .15s}
+.gpk[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.gpk b{display:block;font-family:var(--display);font-size:20px;font-weight:800;letter-spacing:-.02em}
+.gpk span{display:block;font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.gpk i{position:absolute;top:-8px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:2px 7px;border-radius:999px;font:800 10px/1.4 var(--text);font-style:normal;background:#ffd84d;color:#3a2c00}
+.gform{display:flex;flex-direction:column;gap:14px}
+.gform .field input{height:52px;font-size:16px}
+.gform .field textarea{font-size:15px}
+.gform .cnt{font-size:12px;color:var(--ink-3);text-align:right;margin-top:-6px}
+.w-gift{display:none;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.92);color:#1c1b18;font-size:14px;font-weight:600;line-height:1.35}
+.w-gift.on{display:flex}.w-gift svg{flex:none;width:22px;height:22px;color:#d63f74}
 </style>
 <title>Baby Shoot</title>
 <style>
@@ -712,6 +744,7 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
         <button class="btn white" id="w-google" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5L6.4 10C7.2 7.8 9.4 6 12 6z"/></svg>Continue with Google</button>
         <button class="btn ghost" id="w-phone" type="button">Continue with email</button>
       </div>
+      <p class="w-gift" id="w-gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg><span id="w-gift-t"></span></p>
       <p class="w-fine">Your baby's photos are used only to make your pictures.<br>Delete them any time from You.</p>
       <nav class="w-links" aria-label="About Baby Shoot"><a href="/pricing">Prices</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a><a href="/delivery">Delivery</a><a href="/contact">Contact</a></nav>
     </div>
@@ -846,6 +879,7 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
         <button class="row" data-sheet="photos"><span class="lbl"><b>Baby's photos</b><span id="you-photos"></span></span><svg class="chev"><use href="#i-back"/></svg></button>
         <button class="row" data-sheet="prices"><span class="lbl"><b>Prices</b><span id="you-price"></span></span><svg class="chev"><use href="#i-back"/></svg></button>
         <button class="row" data-sheet="history"><span class="lbl"><b>Payments and invoices</b><span id="you-pays"></span></span><svg class="chev"><use href="#i-back"/></svg></button>
+        <button class="row" id="you-gift"><span class="lbl"><b>Gift a shoot</b><span id="you-gift-sub">For someone with a new baby</span></span><svg class="chev"><use href="#i-back"/></svg></button>
       </div>
       <p class="grp-h">Preferences</p>
       <div class="grp">
@@ -913,6 +947,44 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
       <p class="payerr" id="pay-err" role="alert" hidden>Payment didn't go through. No money was taken. Try again, or pick another way to pay.</p>
       <button class="btn main" id="pay-go"></button>
       <p class="fine">UPI, cards and netbanking on the next step. Price includes GST.<br>Secure payment by Razorpay.</p>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet-gift" role="dialog" aria-modal="true" aria-labelledby="gf-h">
+    <div class="grab"></div><button class="sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button>
+    <div class="body gut">
+      <div><h3 id="gf-h">Gift a newborn shoot</h3><p class="muted" style="margin-top:6px;font-size:15px">You pay now and get a gift link. The parents open it, add photos of their baby and pick the sets themselves.</p></div>
+      <div class="gpacks" id="gf-packs" role="group" aria-label="Shoot size"></div>
+      <div class="gform">
+        <label class="field">Who is it for?<input id="gf-to" maxlength="40" autocomplete="off" placeholder="For example, Riya and Kabir"></label>
+        <label class="field">From<input id="gf-from" maxlength="40" autocomplete="name" placeholder="Your name, as they know you"></label>
+        <label class="field">A note for them (optional)<textarea id="gf-msg" rows="2" maxlength="200" placeholder="Congratulations! Can't wait to meet the little one."></textarea></label>
+        <div class="cnt" id="gf-cnt">0 / 200</div>
+      </div>
+      <p class="payerr" id="gf-err" role="alert" hidden></p>
+      <button class="btn main" id="gf-go"></button>
+      <p class="fine">The gift link works once and stays valid for 12 months. The GST invoice is in your name. Secure payment by Razorpay.</p>
+      <div id="gf-sent" hidden><p class="grp-h" style="padding-top:4px">Gifts you've sent</p><div class="glist" id="gf-list"></div></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet-gifted" role="dialog" aria-modal="true" aria-labelledby="gd-h">
+    <div class="grab"></div><button class="sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button>
+    <div class="body gut">
+      <div><h3 id="gd-h">Your gift is ready</h3><p class="muted" style="margin-top:6px;font-size:15px" id="gd-p">Send this link to the parents. They tap it, sign in, and the photos are theirs.</p></div>
+      <div class="gcard" id="gd-card"></div>
+      <div class="glink" id="gd-link"></div>
+      <div class="gacts"><button class="btn wa" id="gd-wa"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 19.8l1.2-3.6A8.5 8.5 0 1 1 8 18.6z"/></svg>Send on WhatsApp</button><button class="btn soft" id="gd-copy">Copy link</button></div>
+      <p class="fine" id="gd-fine"></p>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet-claimed" role="dialog" aria-modal="true" aria-labelledby="gc-h">
+    <div class="grab"></div><button class="sheet-x" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button>
+    <div class="body gut">
+      <div><h3 id="gc-h">A gift for your baby</h3><p class="muted" style="margin-top:6px;font-size:15px" id="gc-p"></p></div>
+      <div class="gcard" id="gc-card"></div>
+      <button class="btn main" id="gc-go">Plan my shoot</button>
     </div>
   </div>
 

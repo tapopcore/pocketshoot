@@ -7,6 +7,7 @@ import { paymentMode, razorpay } from "@/lib/billing";
 import { ApiError } from "@/lib/api";
 import { track } from "@/lib/observe";
 import type { AuthContext } from "@/lib/auth";
+import { newGiftCode, type GiftInput } from "./gifts";
 
 /**
  * Baby Shoot prices are what the parent pays, GST included. The pack's price is split back into taxable value and tax,
@@ -24,7 +25,7 @@ export function inclusiveGst(totalPaise: number, ratePercent: number, sellerStat
   return { taxablePaise: taxable, cgstPaise: 0, sgstPaise: 0, igstPaise: tax, totalTaxPaise: tax, totalPaise, placeOfSupply: pos, supplyType: "inter_state" as const };
 }
 
-export async function createBabyCheckout(ctx: AuthContext, packCode: string) {
+export async function createBabyCheckout(ctx: AuthContext, packCode: string, gift?: GiftInput) {
   const mode = paymentMode();
   if (mode === "off") throw new ApiError(503, "Payments are being set up. Please try again in a little while.");
   const db = admin();
@@ -40,12 +41,24 @@ export async function createBabyCheckout(ctx: AuthContext, packCode: string) {
     coupon_id: null, created_by: ctx.userId,
   }).select("id").single();
   if (error) throw error;
-  await track("checkout_started", ctx, { pack: pack.code, total: pack.price_minor, app: "baby" });
+  let giftCode: string | null = null;
+  if (gift) {
+    for (let i = 0; i < 4 && !giftCode; i++) {
+      const code = newGiftCode();
+      const { error: ge } = await db.from("baby_gifts").insert({
+        code, order_id: order.id, buyer_org: ctx.orgId, buyer_user: ctx.userId, pack_code: pack.code, credits: pack.credits,
+        from_name: gift.fromName, to_name: gift.toName, message: gift.message || null,
+      });
+      if (!ge) giftCode = code; else if (ge.code !== "23505") throw ge;
+    }
+    if (!giftCode) throw new ApiError(500, "Couldn't start the gift. Please try again.");
+  }
+  await track(gift ? "gift_checkout_started" : "checkout_started", ctx, { pack: pack.code, total: pack.price_minor, app: "baby" });
   if (mode === "sandbox") {
     await db.from("orders").update({ gateway_order_id: `sandbox_${order.id}` }).eq("id", order.id);
     return { mode, orderId: order.id, amount: pack.price_minor, currency: pack.currency };
   }
-  const rz = await razorpay().orders.create({ amount: pack.price_minor, currency: pack.currency, receipt: order.id.slice(0, 40), notes: { order_id: order.id, organization_id: ctx.orgId, pack: pack.code, app: "baby" } });
+  const rz = await razorpay().orders.create({ amount: pack.price_minor, currency: pack.currency, receipt: order.id.slice(0, 40), notes: { order_id: order.id, organization_id: ctx.orgId, pack: pack.code, app: "baby", gift: gift ? "yes" : "no" } });
   await db.from("orders").update({ gateway_order_id: rz.id, status: "pending" }).eq("id", order.id);
-  return { mode, orderId: order.id, razorpayOrderId: rz.id, keyId: env.razorpayKeyId, amount: pack.price_minor, currency: pack.currency, name: "Baby Shoot", description: pack.name };
+  return { mode, orderId: order.id, razorpayOrderId: rz.id, keyId: env.razorpayKeyId, amount: pack.price_minor, currency: pack.currency, name: "Baby Shoot", description: gift ? `Gift: ${pack.name}` : pack.name };
 }

@@ -5,6 +5,7 @@ import { admin } from "./supabase";
 import { env, integrations } from "./env";
 import { getSettings } from "./settings";
 import { grantPaidCredits } from "./credits";
+import { activateGift, voidGift } from "./baby/gifts";
 import { ApiError } from "./api";
 import { assertRole, type AuthContext } from "./auth";
 import { audit, track } from "./observe";
@@ -131,7 +132,9 @@ export async function markOrderPaid(orderId: string, payment: { gateway: string;
   const { data: updated } = await db.from("orders").update({ status: "paid", paid_at: new Date().toISOString() }).eq("id", orderId).neq("status", "paid").select("id");
   if (!updated?.length) return { alreadyPaid: true };
 
-  await grantPaidCredits({ orgId: order.organization_id, orderId, credits: order.credits, bonus: order.bonus_credits, channel: order.channel });
+  // A Baby Shoot bought as a gift: the photos wait for whoever claims the gift link, not the buyer.
+  const isGift = order.channel === "baby" && (await activateGift(orderId));
+  if (!isGift) await grantPaidCredits({ orgId: order.organization_id, orderId, credits: order.credits, bonus: order.bonus_credits, channel: order.channel });
   if (order.coupon_id) {
     const { data: c } = await db.from("coupons").select("redeemed_count").eq("id", order.coupon_id).single();
     if (c) await db.from("coupons").update({ redeemed_count: c.redeemed_count + 1 }).eq("id", order.coupon_id);
@@ -146,6 +149,7 @@ export async function markOrderRefunded(orderId: string, reason: string) {
   const db = admin();
   const { data: updated } = await db.from("orders").update({ status: "refunded" }).eq("id", orderId).eq("status", "paid").select("organization_id");
   if (!updated?.length) return;
+  await voidGift(orderId);
   const { data: removed } = await db.rpc("chargeback_order", { p_order: orderId, p_reason: reason });
   await audit({ orgId: updated[0].organization_id }, "order.refunded", { type: "order", id: orderId }, { reason, creditsRemoved: removed });
 }
@@ -156,6 +160,7 @@ export async function createInvoice(orderId: string) {
   if (existing) return existing.id;
   const { data: order } = await db.from("orders").select("*, organizations(name, billing_name, billing_address)").eq("id", orderId).single();
   const seller = (await getSettings()).seller;
+  const { data: gift } = await db.from("baby_gifts").select("id").eq("order_id", orderId).maybeSingle();
   const issued = new Date();
   const fy = financialYear(issued);
   // Baby Shoot keeps its own consecutive series (BS/...) under the same GSTIN; other orders use the seller prefix.
@@ -168,7 +173,7 @@ export async function createInvoice(orderId: string) {
     organization_id: order.organization_id, order_id: orderId, number, fy, seq,
     seller: { legalName: seller.legalName, tradeName: seller.tradeName, gstin: seller.gstin, address: seller.address, stateCode: seller.stateCode, email: seller.email, phone: seller.phone },
     buyer: { name: order.buyer_name || org.billing_name || org.name, gstin: order.buyer_gstin, address: org.billing_address, stateCode: order.buyer_state_code, placeOfSupply: order.place_of_supply },
-    lines: [{ description: order.channel === "baby" ? `Baby Shoot: ${order.credits} AI portrait photo${order.credits > 1 ? "s" : ""} (digital, delivered in the app)` : `${pack.name} credit pack: ${order.credits} AI product image credits${order.bonus_credits ? ` (+${order.bonus_credits} bonus)` : ""}`, sac: order.sac_code, quantity: 1, rateMinor: order.list_minor, discountMinor: order.discount_minor, taxableMinor: order.taxable_minor }],
+    lines: [{ description: order.channel === "baby" ? `Baby Shoot: ${order.credits} AI portrait photo${order.credits > 1 ? "s" : ""} (digital, ${gift ? "gift, delivered by gift link" : "delivered in the app"})` : `${pack.name} credit pack: ${order.credits} AI product image credits${order.bonus_credits ? ` (+${order.bonus_credits} bonus)` : ""}`, sac: order.sac_code, quantity: 1, rateMinor: order.list_minor, discountMinor: order.discount_minor, taxableMinor: order.taxable_minor }],
     tax: { ...order.tax, ratePercent: seller.gstRatePercent, inWords: rupeesInWords(order.total_minor) },
     total_minor: order.total_minor, currency: order.currency, issued_at: issued.toISOString(),
   }).select("id").single();

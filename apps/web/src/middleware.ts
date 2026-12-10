@@ -16,7 +16,7 @@ export async function middleware(req: NextRequest) {
 
   const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "").split(":")[0].toLowerCase();
   if (BABY_HOSTS.has(host)) {
-    const to = BABY_ROUTES[pathname];
+    const to = BABY_ROUTES[pathname] ?? (/^\/gift(\/[A-Za-z0-9-]{0,40})?\/?$/.test(pathname) ? "/baby/gift.html" : undefined);
     if (to) {
       const res = NextResponse.rewrite(new URL(to + req.nextUrl.search, req.url));
       if (pathname === "/sw.js") res.headers.set("Cache-Control", "no-cache");
@@ -71,6 +71,6 @@ export async function middleware(req: NextRequest) {
 export const config = {
   matcher: [
     "/", "/app/:path*", "/admin/:path*", "/shopify/:path*", "/sign-in",
-    "/terms", "/privacy", "/refunds", "/delivery", "/contact", "/pricing", "/manifest.webmanifest", "/sw.js", "/.well-known/assetlinks.json", "/robots.txt", "/sitemap.xml",
+    "/terms", "/privacy", "/refunds", "/delivery", "/contact", "/pricing", "/manifest.webmanifest", "/sw.js", "/.well-known/assetlinks.json", "/robots.txt", "/sitemap.xml", "/gift", "/gift/:path*",
   ],
 };

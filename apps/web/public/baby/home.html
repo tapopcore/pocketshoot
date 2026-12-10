@@ -615,19 +615,68 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
   .jl .btn{display:none}
 }
 
+/* gift a shoot */
+.gift{position:relative;overflow:hidden;background:radial-gradient(60% 70% at 100% 0%,rgba(255,153,183,.28),transparent 70%),radial-gradient(50% 60% at 0% 100%,rgba(103,193,220,.2),transparent 70%),var(--cream)}
+.ggrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center}
+.gift h2{margin-top:14px}
+.gift .lede2{margin:18px 0 0;color:var(--ink-2);font-size:clamp(17px,1.5vw,19px);max-width:46ch;text-wrap:pretty}
+.gpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:28px;max-width:470px}
+.gpick button{position:relative;padding:15px 8px 13px;border-radius:18px;border:0;background:#fff;cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--line);font:inherit;color:inherit;transition:box-shadow .25s,transform .3s var(--spring)}
+.gpick button:hover{transform:translateY(-2px)}
+.gpick button[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--ink),0 14px 24px -16px rgba(40,25,10,.5)}
+.gpick b{display:block;font:600 22px/1 var(--serif);font-variation-settings:"SOFT" 100;letter-spacing:-.02em}
+.gpick span{display:block;margin-top:6px;font:600 14px/1 var(--sans);color:var(--ink-2)}
+.gpick i{position:absolute;top:-9px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 9px;border-radius:999px;background:var(--pink-deep);color:#fff;font:700 10.5px/1.3 var(--sans);font-style:normal;letter-spacing:.02em}
+.gift .btn{margin-top:22px}
+.gticks{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:10px 18px;font-size:14.5px;color:var(--ink-2)}
+.gticks li{display:flex;align-items:center;gap:7px}.gticks svg{color:var(--ok,#2a8c5a);flex:none}
+.gvis{position:relative;height:500px}
+.gvis .genv{position:absolute;left:50%;bottom:24px;width:380px;height:240px;margin-left:-190px;border-radius:20px;background:linear-gradient(160deg,#ffb3c9,#ff8fb0);box-shadow:0 44px 64px -32px rgba(120,30,60,.55)}
+.gvis .genv.f{height:160px;background:linear-gradient(170deg,#ff9fbc,#f27aa0);clip-path:polygon(0 0,50% 45%,100% 0,100% 100%,0 100%);z-index:3;box-shadow:none}
+.gvis .gc{position:absolute;left:50%;bottom:70px;width:290px;margin-left:-145px;padding:13px 13px 16px;background:#fff;border-radius:10px;box-shadow:0 30px 50px -24px rgba(40,25,10,.55);z-index:2;transform:rotate(-3deg);transition:transform .9s var(--ease)}
+.gvis:hover .gc{transform:translateY(-14px) rotate(-1deg)}
+.gvis .gc .ph{aspect-ratio:4/5;border-radius:4px}
+.gvis .gc .ph img{transition:opacity 1s var(--ease)}
+.gvis .gc .ph img+img{position:absolute;inset:0;opacity:0}
+.gvis .gc .ph img.on{opacity:1}
+.gvis .gc .ttl{display:block;margin-top:11px;text-align:center;font:italic 500 17px/1.25 var(--serif);font-variation-settings:"SOFT" 100,"WONK" 1;color:var(--ink-2)}
+.gvis .gbow{position:absolute;z-index:4;left:50%;bottom:81px;width:92px;margin-left:-46px;filter:drop-shadow(0 8px 10px rgba(120,30,60,.3))}
+.gvis .stk{position:absolute;z-index:5;padding:8px 13px;border-radius:12px;background:#fff;font:700 13.5px/1 var(--sans);box-shadow:0 12px 22px -12px rgba(40,25,10,.45);white-space:nowrap}
+.gvis .stk.a{left:2%;top:22%;transform:rotate(-6deg);background:#fff6d6}
+.gvis .stk.b{right:0;top:40%;transform:rotate(5deg);background:var(--blue-soft)}
+.gvis .stk.c{left:6%;bottom:30%;transform:rotate(4deg);background:var(--pink-soft)}
+.giftline{display:flex;justify-content:center;margin-top:10px}
+.giftline a{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font:700 14.5px/1 var(--sans);color:var(--ink);text-decoration:none;transition:box-shadow .2s}
+.giftline a:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.giftline svg{color:var(--pink-deep)}
+.ebox .egift{margin-top:14px;font-size:14.5px}.ebox .egift a{color:var(--pink-deep);font-weight:700}
+.fbox .t .alt{display:block;margin-top:14px;font-size:14.5px;color:rgba(255,255,255,.75)}.fbox .t .alt a{color:#fff;font-weight:700}
+@media(max-width:860px){
+  .ggrid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .gvis{order:-1;height:380px}
+  .gvis .genv{width:300px;margin-left:-150px;height:190px}.gvis .genv.f{height:128px}
+  .gvis .gc{width:220px;margin-left:-110px;bottom:56px}
+  .gvis .gbow{bottom:67px;width:78px;margin-left:-39px}
+  .gvis .stk{font-size:12.5px}.gvis .stk.a{left:0;top:14%}.gvis .stk.b{right:0;top:30%}.gvis .stk.c{left:0;bottom:36%}
+  .gift .t{text-align:center}.gift .lede2{margin-left:auto;margin-right:auto}.gpick{margin-left:auto;margin-right:auto}.gticks{justify-content:center}
+  .gift .btn{width:100%}
+  .gpick{gap:8px}.gpick b{font-size:18px;white-space:nowrap}.gpick span{font-size:13px}
+  .gticks{flex-direction:column;align-items:center;gap:8px}
+}
+
 .rv-in{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
 .rv-in.in{opacity:1;transform:none}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv-in,.up,.hero h1 .w{opacity:1!important;transform:none!important}}
 </style>
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Baby Shoot", "url": "https://baby-shoot.com/", "logo": "https://baby-shoot.com/baby/brand/mark.png", "parentOrganization": {"@type": "Organization", "name": "MakeMyApp", "url": "https://makemyapp.co"}, "contactPoint": {"@type": "ContactPoint", "telephone": "+91-92424-24232", "email": "team@makemyapp.co", "contactType": "customer support", "areaServed": "IN"}}, {"@context": "https://schema.org", "@type": "Service", "name": "Baby Shoot newborn studio portraits", "serviceType": "Newborn photoshoot", "provider": {"@type": "Organization", "name": "Baby Shoot"}, "areaServed": "IN", "url": "https://baby-shoot.com/", "offers": {"@type": "Offer", "price": "149", "priceCurrency": "INR", "description": "One newborn studio portrait. First photo free."}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Will it really look like my baby?", "acceptedAnswer": {"@type": "Answer", "text": "Baby Shoot uses AI to place your baby into the set, keeping your baby's face from the photos you add. The more clear photos you add (up to 5), the closer it gets. Every portrait opens next to your own photo so you can check, and every photo has one free remake."}}, {"@type": "Question", "name": "What photos should I add?", "acceptedAnswer": {"@type": "Answer", "text": "2 to 5 photos where your baby's face is clear and not covered. Normal phone photos are fine. Eyes open or closed both work. Avoid heavy filters and very dark photos."}}, {"@type": "Question", "name": "Which ages is it for?", "acceptedAnswer": {"@type": "Answer", "text": "The sets are made for newborns, from birth to about 10 weeks. Older babies still work, but results are best in that window."}}, {"@type": "Question", "name": "How long does it take?", "acceptedAnswer": {"@type": "Answer", "text": "Each photo is usually ready in under a minute. A full shoot is made in a few minutes, and you can close the app while it works."}}, {"@type": "Question", "name": "Is the first photo really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Sign in with your email or Google and your first photo is free. No card needed. After that, photos start at ₹149."}}, {"@type": "Question", "name": "Can I print and frame the photos?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every photo downloads in full quality with no watermark, sharp for prints up to 6 × 8 inches. Frame them for the nursery, print them for the baby album, use them on naamkaran invites, or send them to the family."}}, {"@type": "Question", "name": "What if I don't like a photo?", "acceptedAnswer": {"@type": "Answer", "text": "Use the free remake first. If the photo still isn't made accurately, for example it doesn't look like your baby, write to us within 7 days of your shoot and we'll remake it or refund that photo. Other payments are final."}}, {"@type": "Question", "name": "What happens to my baby's photos?", "acceptedAnswer": {"@type": "Answer", "text": "They are used only to make your portraits. The photos you add are deleted after 90 days, or after each shoot if you choose that. You can delete everything from the app at any time."}}, {"@type": "Question", "name": "Do I need to install an app?", "acceptedAnswer": {"@type": "Answer", "text": "No. Baby Shoot works in your phone's browser. You can add it to your home screen in one tap so it opens like an app."}}]}]</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Baby Shoot", "url": "https://baby-shoot.com/", "logo": "https://baby-shoot.com/baby/brand/mark.png", "parentOrganization": {"@type": "Organization", "name": "MakeMyApp", "url": "https://makemyapp.co"}, "contactPoint": {"@type": "ContactPoint", "telephone": "+91-92424-24232", "email": "team@makemyapp.co", "contactType": "customer support", "areaServed": "IN"}}, {"@context": "https://schema.org", "@type": "Service", "name": "Baby Shoot newborn studio portraits", "serviceType": "Newborn photoshoot", "provider": {"@type": "Organization", "name": "Baby Shoot"}, "areaServed": "IN", "url": "https://baby-shoot.com/", "offers": {"@type": "Offer", "price": "149", "priceCurrency": "INR", "description": "One newborn studio portrait. First photo free."}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Will it really look like my baby?", "acceptedAnswer": {"@type": "Answer", "text": "Baby Shoot uses AI to place your baby into the set, keeping your baby's face from the photos you add. The more clear photos you add (up to 5), the closer it gets. Every portrait opens next to your own photo so you can check, and every photo has one free remake."}}, {"@type": "Question", "name": "What photos should I add?", "acceptedAnswer": {"@type": "Answer", "text": "2 to 5 photos where your baby's face is clear and not covered. Normal phone photos are fine. Eyes open or closed both work. Avoid heavy filters and very dark photos."}}, {"@type": "Question", "name": "Which ages is it for?", "acceptedAnswer": {"@type": "Answer", "text": "The sets are made for newborns, from birth to about 10 weeks. Older babies still work, but results are best in that window."}}, {"@type": "Question", "name": "How long does it take?", "acceptedAnswer": {"@type": "Answer", "text": "Each photo is usually ready in under a minute. A full shoot is made in a few minutes, and you can close the app while it works."}}, {"@type": "Question", "name": "Is the first photo really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Sign in with your email or Google and your first photo is free. No card needed. After that, photos start at ₹149."}}, {"@type": "Question", "name": "Can I print and frame the photos?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every photo downloads in full quality with no watermark, sharp for prints up to 6 × 8 inches. Frame them for the nursery, print them for the baby album, use them on naamkaran invites, or send them to the family."}}, {"@type": "Question", "name": "What if I don't like a photo?", "acceptedAnswer": {"@type": "Answer", "text": "Use the free remake first. If the photo still isn't made accurately, for example it doesn't look like your baby, write to us within 7 days of your shoot and we'll remake it or refund that photo. Other payments are final."}}, {"@type": "Question", "name": "What happens to my baby's photos?", "acceptedAnswer": {"@type": "Answer", "text": "They are used only to make your portraits. The photos you add are deleted after 90 days, or after each shoot if you choose that. You can delete everything from the app at any time."}}, {"@type": "Question", "name": "Do I need to install an app?", "acceptedAnswer": {"@type": "Answer", "text": "No. Baby Shoot works in your phone's browser. You can add it to your home screen in one tap so it opens like an app."}}, {"@type": "Question", "name": "Can I gift a shoot to a new parent?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Pick a 6, 10 or 15-photo shoot and pay. You get a gift link to send on WhatsApp. The parents open it, sign in, add their own baby's photos and pick the sets. The link works once and stays valid for 12 months."}}]}]</script>
 </head>
 <body>
 <div class="bar" id="bar"></div>
 <a class="promo" href="/app"><span class="pd"></span><b>First photo free</b><span class="sep">·</span>No card needed<span class="go">Try it →</span></a>
 <header class="nav" id="nav"><div class="wrap">
   <a class="logo" href="/" aria-label="Baby Shoot home"><img src="/baby/brand/mark.png" alt="" width="40" height="32"><span class="wm" style="--wm-h:20px"><i class="b"></i><i class="s"></i></span></a>
-  <ul><li><a href="#how">How it works</a></li><li><a href="#looks">Looks</a></li><li><a href="#reviews" data-rv>Reviews</a></li><li><a href="#prices">Prices</a></li><li><a href="#faq">Questions</a></li></ul>
+  <ul><li><a href="#how">How it works</a></li><li><a href="#looks">Looks</a></li><li><a href="#reviews" data-rv>Reviews</a></li><li><a href="#prices">Prices</a></li><li><a href="#gift">Gift a shoot</a></li><li><a href="#faq">Questions</a></li></ul>
   <a class="btn main" href="/app" id="nav-cta">Try it free</a>
 </div></header>
 
@@ -786,6 +835,29 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
       <a class="btn ghost" href="/app">Plan my 15-photo shoot</a></div>
   </div>
   <p class="gst">Prices include GST. Pay by UPI, card or netbanking. Paid photos stay in your account for 12 months.</p>
+  <div class="giftline"><a href="#gift"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg>Buying for a new parent? Gift any shoot</a></div>
+</div></section>
+
+<section class="gift" id="gift"><div class="wrap ggrid">
+  <div class="t rv-in">
+    <span class="kick">Gift a shoot</span>
+    <h2>Going to meet the new baby? <em>Bring a photoshoot.</em></h2>
+    <p class="lede2">Buy a shoot for any new parent. You get a gift link to send on WhatsApp. They open it, add a few photos of their baby, and pick the sets they love.</p>
+    <div class="gpick" role="radiogroup" aria-label="Shoot size">
+      <button type="button" role="radio" aria-checked="false" aria-pressed="false" data-pack="baby_6" data-n="6"><b>6 photos</b><span>₹699</span></button>
+      <button type="button" role="radio" aria-checked="true" aria-pressed="true" data-pack="baby_10" data-n="10"><i>Most given</i><b>10 photos</b><span>₹1,099</span></button>
+      <button type="button" role="radio" aria-checked="false" aria-pressed="false" data-pack="baby_15" data-n="15"><b>15 photos</b><span>₹1,499</span></button>
+    </div>
+    <a class="btn main" id="ggo" href="/app?gift=baby_10" data-mag>Gift a 10-photo shoot <span class="arrow">→</span></a>
+    <ul class="gticks"><li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>They pick the sets</li><li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Valid for 12 months</li><li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>GST invoice in your name</li></ul>
+  </div>
+  <div class="gvis rv-in" aria-hidden="true">
+    <span class="stk a">For the naamkaran</span><span class="stk b">Baby shower</span><span class="stk c">First visit</span>
+    <div class="genv"></div>
+    <div class="gc"><div class="ph"><img class="on" src="/baby/lp/flower-nest.webp" alt="" loading="lazy" draggable="false"><img src="/baby/lp/krishna.webp" alt="" loading="lazy" draggable="false"><img src="/baby/lp/rose-heart.webp" alt="" loading="lazy" draggable="false"></div></div>
+    <div class="genv f"></div>
+    <svg class="gbow" viewBox="0 0 44 30"><path d="M22 15C14 2 2 4 4 14s14 4 18 1zM22 15c8-13 20-11 18-1s-14 4-18 1z" fill="#fff"/><path d="M19 17l-5 11 4-1 2 3 2-12zM25 17l5 11-4-1-2 3-2-12z" fill="#fff"/><circle cx="22" cy="15" r="4.5" fill="#ffd3e0"/></svg>
+  </div>
 </div></section>
 
 <section class="trust" style="background:#fff"><div class="wrap">
@@ -801,7 +873,7 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
 
 <section class="expect" id="expecting"><div class="wrap">
   <div class="ebox rv-in">
-    <div><span class="kick">Still expecting?</span><h3 style="margin-top:10px">We'll remind you <em>when your little one arrives.</em></h3><p>Newborn photos look best in the first few weeks. Tell us your due month and we'll send one WhatsApp message when it's time. Nothing else.</p></div>
+    <div><span class="kick">Still expecting?</span><h3 style="margin-top:10px">We'll remind you <em>when your little one arrives.</em></h3><p>Newborn photos look best in the first few weeks. Tell us your due month and we'll send one WhatsApp message when it's time. Nothing else.</p><p class="egift">Not expecting yourself? <a href="#gift">Gift a shoot</a> to someone who is.</p></div>
     <form class="eform" id="eform" novalidate>
       <label>Due month<select id="edue" required><option value="">Choose</option><option value="2026-12">December 2026</option><option value="2027-01">January 2027</option><option value="2027-02">February 2027</option><option value="2027-03">March 2027</option><option value="2027-04">April 2027</option><option value="2027-05">May 2027</option><option value="2027-06">June 2027</option><option value="2027-07">July 2027</option><option value="2027-08">August 2027</option><option value="2027-09">September 2027</option></select></label>
       <label>WhatsApp number<input type="tel" id="ephone" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile" maxlength="14" required></label>
@@ -826,6 +898,7 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
       <details><summary>Can I print and frame the photos?<i></i></summary><p>Yes. Every photo downloads in full quality with no watermark, sharp for prints up to 6 × 8 inches. Frame them for the nursery, print them for the baby album, use them on naamkaran invites, or send them to the family.</p></details>
       <details><summary>What if I don't like a photo?<i></i></summary><p>Use the free remake first. If the photo still isn't made accurately, for example it doesn't look like your baby, write to us within 7 days of your shoot and we'll remake it or refund that photo. Other payments are final.</p></details>
       <details><summary>What happens to my baby's photos?<i></i></summary><p>They are used only to make your portraits. The photos you add are deleted after 90 days, or after each shoot if you choose that. You can delete everything from the app at any time.</p></details>
+      <details><summary>Can I gift a shoot to a new parent?<i></i></summary><p>Yes. Pick a 6, 10 or 15-photo shoot and pay. You get a gift link to send on WhatsApp. The parents open it, sign in, and the photos are added to their account. They add their own baby's photos and pick the sets. The link works once and stays valid for 12 months, and the GST invoice is in your name.</p></details>
       <details><summary>Do I need to install an app?<i></i></summary><p>No. Baby Shoot works in your phone's browser. You can add it to your home screen in one tap so it opens like an app.</p></details>
     </div>
   </div>
@@ -833,7 +906,7 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
 
 <section class="final"><div class="wrap">
   <div class="fbox">
-    <div class="t rv-in"><span class="kick" style="color:var(--pink)">Your first photo is free</span><h2 style="margin-top:14px">They're only this small <em>for a few weeks.</em></h2><p>Take two minutes tonight. Add a few photos, pick a set, and see your baby in a studio portrait before bedtime.</p><a class="btn white" href="/app" data-mag>Make my free photo <span class="arrow">→</span></a></div>
+    <div class="t rv-in"><span class="kick" style="color:var(--pink)">Your first photo is free</span><h2 style="margin-top:14px">They're only this small <em>for a few weeks.</em></h2><p>Take two minutes tonight. Add a few photos, pick a set, and see your baby in a studio portrait before bedtime.</p><a class="btn white" href="/app" data-mag>Make my free photo <span class="arrow">→</span></a><span class="alt">Know a new parent? <a href="#gift">Gift them a shoot</a></span></div>
     <div class="fan" id="fan"><div class="ph"><img src="/baby/lp/paper-moon.webp" alt="Newborn studio portrait, crescent moon set, made with Baby Shoot" loading="lazy"></div><div class="ph"><img src="/baby/lp/marigold.webp" alt="Newborn studio portrait, marigold set, made with Baby Shoot" loading="lazy"></div><div class="ph"><img src="/baby/lp/teddy.webp" alt="Newborn studio portrait, teddy bear set, made with Baby Shoot" loading="lazy"></div></div>
   </div>
 </div></section>
@@ -847,7 +920,7 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
     </div>
     <div>
       <h4>Baby Shoot</h4>
-      <ul><li><a href="/app">Open the app</a></li><li><a href="/pricing">Prices</a></li><li><a href="/contact">Contact</a></li></ul>
+      <ul><li><a href="/app">Open the app</a></li><li><a href="/#gift">Gift a shoot</a></li><li><a href="/pricing">Prices</a></li><li><a href="/contact">Contact</a></li></ul>
     </div>
     <div>
       <h4>Policies</h4>
@@ -980,6 +1053,13 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers
       else{var dur=still?1:1500,q=C((t-t0)/dur);cur=from+(T[k]-from)*io(q);render(cur);if(q>=1){phase='hold';holdTo=t+(k===T.length-1?3200:1700);k++}}
       auto=requestAnimationFrame(tick)}}
   if(pin.matches)scrollMode();else autoMode();
+})();
+
+/* gift a shoot: pick a size, the button follows */
+(function(){var bs=$$('.gpick button'),go=$('#ggo');if(!go)return;
+  bs.forEach(function(b){b.onclick=function(){bs.forEach(function(x){var on=x===b;x.setAttribute('aria-pressed',String(on));x.setAttribute('aria-checked',String(on))});
+    go.href='/app?gift='+b.dataset.pack;go.firstChild.textContent='Gift a '+b.dataset.n+'-photo shoot '}});
+  var im=$$('.gvis .gc .ph img'),k=0;if(im.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(function(){if(document.hidden)return;im[k].classList.remove('on');k=(k+1)%im.length;im[k].classList.add('on')},3000);
 })();
 
 /* scroll progress, nav, dock */

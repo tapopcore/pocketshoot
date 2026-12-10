@@ -18,7 +18,7 @@ const NAME=()=>S.baby.name||'your baby';
 const POS=cap=>S.baby.name?S.baby.name+"'s":(cap?"Your baby's":"your baby's");
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
 /* ---------- prices: what a shoot of n costs right now ---------- */
 function packFor(n){return n===1?'baby_1':'baby_'+n}
@@ -60,6 +60,8 @@ function showPhoto(img,p,size,take,fallbackW){const url=purl(p,size,take);if(!ur
 
 /* ---------- boot and sign-in ---------- */
 async function boot(){
+  {const q=new URLSearchParams(location.search),gq=q.get('gift'),cq=q.get('claim');if(gq||cq){if(gq)store.set('bs-giftbuy',gq);if(cq)store.set('bs-claim',cq);history.replaceState(null,'',location.pathname+location.hash)}}
+  welcomeHint();
   try{if('serviceWorker' in navigator&&location.hostname!=='localhost')navigator.serviceWorker.register('/sw.js').catch(()=>{})}catch(e){}
   let cfg=null;for(let i=0;i<3&&!cfg;i++){try{const r=await fetch('/api/b/config');if(r.ok)cfg=await r.json()}catch(e){await sleep(800)}}
   if(!cfg){bootDone();show('welcome');toast("Couldn't reach Baby Shoot. Check your internet.");return}
@@ -85,9 +87,11 @@ async function doLoad(){
     S.shoots.filter(s=>s.status==='running').forEach(s=>watchShoot(s.id));
     if(S.freeLeft&&!store.get('bs-freehint:'+S.email)){store.set('bs-freehint:'+S.email,'1');setTimeout(()=>toast('Your first photo is free. Pick any set.'),900)}
     const start=(location.hash||'').slice(1);
-    if(!p.baby_name&&!p.age_band&&!store.get('bs-asked:'+S.email)){store.set('bs-asked:'+S.email,'1');H.length=0;cur=null;openBaby('studio')}
+    const giftIntent=store.get('bs-claim')||store.get('bs-giftbuy');
+    if(!giftIntent&&!p.baby_name&&!p.age_band&&!store.get('bs-asked:'+S.email)){store.set('bs-asked:'+S.email,'1');H.length=0;cur=null;openBaby('studio')}
     else show(['studio','shoots','you'].includes(start)?start:'studio',{root:true});
     resumeStart(!!(!p.baby_name&&!p.age_band));
+    renderGiftRow();resumeGift();
   }catch(e){bootDone();if(e.status!==401){show('welcome');console.error('load failed',e&&e.stack||e);toast(e.message)}}
 }
 /* a parent who picked a set and a photo on baby-shoot.com lands here ready to shoot */
@@ -99,7 +103,7 @@ async function resumeStart(onboarding){let raw=null;try{raw=localStorage.getItem
   if(S.refs.length<5){S.uploading++;renderUps();try{const b=await (await fetch(st.img)).blob();const fd=new FormData();fd.append('photo',new File([b],'photo.jpg',{type:'image/jpeg'}));const r=await api('/api/b/refs',{form:fd});S.refs.push(r.id);S.justAdded=r.id}catch(e){toast(e.code==='too_small'?'That photo is too small. Add the original from your gallery.':"We couldn't add your photo. Please add it again.")}finally{S.uploading--;renderUps();sync()}}
   if(!onboarding&&S.pick){S.after='one';openPhotos()}}
 function setBalance(b,p){S.balance=b|0;const prof=p||S.me?.profile||{};const made=S.shoots.reduce((a,s)=>a+s.baby_photos.length,0);S.freeLeft=!!prof.free_photo_granted&&S.balance>=1&&!made&&!S.orders.length}
-async function refreshMe(){try{const me=await api('/api/b/me');S.me=me;S.orders=me.orders||[];S.shoots=me.shoots||[];S.refs=me.refs||S.refs;setBalance(me.balance,me.profile);sync();syncDock();renderShoots()}catch(e){}}
+async function refreshMe(){try{const me=await api('/api/b/me');S.me=me;setTimeout(renderGiftRow);S.orders=me.orders||[];S.shoots=me.shoots||[];S.refs=me.refs||S.refs;setBalance(me.balance,me.profile);sync();syncDock();renderShoots()}catch(e){}}
 function signedOut(){S.me=null;S.token=null;S.shoots=[];S.refs=[];S.orders=[];blobCache.clear();if(!$('#welcome').hidden)return;closeSheets('force');show('welcome',{root:true})}
 
 $('#w-google').onclick=async()=>{if(!S.sb)return;const b=$('#w-google');b.disabled=true;const {error}=await S.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/app',queryParams:{prompt:'select_account'}}});if(error){b.disabled=false;toast("Google sign-in didn't open. Try email instead.")}};
@@ -349,6 +353,78 @@ $('#pay-go').onclick=async()=>{
   rz.on('payment.failed',r=>{payFailed(r?.error?.description?`${r.error.description} No money was taken.`:null)});
   rz.open();
 };
+
+/* ---------- gifts: buy a shoot for another parent, or claim one ---------- */
+const GIFT_PACKS=['baby_6','baby_10','baby_15'];
+const giftUrl=c=>'https://baby-shoot.com/gift/'+c;
+const GIFT_IMG='/baby/sets/flower-nest.webp';
+const BOW='<svg class="bow" viewBox="0 0 44 30" aria-hidden="true"><path d="M22 15C14 2 2 4 4 14s14 4 18 1zM22 15c8-13 20-11 18-1s-14 4-18 1z" fill="#ff7aa2"/><circle cx="22" cy="15" r="4.5" fill="#e0527f"/></svg>';
+let gPack='baby_10',gLast=null;
+function welcomeHint(){const w=$('#w-gift');if(!w)return;const c=store.get('bs-claim'),b=store.get('bs-giftbuy');
+  w.classList.toggle('on',!!(c||b));$('#w-gift-t').textContent=c?'Sign in to claim your gift. Use any email or Google account, it takes a few seconds.':b?'Sign in to send your gift. Your GST invoice goes to this account.':''}
+function giftRows(){const d=[{code:'baby_6',credits:6,price_minor:69900},{code:'baby_10',credits:10,price_minor:109900},{code:'baby_15',credits:15,price_minor:149900}];
+  const r=(S.packs||[]).filter(x=>GIFT_PACKS.includes(x.code));return r.length===3?r:d}
+function renderGiftRow(){const n=(S.me?.gifts||[]).length;const el=$('#you-gift-sub');if(el)el.textContent=n?`${n} gift${n>1?'s':''} sent. Send another`:'For someone with a new baby'}
+const giftStatus=g=>g.status==='redeemed'?['Claimed','ok']:g.status==='expired'?['Expired','']:g.status==='void'?['Cancelled','']:['Not claimed yet',''];
+function openGift(pack){if(pack&&GIFT_PACKS.includes(pack))gPack=pack;
+  const rows=giftRows();$('#gf-packs').innerHTML=rows.map(r=>`<button class="gpk" type="button" data-code="${r.code}" aria-pressed="${r.code===gPack}">${r.credits===10?'<i>Most given</i>':''}<b>${r.credits} photos</b><span>${rupee(r.price_minor/100)}</span></button>`).join('');
+  $$('#gf-packs .gpk').forEach(b=>b.onclick=()=>{gPack=b.dataset.code;gSync()});
+  if(!$('#gf-from').value)$('#gf-from').value=store.get('bs-gift-from')||'';
+  $('#gf-err').hidden=true;gSync();
+  const list=S.me?.gifts||[];$('#gf-sent').hidden=!list.length;
+  $('#gf-list').innerHTML=list.map((g,i)=>{const [t,c]=giftStatus(g);return `<button class="grow" type="button" data-i="${i}"><span class="l"><b>For ${esc(g.toName)}</b><span>${g.credits} photos · ${dateOf(g.createdAt)}</span></span><span class="st ${c}">${t}</span></button>`}).join('');
+  $$('#gf-list .grow').forEach(b=>b.onclick=()=>showGift(list[+b.dataset.i]));
+  closeSheets('swap');openSheet('gift');$('#sheet-gift .body').scrollTop=0}
+function gSync(){const r=giftRows().find(x=>x.code===gPack)||giftRows()[1];$$('#gf-packs .gpk').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.code===gPack)));
+  const go=$('#gf-go');go.className='btn main';go.disabled=false;go.textContent=`Pay ${rupee(r.price_minor/100)} and get the gift link`}
+$('#gf-msg').addEventListener('input',e=>{$('#gf-cnt').textContent=e.target.value.length+' / 200'});
+function giftFailed(msg){busy=false;gSync();if(msg){$('#gf-err').textContent=msg;$('#gf-err').hidden=false}}
+$('#gf-go').onclick=async()=>{if(busy)return;const to=$('#gf-to').value.trim(),from=$('#gf-from').value.trim(),msg=$('#gf-msg').value.trim();
+  if(!to){$('#gf-err').textContent='Add who the gift is for.';$('#gf-err').hidden=false;$('#gf-to').focus();return}
+  if(!from){$('#gf-err').textContent="Add your name so they know who it's from.";$('#gf-err').hidden=false;$('#gf-from').focus();return}
+  store.set('bs-gift-from',from);$('#gf-err').hidden=true;
+  const b=$('#gf-go');busy=true;b.disabled=true;b.classList.add('busy');b.textContent='Opening payment';
+  let order;try{order=await api('/api/b/gift',{body:{pack:gPack,toName:to,fromName:from,message:msg||undefined}})}catch(e){giftFailed(e.message);return}
+  if(order.mode==='sandbox'){try{await api('/api/checkout/sandbox',{body:{orderId:order.orderId}});await giftPaid(order.orderId)}catch(e){giftFailed(e.message)}return}
+  try{await loadRazorpay()}catch(e){giftFailed(e.message);return}
+  b.textContent='Waiting for payment';
+  const rz=new Razorpay({key:order.keyId,amount:order.amount,currency:order.currency,name:'Baby Shoot',description:order.description||'Gift shoot',image:location.origin+'/baby/icons/icon-192.png',order_id:order.razorpayOrderId,
+    prefill:{email:S.email||undefined},notes:{order_id:order.orderId},theme:{color:'#d63f74'},
+    handler:async resp=>{b.textContent='Confirming payment';
+      for(let i=0;i<3;i++){try{await api('/api/checkout/verify',{body:resp});break}catch(e){if(e.status&&e.status<500&&e.status!==0)break;await sleep(1500)}}
+      await giftPaid(order.orderId)},
+    modal:{ondismiss:()=>{if(busy&&!b.classList.contains('paid'))giftFailed(null)},confirm_close:true}});
+  rz.on('payment.failed',r=>{giftFailed(r?.error?.description?`${r.error.description} No money was taken.`:"Payment didn't go through. No money was taken. Try again.")});
+  rz.open()};
+async function giftPaid(orderId){const b=$('#gf-go');b.textContent='Making your gift link';
+  let g=null;for(let i=0;i<8;i++){try{g=await api('/api/b/gift?order='+encodeURIComponent(orderId));if(g.status!=='pending')break}catch(e){}await sleep(1500)}
+  if(!g||g.status==='pending'){giftFailed("We're confirming your payment. Your gift link will appear under You, Gift a shoot, within a few minutes. If money was taken and it doesn't, contact us.");return}
+  b.classList.remove('busy');b.classList.add('paid');b.innerHTML='<svg><use href="#i-check"/></svg>Paid';
+  $('#gf-to').value='';$('#gf-msg').value='';$('#gf-cnt').textContent='0 / 200';
+  await refreshMe();busy=false;showGift(g,true)}
+function giftText(g){return `Congratulations on your little one! ♥ I've gifted you a newborn photoshoot on Baby Shoot: ${g.credits} studio portraits of your baby, made from the photos on your phone. You pick the sets. Open this link to claim it:\n${giftUrl(g.code)}`}
+function showGift(g,fresh){gLast=g;const open=g.status==='ready';
+  $('#gd-h').textContent=fresh?'Your gift is ready':g.status==='redeemed'?'This gift was claimed':open?'Your gift link':'This gift is closed';
+  $('#gd-p').textContent=open?'Send this link to the parents. They tap it, sign in, and the photos are theirs.':g.status==='redeemed'?`${g.toName} claimed it on ${dateOf(g.redeemedAt||g.createdAt)}. Thank you for the gift.`:g.status==='expired'?'This link expired before it was claimed. Contact us and we will help.':'This gift was cancelled.';
+  $('#gd-card').innerHTML=`<div class="gp"><img src="${GIFT_IMG}" alt=""></div><div class="gt"><small>A newborn photoshoot</small><b>For ${esc(g.toName)}</b><span>${g.credits} studio photos<br>From ${esc(g.fromName)}</span>${g.message?`<q>${esc(g.message)}</q>`:''}</div>${BOW}`;
+  $('#gd-link').textContent=giftUrl(g.code);$('#gd-link').hidden=!open;$('#sheet-gifted .gacts').hidden=!open;
+  $('#gd-fine').textContent=open&&g.expiresAt?`The link works once, for one account. Valid until ${dateOf(g.expiresAt)}.`:'';
+  closeSheets('force');openSheet('gifted')}
+$('#gd-wa').onclick=()=>{if(!gLast)return;const u='https://wa.me/?text='+encodeURIComponent(giftText(gLast));const w=window.open(u,'_blank');if(!w)location.href=u};
+$('#gd-copy').onclick=async()=>{if(!gLast)return;try{await navigator.clipboard.writeText(giftText(gLast));toast('Message and link copied')}catch(e){const r=document.createRange();r.selectNodeContents($('#gd-link'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('Link selected. Copy it from here')}};
+$('#you-gift').onclick=()=>openGift();
+/* a parent who opened a gift link lands here; a relative who tapped "Gift a shoot" on the website lands here too */
+async function resumeGift(){const c=store.get('bs-claim'),b=store.get('bs-giftbuy');welcomeHint();
+  if(c){store.del('bs-claim');try{const r=await api('/api/b/gift/redeem',{body:{code:c}});await refreshMe();showClaimed(r)}catch(e){ask({title:"We couldn't add this gift",body:e.message,yes:'OK',no:'Close',onYes:()=>closeSheets()})}return}
+  if(b){store.del('bs-giftbuy');setTimeout(()=>openGift(b),400)}}
+function showClaimed(r){const n=r.credits;
+  $('#gc-h').textContent=r.already?'This gift is in your account':'A gift for your baby';
+  $('#gc-p').textContent=r.already?`The ${n} photos from ${r.fromName} are already in your account.`:`${r.fromName} has gifted you a newborn shoot. ${n} photos are now in your account.`;
+  $('#gc-card').innerHTML=`<div class="gp"><img src="${GIFT_IMG}" alt=""></div><div class="gt"><small>From ${esc(r.fromName)}</small><b>${n} studio photos</b><span>You pick the sets. Free remake on each.</span>${r.message?`<q>${esc(r.message)}</q>`:''}</div>${BOW}`;
+  const needBaby=!S.baby.name&&!S.baby.age;$('#gc-go').textContent=needBaby?'Tell us about your baby':`Plan my ${n}-photo shoot`;
+  $('#gc-go').onclick=()=>{closeSheets('force');if(needBaby){store.set('bs-asked:'+S.email,'1');H.length=0;cur=null;openBaby('studio');return}
+    show('studio',{root:true});if([6,10,15].includes(n)){S.count=n;S.mix=S.mix.slice(0,n);setMode('shoot');fillMix(n);renderCounts();renderGrid()}else setMode('shoot');scrollToSets()};
+  closeSheets('force');openSheet('claimed')}
 
 /* ---------- sheets ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-sheet]');if(!t)return;const k=t.dataset.sheet;if(k==='photos'){S.after=null;renderUps()}if(k==='history')renderHistory();if(k==='prices')renderPrices();openSheet(k);$('#sheet-'+k+' .body').scrollTop=0});
@@ -663,11 +739,13 @@ function renderPrices(){
       <div class="cr ft" role="row"><span role="rowheader">You save</span><span></span><span class="bs"><b>${rupee(Math.floor((STUDIO_FROM-p15)/1000)*1000)}+</b></span></div>
     </div>
     <div class="packs">${rows.map(card).join('')}</div>
+    <button class="linkbtn" id="pr-gift" type="button" style="align-self:center">Buying for someone else? Gift a shoot</button>
     <ul class="incl"><li><svg><use href="#i-check"/></svg>Full quality HD, no watermark</li><li><svg><use href="#i-check"/></svg>One free remake for every photo</li><li><svg><use href="#i-check"/></svg>If a photo fails, it comes back to you</li></ul>
     <button class="btn main" id="plan-go"></button>
     <p class="src">Prices include GST. Studio prices: newborn and baby packages in Delhi NCR from <a href="https://www.deysphotography.com/packages/newborn-baby-photography" target="_blank" rel="noopener">Dey's Photography</a> (₹25,000 Gold) and <a href="https://memoriesbybarkha.com/three-months-baby-photography-gurgaon-delhi-ncr-packages/" target="_blank" rel="noopener">Memories by Barkha</a> (₹25,000 to ₹60,000), checked November 2026.</p>`;
   const sync=()=>{$$('#plans .pack').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===pick)));$('#plan-go').textContent=pick===1?(S.freeLeft?'Pick my free photo':'Pick one set'):`Plan my ${pick}-photo shoot`};
   $$('#plans .pack').forEach(b=>b.onclick=()=>{pick=+b.dataset.n;sync()});sync();
+  $('#pr-gift').onclick=()=>openGift();
   $('#plan-go').onclick=()=>{closeSheets();show('studio');if(pick===1){setMode('one')}else{S.count=pick;S.mix=S.mix.slice(0,pick);setMode('shoot');fillMix(pick);renderCounts();renderGrid()}scrollToSets()}}
 const dateOf=d=>new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 function renderHistory(){const h=$('#hist');
