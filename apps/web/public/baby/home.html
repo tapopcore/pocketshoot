@@ -394,8 +394,8 @@ html.veil .vbox video{filter:blur(26px)}
 .tvis .tag2{position:absolute;right:14px;top:14px;z-index:2;background:rgba(255,255,255,.94);border-radius:999px;padding:7px 12px;font:700 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--pink-deep)}
 @media(max-width:900px){.tbox{grid-template-columns:minmax(0,1fr)}.tvis{max-width:360px;order:-1}.tvis .me{left:8px}.tsets{gap:6px;padding:4px 2px}}
 /* expecting */
-.expect{padding-top:0}
-.ebox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;border-radius:28px;padding:clamp(22px,3.4vw,40px);background:linear-gradient(120deg,var(--pink-soft),#fff 50%,var(--blue-soft));box-shadow:0 0 0 1px var(--line)}
+.expect{padding-top:clamp(34px,4.6vw,60px);padding-bottom:clamp(6px,1.2vw,18px)}
+.ebox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:end;border-radius:28px;padding:clamp(22px,3.4vw,40px);background:linear-gradient(120deg,var(--pink-soft),#fff 50%,var(--blue-soft));box-shadow:0 0 0 1px var(--line)}
 .ebox h3{font-size:clamp(26px,3vw,36px)}.ebox p{margin:8px 0 0;color:var(--ink-2)}
 .eform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .eform label{display:block;font-size:13px;font-weight:600;color:var(--ink-2)}
@@ -403,7 +403,8 @@ html.veil .vbox video{filter:blur(26px)}
 .eform .ck{grid-column:1/-1;display:flex;gap:9px;align-items:flex-start;font-weight:500;font-size:13px;color:var(--ink-2)}
 .eform .ck input{margin-top:2px;width:17px;height:17px;accent-color:var(--pink-deep)}
 .eform .btn{grid-column:1/-1}
-.emsg{grid-column:1/-1;font-size:14px;min-height:1em}
+.emsg{grid-column:1/-1;font-size:14px}
+.emsg:empty{display:none}
 @media(max-width:760px){.ebox{grid-template-columns:minmax(0,1fr)}.eform{grid-template-columns:minmax(0,1fr);gap:12px}}
 
 /* reviews */
