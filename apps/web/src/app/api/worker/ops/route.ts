@@ -36,8 +36,7 @@ export const GET = publicHandler(async (req) => {
     const res = await openai().images.generate({ model: "gpt-image-2.5-sunburst", prompt, size: "1024x1536", quality: "high", n: 1 } as never) as unknown as { data: { b64_json: string }[] };
     const jpg = await sharp(Buffer.from(res.data[0].b64_json, "base64")).jpeg({ quality: 94 }).toBuffer();
     const key = `${ctx.orgId}/sample-${randomToken(6)}.jpg`;
-    const { error } = await db.storage.from("uploads").upload(key, jpg, { contentType: "image/jpeg", upsert: true });
-    if (error) throw error;
+    await putObject("uploads", key, jpg, "image/jpeg");
     const p = await createProduct(ctx, { name: "Sample product", category: "beauty", locks: [], uploads: [{ key, viewType: "front" }] } as never);
     await db.from("products").update({ archived_at: new Date().toISOString() }).eq("id", p.productId);
     return { productId: p.productId };

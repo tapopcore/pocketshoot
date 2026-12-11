@@ -1,5 +1,5 @@
 import { verifyMedia } from "@/lib/media";
-import { admin } from "@/lib/supabase";
+import { getObjectWithType, type Bucket } from "@/lib/storage";
 
 export const maxDuration = 30;
 
@@ -10,15 +10,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ bucket: 
   const u = new URL(req.url);
   const w = Number(u.searchParams.get("w")), e = Number(u.searchParams.get("e")), s = u.searchParams.get("s") ?? "";
   if (!verifyMedia(bucket, key, w, e, s)) return new Response("Not found", { status: 404 });
-  const { data, error } = await admin().storage.from(bucket).download(key);
-  if (error || !data) return new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
-  const input = Buffer.from(await data.arrayBuffer());
+  let input: Buffer, srcType: string;
+  try { ({ data: input, type: srcType } = await getObjectWithType(bucket as Bucket, key)); }
+  catch { return new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } }); }
   let body: Buffer, type = "image/webp";
   try {
     const sharp = (await import("sharp")).default;
     body = await sharp(input, { failOn: "none" }).rotate().resize({ width: w, height: w, fit: "inside", withoutEnlargement: true }).webp({ quality: 80, effort: 3 }).toBuffer();
   } catch {
-    body = input; type = data.type || "application/octet-stream";
+    body = input; type = srcType;
   }
   const age = Math.max(60, Math.floor(e - Date.now() / 1000));
   return new Response(new Uint8Array(body), {

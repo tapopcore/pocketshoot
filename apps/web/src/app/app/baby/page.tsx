@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { requireWeb } from "@/lib/auth";
 import { BABY_EXAMPLE_FOLDER } from "@/lib/baby/themes";
 import { integrations } from "@/lib/env";
-import { publicUrl } from "@/lib/storage";
+import { listFiles, publicUrl } from "@/lib/storage";
 import { admin } from "@/lib/supabase";
 import { BabyLab } from "./baby-lab";
 import "./baby.css";
@@ -23,8 +23,8 @@ async function loadExamples(): Promise<Record<string, string>> {
 /** Photos this workspace has already made, newest first. */
 async function loadSaved(orgId: string): Promise<{ key: string; themeId: string }[]> {
   try {
-    const { data } = await admin().storage.from("outputs").list(`baby/${orgId}`, { limit: 60, sortBy: { column: "name", order: "desc" } });
-    return (data ?? []).filter((f) => /^\d+-[a-z-]+\.jpg$/.test(f.name)).map((f) => ({ key: `baby/${orgId}/${f.name}`, themeId: f.name.replace(/^\d+-/, "").slice(0, -4) }));
+    const names = (await listFiles("outputs", `baby/${orgId}`, 500)).filter((n) => /^\d+-[a-z-]+\.jpg$/.test(n)).sort().reverse().slice(0, 60);
+    return names.map((n) => ({ key: `baby/${orgId}/${n}`, themeId: n.replace(/^\d+-/, "").slice(0, -4) }));
   } catch { return []; }
 }
 

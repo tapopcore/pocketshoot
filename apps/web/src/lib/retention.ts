@@ -1,6 +1,6 @@
 import "server-only";
 import { admin } from "./supabase";
-import type { Bucket } from "./storage";
+import { listR2Prefix, removeObjects, type Bucket } from "./storage";
 
 /** Deletes every object under a prefix (folders are walked recursively). */
 export async function removePrefix(bucket: Bucket, prefix: string): Promise<number> {
@@ -21,6 +21,8 @@ export async function removePrefix(bucket: Bucket, prefix: string): Promise<numb
     }
   };
   await walk(prefix);
+  const r2Keys = await listR2Prefix(bucket, prefix);
+  if (r2Keys.length) { await removeObjects(bucket, r2Keys); removed += r2Keys.length; }
   return removed;
 }
 
@@ -30,7 +32,7 @@ export async function applyRetention(failedDays: number) {
   const cutoff = new Date(Date.now() - failedDays * 86_400_000).toISOString();
   const { data: failed } = await db.from("generated_assets").select("id, storage_key").eq("quality_status", "fail").lt("created_at", cutoff).limit(500);
   if (failed?.length) {
-    await admin().storage.from("outputs").remove(failed.map((f) => f.storage_key));
+    await removeObjects("outputs", failed.map((f) => f.storage_key));
     await db.from("generated_assets").delete().in("id", failed.map((f) => f.id));
   }
   return { failedRemoved: failed?.length ?? 0 };

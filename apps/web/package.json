@@ -23,6 +23,7 @@
     "@packshot/core": "*",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.118.0",
+    "aws4fetch": "^1.0.20",
     "clsx": "^2.1.1",
     "jose": "^6.2.13",
     "jszip": "^3.10.2",
