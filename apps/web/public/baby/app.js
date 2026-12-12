@@ -68,6 +68,7 @@ async function boot(){
   S.cfg=cfg;applyBusiness();
   S.sb=supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'bs-auth',lock:async(_n,_t,fn)=>await fn()}});
   S.sb.auth.onAuthStateChange((ev,session)=>{S.session=session;S.token=session?.access_token||null;if(ev==='SIGNED_IN'&&!S.me)load();if(ev==='SIGNED_OUT')signedOut()});
+  await finishGoogle();
   const {data}=await S.sb.auth.getSession();
   if(location.search.includes('error_description')){const m=new URLSearchParams(location.search).get('error_description');history.replaceState(null,'','/app');toast(m||"Sign-in didn't work. Try again.")}
   if(data.session){await load()}else{bootDone();show('welcome')}
@@ -106,7 +107,29 @@ function setBalance(b,p){S.balance=b|0;const prof=p||S.me?.profile||{};const mad
 async function refreshMe(){try{const me=await api('/api/b/me');S.me=me;S.surprise=me.surprise|0;setTimeout(renderGiftRow);S.orders=me.orders||[];S.shoots=me.shoots||[];S.refs=me.refs||S.refs;setBalance(me.balance,me.profile);sync();syncDock();renderShoots()}catch(e){}}
 function signedOut(){S.me=null;S.token=null;S.shoots=[];S.refs=[];S.orders=[];blobCache.clear();if(!$('#welcome').hidden)return;closeSheets('force');show('welcome',{root:true})}
 
-$('#w-google').onclick=async()=>{if(!S.sb)return;const b=$('#w-google');b.disabled=true;const {error}=await S.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/app',queryParams:{prompt:'select_account'}}});if(error){b.disabled=false;toast("Google sign-in didn't open. Try email instead.")}};
+/* Google sign-in. With a client ID set, Google hands the person straight back to this page
+   (so Google's screen names baby-shoot.com, not the database's address), and the page then
+   passes Google's proof of identity to Supabase. Without one, it falls back to Supabase's own flow. */
+const GKEY='bs-gauth';
+const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('');
+async function sha256hex(t){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,'0')).join('')}
+$('#w-google').onclick=async()=>{if(!S.sb)return;const b=$('#w-google');b.disabled=true;
+  if(S.cfg?.googleClientId&&window.crypto?.subtle){try{
+    const nonce=rnd(32),state=rnd(16);sessionStorage.setItem(GKEY,JSON.stringify({nonce,state}));
+    const u=new URL('https://accounts.google.com/o/oauth2/v2/auth');
+    Object.entries({client_id:S.cfg.googleClientId,redirect_uri:location.origin+'/app',response_type:'id_token',scope:'openid email profile',nonce:await sha256hex(nonce),state,prompt:'select_account'}).forEach(([k,v])=>u.searchParams.set(k,v));
+    location.href=u.toString();return}catch(e){}}
+  const {error}=await S.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/app',queryParams:{prompt:'select_account'}}});if(error){b.disabled=false;toast("Google sign-in didn't open. Try email instead.")}};
+/* Back from Google: check it is our own request, then sign in with Google's ID token. */
+async function finishGoogle(){
+  if(!/[#&](id_token|error)=/.test(location.hash))return false;
+  const h=new URLSearchParams(location.hash.slice(1));history.replaceState(null,'',location.pathname+location.search);
+  let saved=null;try{saved=JSON.parse(sessionStorage.getItem(GKEY)||'null');sessionStorage.removeItem(GKEY)}catch(e){}
+  if(h.get('error')){if(h.get('error')!=='access_denied')toast("Google sign-in didn't work. Try again, or use email.");return true}
+  if(!saved||saved.state!==h.get('state')){toast("That sign-in link expired. Tap Continue with Google again.");return true}
+  const {error}=await S.sb.auth.signInWithIdToken({provider:'google',token:h.get('id_token'),nonce:saved.nonce});
+  if(error)toast("Google sign-in didn't work. Try again, or use email.");
+  return true}
 /* email sign-in: address, then the 6-digit code from the email */
 let rsT=null;
 const emailOk=()=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('#f-tel').value.trim());

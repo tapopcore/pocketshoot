@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 export const GET = publicHandler(async () => ({
   supabaseUrl: env.supabaseUrl,
   supabaseAnonKey: env.supabaseAnonKey,
+  googleClientId: env.googleClientId,
   payments: paymentMode(),
   business: await babyBusiness(),
 }));

@@ -9,6 +9,8 @@ export const env = {
   appName: process.env.NEXT_PUBLIC_APP_NAME || "PocketShoot",
   appUrl: (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, ""),
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || "",
+  /** Google sign-in client ID (public). When set, Baby Shoot signs in with Google on its own domain. */
+  googleClientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "",
   supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
   supabaseServiceKey: opt("SUPABASE_SERVICE_ROLE_KEY") || "",
   geminiKey: opt("GEMINI_API_KEY"),
