@@ -7,7 +7,8 @@ import { Spinner } from "@/components/ui";
 export function SignInForm({ next }: { next: string }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
-  const [stage, setStage] = useState<"email" | "code">("email");
+  const [password, setPassword] = useState("");
+  const [stage, setStage] = useState<"email" | "code" | "password">("email");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
@@ -37,6 +38,18 @@ export function SignInForm({ next }: { next: string }) {
       if (error) setError("That code didn't work or expired. Check it, or request a new code.");
       else window.location.href = next;
     } catch { setError("We couldn't verify the code. Check your connection and retry."); } finally { setBusy(false); }
+  }
+
+  async function signInPassword(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) setError("That email or password didn't work. Check them and try again.");
+      else window.location.href = next;
+    } catch { setError("We couldn't sign you in. Check your connection and retry."); } finally { setBusy(false); }
   }
 
   async function google() {
@@ -73,6 +86,18 @@ export function SignInForm({ next }: { next: string }) {
     </form>
   );
 
+  if (stage === "password") return (
+    <form onSubmit={signInPassword}>
+      <button type="button" className="link sm" style={{ color: "var(--muted)" }} onClick={() => { setStage("email"); setPassword(""); setError(null); }}><ArrowLeft />Back</button>
+      <h1 className="h2" style={{ fontSize: 40, marginTop: "var(--s5)" }}>Log in with a password</h1>
+      <p className="body muted" style={{ marginTop: "var(--s3)" }}>Enter the email and password for your account.</p>
+      <label className="field" style={{ marginTop: "var(--s6)" }}><span className="label">Email address</span><input className="input" type="email" required autoComplete="email" placeholder="you@yourbrand.com" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+      <label className="field" style={{ marginTop: "var(--s4)" }}><span className="label">Password</span><input className="input" type="password" required autoComplete="current-password" placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+      <button className="btn btn-lg btn-lime btn-block" style={{ marginTop: "var(--s5)" }} disabled={busy || !email || !password}>{busy ? <Spinner /> : "Log in"}</button>
+      {error && <p role="alert" className="sm" style={{ color: "var(--bad)", marginTop: "var(--s3)" }}>{error}</p>}
+    </form>
+  );
+
   const googleOn = process.env.NEXT_PUBLIC_GOOGLE_SIGNIN === "1";
   return (
     <div>
@@ -89,6 +114,7 @@ export function SignInForm({ next }: { next: string }) {
         <label className="field"><span className="label">Email address</span><input className="input" type="email" required autoComplete="email" placeholder="you@yourbrand.com" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <button className="btn btn-lg btn-lime btn-block" style={{ marginTop: "var(--s4)" }} disabled={busy || !email || cooldown > 0}>{busy ? <Spinner /> : cooldown > 0 ? `Try again in ${cooldown}s` : "Send me a login code"}</button>
       </form>
+      <button type="button" className="link sm" style={{ color: "var(--muted)", marginTop: "var(--s4)" }} onClick={() => { setStage("password"); setError(null); }}>Log in with a password instead</button>
       {error && <p role="alert" className="sm" style={{ color: "var(--bad)", marginTop: "var(--s3)" }}>{error}</p>}
     </div>
   );
