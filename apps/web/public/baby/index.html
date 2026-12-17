@@ -836,6 +836,8 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
           <div><h1 class="disp" style="font-size:30px;line-height:1.06">Your email</h1><p class="muted" style="margin-top:8px">We'll email you a code to sign you in. No password needed.</p></div>
           <p class="priv-one"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Your email only signs you in. Your baby's photos stay encrypted, and are never used to train AI.</p>
           <label class="field"><span>Email</span><input id="f-tel" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="you@example.com" enterkeyhint="send"></label>
+          <label class="field" id="p-pw-wrap" hidden><span>Password</span><input id="f-pw" type="password" autocomplete="current-password" maxlength="200" placeholder="Your password" enterkeyhint="go"></label>
+          <button class="linkbtn" id="p-pw-toggle" type="button" style="align-self:flex-start">Log in with a password instead</button>
         </div>
         <div id="p-step2" hidden style="display:flex;flex-direction:column;gap:22px">
           <div><h1 class="disp" style="font-size:30px;line-height:1.06">Enter the code</h1><p class="muted" style="margin-top:8px">Sent to <b id="p-num"></b>. <button class="linkbtn" id="p-change" type="button">Change</button></p></div>
