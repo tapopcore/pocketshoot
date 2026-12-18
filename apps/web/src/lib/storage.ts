@@ -56,7 +56,7 @@ export function publicUrl(key: string) {
 
 export async function putObject(bucket: Bucket, key: string, data: Buffer, contentType: string) {
   if (onR2(bucket)) {
-    const res = await r2Send("PUT", r2Url(bucket, key), { body: new Uint8Array(data), headers: { "content-type": contentType } });
+    const res = await r2Send("PUT", r2Url(bucket, key), { body: new Uint8Array(data), headers: { "content-type": contentType, "content-length": String(data.byteLength) } });
     if (!res.ok) throw new Error(`Storage upload failed: R2 ${res.status}`);
     return;
   }
