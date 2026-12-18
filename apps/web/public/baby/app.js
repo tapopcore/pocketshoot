@@ -134,13 +134,15 @@ async function finishGoogle(){
 let rsT=null;let pwMode=false;
 const emailOk=()=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('#f-tel').value.trim());
 function pStep(n){$('#p-step1').hidden=n!==1;$('#p-step2').hidden=n!==2;const g=$('#p-go');g.classList.remove('busy');
-  if(n===1){if(pwMode){const ok=emailOk()&&$('#f-pw').value.length>0;g.textContent=ok?'Log in':'Enter email and password';g.disabled=!ok}else{g.textContent=emailOk()?'Send code':'Enter your email';g.disabled=!emailOk()}}else{const ok=$('#f-otp').value.replace(/\D/g,'').length>=6;g.textContent=ok?'Sign in':'Enter the code';g.disabled=!ok}}
-$('#w-phone').onclick=()=>{$('#f-tel').value='';$('#f-otp').value='';$('#p-err').hidden=true;pwMode=false;$('#f-pw').value='';$('#p-pw-wrap').hidden=true;$('#p-pw-toggle').textContent='Log in with a password instead';pStep(1);show('phone');setTimeout(()=>$('#f-tel').focus(),350)};
+  if(n===1){if(pwMode){const ok=emailOk()&&(($('#f-pw')||{}).value||'').length>0;g.textContent=ok?'Log in':'Enter email and password';g.disabled=!ok}else{g.textContent=emailOk()?'Send code':'Enter your email';g.disabled=!emailOk()}}else{const ok=$('#f-otp').value.replace(/\D/g,'').length>=6;g.textContent=ok?'Sign in':'Enter the code';g.disabled=!ok}}
+$('#w-phone').onclick=()=>{$('#f-tel').value='';$('#f-otp').value='';$('#p-err').hidden=true;pwMode=false;if($('#f-pw')){$('#f-pw').value='';$('#p-pw-wrap').hidden=true;$('#p-pw-toggle').textContent='Log in with a password instead';}pStep(1);show('phone');setTimeout(()=>$('#f-tel').focus(),350)};
 $('#ph-back').onclick=()=>history.back();
 $('#f-tel').addEventListener('input',()=>pStep(1));
+if($('#p-pw-toggle')&&$('#f-pw')){
 $('#p-pw-toggle').onclick=()=>{pwMode=!pwMode;$('#p-pw-wrap').hidden=!pwMode;$('#p-pw-toggle').textContent=pwMode?'Use a login code instead':'Log in with a password instead';$('#p-err').hidden=true;pStep(1);if(pwMode)setTimeout(()=>$('#f-pw').focus(),50)};
 $('#f-pw').addEventListener('input',()=>pStep(1));
 $('#f-pw').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('#p-go').disabled){e.preventDefault();$('#p-go').click()}});
+}
 /* codes are 6 digits; up to 8 is accepted in case the sign-in settings change. Auto-submit at 8, or at 6 after a short pause. */
 let otpT=null;$('#f-otp').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,8);$('#p-err').hidden=true;pStep(2);clearTimeout(otpT);const n=e.target.value.length;if(n===8||n===6)otpT=setTimeout(()=>{if(!$('#p-go').disabled&&$('#f-otp').value.length===n)$('#p-go').click()},n===8?250:1400)});
 function resendTimer(){let t=45;const b=$('#p-resend');b.disabled=true;clearInterval(rsT);const tick=()=>{b.textContent=t>0?`Send a new code in ${t} s`:'Send a new code';b.disabled=t>0;t--;if(t<-1)clearInterval(rsT)};tick();rsT=setInterval(tick,1000)}

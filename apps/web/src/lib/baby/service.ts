@@ -63,7 +63,12 @@ export async function saveRef(orgId: string, file: File) {
   const { data, error } = await db.from("baby_refs").insert({ organization_id: orgId, storage_key: "pending", width: w, height: h }).select("id").single();
   if (error) throw error;
   const key = `baby-refs/${orgId}/${data.id}.jpg`;
-  await putObject("uploads", key, buf, "image/jpeg");
+  try {
+    await putObject("uploads", key, buf, "image/jpeg");
+  } catch (e) {
+    await db.from("baby_refs").delete().eq("id", data.id);
+    throw e;
+  }
   await db.from("baby_refs").update({ storage_key: key }).eq("id", data.id);
   return { id: data.id as string };
 }
