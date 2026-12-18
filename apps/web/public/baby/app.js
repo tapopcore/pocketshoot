@@ -80,7 +80,7 @@ async function doLoad(){
   try{
     const me=await api('/api/b/me');S.me=me;S.email=me.email||'';
     if(location.search.includes('code='))history.replaceState(null,'','/app'+location.hash);
-    const p=me.profile||{};S.baby={name:p.baby_name||'',age:p.age_band||'',sex:p.sex||''};
+    const p=me.profile||{};S.baby={name:p.baby_name||'',age:p.age_band||'',sex:p.sex||''};document.documentElement.dataset.sex=S.baby.sex==='boy'?'boy':'';
     S.prefs={...S.prefs,...(p.prefs||{})};applyTheme();renderPrefs();
     S.refs=me.refs||[];S.packs=me.packs||[];S.orders=me.orders||[];S.shoots=me.shoots||[];
     S.surprise=me.surprise|0;setBalance(me.balance,p);
@@ -105,7 +105,7 @@ async function resumeStart(onboarding){let raw=null;try{raw=localStorage.getItem
   if(!onboarding&&S.pick){S.after='one';openPhotos()}}
 function setBalance(b,p){S.balance=b|0;const prof=p||S.me?.profile||{};const made=S.shoots.reduce((a,s)=>a+s.baby_photos.length,0);S.freeLeft=!!prof.free_photo_granted&&S.balance>=1&&!made&&!S.orders.length}
 async function refreshMe(){try{const me=await api('/api/b/me');S.me=me;S.surprise=me.surprise|0;setTimeout(renderGiftRow);S.orders=me.orders||[];S.shoots=me.shoots||[];S.refs=me.refs||S.refs;setBalance(me.balance,me.profile);sync();syncDock();renderShoots()}catch(e){}}
-function signedOut(){S.me=null;S.token=null;S.shoots=[];S.refs=[];S.orders=[];blobCache.clear();if(!$('#welcome').hidden)return;closeSheets('force');show('welcome',{root:true})}
+function signedOut(){S.me=null;S.token=null;S.shoots=[];S.refs=[];S.orders=[];S.spUse=[];blobCache.clear();document.documentElement.dataset.sex='';if(!$('#welcome').hidden)return;closeSheets('force');show('welcome',{root:true})}
 
 /* Google sign-in. With a client ID set, Google hands the person straight back to this page
    (so Google's screen names baby-shoot.com, not the database's address), and the page then
@@ -169,7 +169,7 @@ $$('.wall .col').forEach((c,ci)=>{const l=wallIds.filter((_,i)=>i%3===ci);for(le
 
 /* ---------- baby details ---------- */
 AGES.forEach(([k,l])=>{const b=document.createElement('button');b.className='opt';b.setAttribute('role','radio');b.setAttribute('aria-checked','false');b.textContent=l;b.onclick=()=>{S.baby.age=k;$$('#ages .opt').forEach(x=>x.setAttribute('aria-checked',String(x===b)));$('#age-note').hidden=k!=='2+';canGo()};$('#ages').append(b)});
-SEXES.forEach(([k,l])=>{const b=document.createElement('button');b.className='opt sx';b.setAttribute('role','radio');b.setAttribute('aria-checked','false');b.textContent=l;b.dataset.k=k;b.onclick=()=>{S.baby.sex=k;$$('.opt.sx').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};$('#sexes').append(b)});
+SEXES.forEach(([k,l])=>{const b=document.createElement('button');b.className='opt sx';b.setAttribute('role','radio');b.setAttribute('aria-checked','false');b.textContent=l;b.dataset.k=k;b.onclick=()=>{S.baby.sex=k;document.documentElement.dataset.sex=k==='boy'?'boy':'';$$('.opt.sx').forEach(x=>x.setAttribute('aria-checked',String(x===b)))};$('#sexes').append(b)});
 const canGo=()=>{const n=$('#f-name').value.trim(),b=$('#baby-go');b.disabled=!(n&&S.baby.age);b.textContent=b.disabled?(n?'Choose an age':'Add a name and age'):'Continue'};
 const keepInView=()=>{const f=$('#f-name');if(document.activeElement===f)f.closest('.field').scrollIntoView({block:'center',behavior:'smooth'})};
 $('#f-name').addEventListener('focus',()=>{setTimeout(keepInView,320);setTimeout(keepInView,700)});
@@ -302,9 +302,12 @@ function thumb(id){if(!S.thumbs[id])S.thumbs[id]=blobUrl(`/api/b/refs/${id}`);re
 function renderUps(){
   const u=$('#ups');u.innerHTML='';
   if(S.bad){const d=document.createElement('div');d.className='up bad';d.innerHTML=`<img src="${S.bad.url}" alt="Photo that can't be used"><span>${esc(S.bad.msg)}</span><button class="x" aria-label="Remove this photo"><svg><use href="#i-x"/></svg></button>`;d.querySelector('.x').onclick=()=>{URL.revokeObjectURL(S.bad.url);S.bad=null;renderUps()};u.append(d)}
-  S.refs.forEach((id,i)=>{const d=document.createElement('div');d.className='up'+(id===S.justAdded?' new':'');d.innerHTML=`<img alt="Photo ${i+1} of your baby"><button class="x" aria-label="Remove photo ${i+1}"><svg><use href="#i-x"/></svg></button>`;
+  S.refs.forEach((id,i)=>{const d=document.createElement('div');const picking=S.after==='surprise';const on=(S.spUse||[]).includes(id);
+    d.className='up'+(id===S.justAdded?' new':'')+(picking?(on?' on':' out'):'');
+    d.innerHTML=`<img alt="Photo ${i+1} of your baby">`+(picking?`<span class="sel" aria-hidden="true">${on?'<svg><use href="#i-check"/></svg>':''}</span>`:'')+`<button class="x" aria-label="Remove photo ${i+1}"><svg><use href="#i-x"/></svg></button>`;
     thumb(id).then(url=>d.querySelector('img').src=url).catch(()=>{});
-    d.querySelector('.x').onclick=()=>{S.refs=S.refs.filter(x=>x!==id);renderUps();sync();api(`/api/b/refs/${id}`,{method:'DELETE'}).catch(e=>toast(e.message))};u.append(d)});
+    if(picking)d.onclick=e=>{if(e.target.closest('.x'))return;const s=new Set(S.spUse||[]);s.has(id)?s.delete(id):s.add(id);S.spUse=[...s];renderUps()};
+    d.querySelector('.x').onclick=e=>{e.stopPropagation();S.refs=S.refs.filter(x=>x!==id);S.spUse=(S.spUse||[]).filter(x=>x!==id);renderUps();sync();api(`/api/b/refs/${id}`,{method:'DELETE'}).catch(er=>toast(er.message))};u.append(d)});
   for(let k=0;k<S.uploading;k++){const d=document.createElement('div');d.className='up';d.innerHTML='<span class="spin">Adding</span>';u.append(d)}
   if(S.refs.length+S.uploading<5){const a=document.createElement('button');a.className='up add';a.innerHTML=`<svg><use href="#i-plus"/></svg>${S.refs.length?'Add more':'Add photos'}`;a.onclick=()=>$('#file').click();u.append(a)}
   S.justAdded=null;
@@ -313,7 +316,7 @@ function renderUps(){
   const go=$('#ph-go');$('#ph-done').hidden=!!S.after;$('#consent-line').hidden=!S.after;
   if(!S.after){go.hidden=true;$('#shape-wrap').hidden=true;$('#summary').hidden=true;return}
   go.hidden=false;$('#shape-wrap').hidden=false;$('#summary').hidden=false;
-  if(S.after==='surprise'){$('#summary').innerHTML=`<span class="sp-ic" style="width:40px;height:46px">${DICE}</span><span><b>Surprise photo</b><span>${spTag(true)} · ready in about 1 minute</span></span>`;go.disabled=!n||S.uploading>0;go.textContent=S.uploading?'Adding your photos':!n?'Add a photo first':'Make my surprise photo';return}
+  if(S.after==='surprise'){const sel=(S.spUse||S.refs).filter(id=>S.refs.includes(id)).length;$('#summary').innerHTML=`<span class="sp-ic" style="width:40px;height:46px">${DICE}</span><span><b>Surprise photo</b><span>${spTag(true)} · ${n>1?`using ${sel} of ${n} photos`:'ready in about 1 minute'}</span></span>`;go.disabled=!sel||S.uploading>0;go.textContent=S.uploading?'Adding your photos':!n?'Add a photo first':!sel?'Pick at least one photo':'Make my surprise photo';return}
   const ids=S.after==='one'?[S.pick]:S.mix;const k=ids.length;
   $('#summary').innerHTML=`<span class="stack">${ids.slice(0,3).map(i=>`<img src="${IMG[i]}" alt="">`).join('')}</span><span><b>${S.after==='one'?esc(byId(S.pick).name):k+' photos, mixed sets'}</b><span>${tagOf(k)} · ready in about ${k===1?'1 minute':Math.max(2,Math.ceil(k/4))+' minutes'}</span></span>`;
   go.disabled=!n||S.uploading>0;
@@ -329,13 +332,13 @@ $('#file').addEventListener('change',async e=>{
   if(S.bad){URL.revokeObjectURL(S.bad.url);S.bad=null}
   S.uploading+=files.length;renderUps();
   await Promise.all(files.map(async f=>{const prev=URL.createObjectURL(f);
-    try{const fd=new FormData();fd.append('photo',await prepare(f));const r=await api('/api/b/refs',{form:fd});S.refs.push(r.id);S.justAdded=r.id;URL.revokeObjectURL(prev)}
+    try{const fd=new FormData();fd.append('photo',await prepare(f));const r=await api('/api/b/refs',{form:fd});S.refs.push(r.id);if(S.after==='surprise')S.spUse=[...(S.spUse||[]),r.id];S.justAdded=r.id;URL.revokeObjectURL(prev)}
     catch(err){S.bad={url:prev,msg:err.code==='too_small'?'Too small. Add the original photo, not a screenshot.':err.message}}
     finally{S.uploading--;renderUps();sync()}}));
 });
 SHAPES.forEach(([k,l,[w,h]])=>{const b=document.createElement('button');b.className='shape';b.setAttribute('aria-pressed',String(k===S.shape));b.innerHTML=`<i style="width:${w}px;height:${h}px"></i>${l}<small>${k}</small>`;b.onclick=()=>{S.shape=k;$$('.shape').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};$('#shapes').append(b)});
 function openPhotos(){S.shape=S.prefs.shape||'4:5';$$('.shape').forEach((x,i)=>x.setAttribute('aria-pressed',String(SHAPES[i][0]===S.shape)));renderUps();openSheet('photos')}
-$('#ph-go').onclick=()=>{if(S.after==='surprise'){surprise($('#ph-go'));return}const ids=S.after==='one'?[S.pick]:[...S.mix];if(!covered(ids.length)){openPay(ids);return}startShoot(ids,$('#ph-go'))};
+$('#ph-go').onclick=()=>{if(S.after==='surprise'){goSurprise();return}const ids=S.after==='one'?[S.pick]:[...S.mix];if(!covered(ids.length)){openPay(ids);return}startShoot(ids,$('#ph-go'))};
 
 async function startShoot(ids,btn){
   S.celebrate=!S.shoots.some(x=>x.baby_photos.some(p=>p.status==='done'));
@@ -377,7 +380,7 @@ $('#pay-go').onclick=async()=>{
   try{await loadRazorpay()}catch(e){payFailed(e.message);return}
   b.textContent='Waiting for payment';
   const rz=new Razorpay({key:order.keyId,amount:order.amount,currency:order.currency,name:'Baby Shoot',description:order.description||`${n} photo${n>1?'s':''}`,image:location.origin+'/baby/icons/icon-192.png',order_id:order.razorpayOrderId,
-    prefill:{email:S.email||undefined},notes:{order_id:order.orderId},theme:{color:'#d63f74'},
+    prefill:{email:S.email||undefined},notes:{order_id:order.orderId},theme:{color:getComputedStyle(document.documentElement).getPropertyValue('--brand-deep').trim()||'#d63f74'},
     handler:async resp=>{b.textContent='Confirming payment';
       for(let i=0;i<3;i++){try{await api('/api/checkout/verify',{body:resp});await paid(order.orderId);return}catch(e){if(e.status&&e.status<500&&e.status!==0){break}await sleep(1500)}}
       // The payment went through at Razorpay; our webhook adds the photos even if this check failed.
@@ -399,14 +402,16 @@ function syncSurprise(){const has=S.refs.length>0,deal=!S.freeLeft&&!(S.surprise
 let spRecent=[];try{spRecent=JSON.parse(store.get('bs-surprised')||'[]')}catch(e){}
 function surprise(btn){if(busy)return;S.shape=S.prefs.shape||'4:5';
   const card=$('#surprise');card.classList.remove('roll');void card.offsetWidth;card.classList.add('roll');
-  if(!S.refs.length){S.after='surprise';openPhotos();return}
-  if(S.freeLeft){startSurprise('credits',btn);return}
-  if(S.surprise>0){startSurprise('surprise',btn);return}
+  S.after='surprise';S.spUse=S.refs.slice();openPhotos()}
+function goSurprise(){const use=(S.spUse||S.refs).filter(id=>S.refs.includes(id));
+  if(!use.length){toast('Pick at least one photo of your baby.');return}
+  if(S.freeLeft){startSurprise('credits',$('#ph-go'));return}
+  if(S.surprise>0){startSurprise('surprise',$('#ph-go'));return}
   openSurprisePay()}
 async function startSurprise(pay,btn){if(busy)return;busy=true;
   S.celebrate=!S.shoots.some(x=>x.baby_photos.some(p=>p.status==='done'));
   if(btn&&btn.id!=='surprise'){btn.disabled=true;btn.classList.add('busy');btn.textContent='Rolling the dice'}
-  try{const r=await api('/api/b/surprise',{body:{shape:S.shape,refIds:S.refs.slice(0,5),pay,avoid:spRecent.slice(0,12)},timeout:40000});
+  try{const r=await api('/api/b/surprise',{body:{shape:S.shape,refIds:(S.spUse&&S.spUse.length?S.spUse:S.refs).filter(id=>S.refs.includes(id)).slice(0,5),pay,avoid:spRecent.slice(0,12)},timeout:40000});
     spRecent=[r.themeId,...spRecent].slice(0,12);store.set('bs-surprised',JSON.stringify(spRecent));
     if(pay==='surprise')S.surprise=Math.max(0,(S.surprise|0)-1);else{S.balance=Math.max(0,S.balance-1);S.freeLeft=false}
     const shoot={id:r.id,shape:S.shape,status:'running',created_at:new Date().toISOString(),baby_photos:[{id:'tmp0',idx:0,theme_id:r.themeId,status:'queued'}]};
@@ -430,7 +435,7 @@ $('#sp-go').onclick=async()=>{if(busy)return;const b=$('#sp-go');busy=true;b.dis
   try{await loadRazorpay()}catch(e){spFailed(e.message);return}
   b.textContent='Waiting for payment';
   const rz=new Razorpay({key:order.keyId,amount:order.amount,currency:order.currency,name:'Baby Shoot',description:order.description||'Surprise photo',image:location.origin+'/baby/icons/icon-192.png',order_id:order.razorpayOrderId,
-    prefill:{email:S.email||undefined},notes:{order_id:order.orderId},theme:{color:'#d63f74'},
+    prefill:{email:S.email||undefined},notes:{order_id:order.orderId},theme:{color:getComputedStyle(document.documentElement).getPropertyValue('--brand-deep').trim()||'#d63f74'},
     handler:async resp=>{b.textContent='Confirming payment';
       for(let i=0;i<3;i++){try{await api('/api/checkout/verify',{body:resp});break}catch(e){if(e.status&&e.status<500&&e.status!==0)break;await sleep(1500)}}
       await spPaid()},
@@ -475,7 +480,7 @@ $('#gf-go').onclick=async()=>{if(busy)return;const to=$('#gf-to').value.trim(),f
   try{await loadRazorpay()}catch(e){giftFailed(e.message);return}
   b.textContent='Waiting for payment';
   const rz=new Razorpay({key:order.keyId,amount:order.amount,currency:order.currency,name:'Baby Shoot',description:order.description||'Gift shoot',image:location.origin+'/baby/icons/icon-192.png',order_id:order.razorpayOrderId,
-    prefill:{email:S.email||undefined},notes:{order_id:order.orderId},theme:{color:'#d63f74'},
+    prefill:{email:S.email||undefined},notes:{order_id:order.orderId},theme:{color:getComputedStyle(document.documentElement).getPropertyValue('--brand-deep').trim()||'#d63f74'},
     handler:async resp=>{b.textContent='Confirming payment';
       for(let i=0;i<3;i++){try{await api('/api/checkout/verify',{body:resp});break}catch(e){if(e.status&&e.status<500&&e.status!==0)break;await sleep(1500)}}
       await giftPaid(order.orderId)},
