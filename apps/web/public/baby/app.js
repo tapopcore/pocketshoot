@@ -2,7 +2,7 @@
    Talks to /api/b/* with the signed-in user's token. Photos are fetched as blobs so they never sit at a public URL. */
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const FAMS=['All','Indian','Classic','Floral','Minimal','Playful','Fine art','Sky'];
+const FAMS=['All','Indian','Classic','Floral','Minimal','Playful','Dress-up','Fine art','Sky'];
 const AGES=[['u2','Under 2 weeks'],['2-4','2 to 4 weeks'],['1-2','1 to 2 months'],['2+','Over 2 months']];
 const SEXES=[['boy','Boy'],['girl','Girl'],['','Rather not say']];
 const AGE_TXT={'u2':'under 2 weeks','2-4':'2 to 4 weeks','1-2':'1 to 2 months','2+':'over 2 months'};
@@ -187,7 +187,7 @@ function mixFor(n,seed=0){const pools=FAMS.slice(1).map(f=>THEMES.filter(t=>t.fa
 /* Studio newborn shoots in Delhi NCR start around Rs 25,000 (Dey's Photography Gold, Memories by Barkha Classic) and go to Rs 60,000. Checked Nov 2026. */
 const STUDIO_FROM=25000;
 const ANGLES=[['overhead','From above'],['eye','Eye level'],['close','Close-up']];
-const FAM_SUB={'Indian':'Festivals, gods and home traditions','Floral':'Fresh flowers and soft colour','Playful':'Little props, big smiles','Classic':'Timeless studio looks','Minimal':'One colour, lots of texture','Fine art':'Moody light, painterly feel','Sky':'Moons, stars and clouds'};
+const FAM_SUB={'Indian':'Festivals, gods and home traditions','Floral':'Fresh flowers and soft colour','Playful':'Little props, big smiles','Classic':'Timeless studio looks','Minimal':'One colour, lots of texture','Fine art':'Moody light, painterly feel','Sky':'Moons, stars and clouds','Dress-up':'Tiny costumes and props'};
 const FAVES=['krishna','balloon','cricket','paper-moon','marigold','flower-nest','white-bucket','teddy','rose-heart','diwali','lotus','sage'];
 S.cam='';S.q='';
 const norm=x=>String(x||'').toLowerCase();
