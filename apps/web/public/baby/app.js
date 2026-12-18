@@ -2,7 +2,7 @@
    Talks to /api/b/* with the signed-in user's token. Photos are fetched as blobs so they never sit at a public URL. */
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const FAMS=['All','Indian','Classic','Floral','Minimal','Playful','Dress-up','Fine art','Sky'];
+const FAMS=['All','Indian','Classic','Floral','Minimal','Playful','Fine art','Sky'];
 const AGES=[['u2','Under 2 weeks'],['2-4','2 to 4 weeks'],['1-2','1 to 2 months'],['2+','Over 2 months']];
 const SEXES=[['boy','Boy'],['girl','Girl'],['','Rather not say']];
 const AGE_TXT={'u2':'under 2 weeks','2-4':'2 to 4 weeks','1-2':'1 to 2 months','2+':'over 2 months'};
