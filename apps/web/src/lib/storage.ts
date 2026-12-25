@@ -86,7 +86,14 @@ export async function removeObjects(bucket: Bucket, keys: string[]) {
   if (list.length === 0) return;
   if (onR2(bucket)) {
     for (let i = 0; i < list.length; i += 20) {
-      await Promise.all(list.slice(i, i + 20).map((k) => r2Send("DELETE", r2Url(bucket, k)).catch(() => null)));
+      await Promise.all(list.slice(i, i + 20).map(async (k) => {
+        for (let t = 0; t < 3; t++) {
+          const res = await r2Send("DELETE", r2Url(bucket, k)).catch(() => null);
+          if (res && (res.ok || res.status === 404)) return;
+        }
+        // Say so instead of pretending: a photo someone asked us to delete must really be gone.
+        throw new Error(`Storage delete failed for ${bucket}/${k}`);
+      }));
     }
   }
   for (let i = 0; i < list.length; i += 500) await admin().storage.from(bucket).remove(list.slice(i, i + 500));

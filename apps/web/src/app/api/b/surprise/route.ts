@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ApiError, body, handler } from "@/lib/api";
 import { BabyError, ensureBabyAccount, runShoot, startSurprise } from "@/lib/baby/service";
 import { admin } from "@/lib/supabase";
+import { rateLimit } from "@/lib/observe";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,6 +17,7 @@ export const POST = handler(async (req, ctx) => {
     pay: z.enum(["surprise", "credits"]),
     avoid: z.array(z.string().max(40)).max(20).optional(),
   }));
+  if (!(await rateLimit(`baby-shoot:${ctx.orgId}`, 40, 3600))) throw new ApiError(429, "That's a lot in one hour. Please try again a little later.");
   const profile = await ensureBabyAccount(ctx);
   if (!profile.consent_at) await admin().from("baby_profiles").update({ consent_at: new Date().toISOString() }).eq("organization_id", ctx.orgId);
   let r: { id: string; themeId: string } | null;

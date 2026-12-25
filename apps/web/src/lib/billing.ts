@@ -129,20 +129,31 @@ export async function markOrderPaid(orderId: string, payment: { gateway: string;
     { order_id: orderId, gateway: payment.gateway, gateway_payment_id: payment.paymentId, status: "captured", amount_minor: payment.amountMinor, method: payment.method ?? null, raw: payment.raw ?? null },
     { onConflict: "gateway,gateway_payment_id", ignoreDuplicates: true },
   );
-  const { data: updated } = await db.from("orders").update({ status: "paid", paid_at: new Date().toISOString() }).eq("id", orderId).neq("status", "paid").select("id");
-  if (!updated?.length) return { alreadyPaid: true };
+  const { data: updated } = await db.from("orders").update({ status: "paid", paid_at: new Date().toISOString() }).eq("id", orderId).in("status", ["created", "pending", "failed"]).select("id");
+  const first = !!updated?.length;
+  // Refunded or cancelled orders stay that way, even if an old payment message is sent again.
+  if (!first && order.status !== "paid") {
+    const { data: now } = await db.from("orders").select("status").eq("id", orderId).single();
+    if (now?.status !== "paid") return { alreadyPaid: true };
+  }
+  // Everything below up to the invoice is safe to repeat. It runs again for a paid order, so if the
+  // credits failed to land the first time, Razorpay's next message puts them right.
 
   // A Baby Shoot bought as a gift: the photos wait for whoever claims the gift link, not the buyer.
   const isGift = order.channel === "baby" && (await activateGift(orderId));
   // Surprise photos go to their own wallet, so the surprise price can only buy a set the app picks.
   const isSurprise = order.channel === "baby" && String((order.pack_snapshot as { code?: string } | null)?.code ?? "").startsWith("baby_surprise");
-  if (isSurprise) await db.rpc("baby_surprise_add", { p_org: order.organization_id, p_n: order.credits, p_source: `order:${orderId}` });
+  if (isSurprise) {
+    const { error: sErr } = await db.rpc("baby_surprise_add", { p_org: order.organization_id, p_n: order.credits, p_source: `order:${orderId}` });
+    if (sErr) throw new Error(`surprise grant failed: ${sErr.message}`);
+  }
   if (!isGift && !isSurprise) await grantPaidCredits({ orgId: order.organization_id, orderId, credits: order.credits, bonus: order.bonus_credits, channel: order.channel });
-  if (order.coupon_id) {
+  if (first && order.coupon_id) {
     const { data: c } = await db.from("coupons").select("redeemed_count").eq("id", order.coupon_id).single();
     if (c) await db.from("coupons").update({ redeemed_count: c.redeemed_count + 1 }).eq("id", order.coupon_id);
   }
   if (order.gateway === "razorpay" || order.gateway === "sandbox") await createInvoice(orderId);
+  if (!first) return { alreadyPaid: true };
   const { count } = await db.from("orders").select("id", { count: "exact", head: true }).eq("organization_id", order.organization_id).eq("status", "paid");
   await track((count ?? 0) > 1 ? "repeat_purchase" : "purchase_completed", { orgId: order.organization_id, userId: order.created_by }, { channel: order.channel, credits: order.credits, total: order.total_minor, currency: order.currency });
   return { alreadyPaid: false };
@@ -182,6 +193,7 @@ export async function createInvoice(orderId: string) {
     tax: { ...order.tax, ratePercent: seller.gstRatePercent, inWords: rupeesInWords(order.total_minor) },
     total_minor: order.total_minor, currency: order.currency, issued_at: issued.toISOString(),
   }).select("id").single();
+  if (error?.code === "23505") return (await db.from("invoices").select("id").eq("order_id", orderId).single()).data?.id; // made by a parallel confirmation
   if (error) throw error;
   await db.from("orders").update({ invoice_id: inv.id }).eq("id", orderId);
   return inv.id;

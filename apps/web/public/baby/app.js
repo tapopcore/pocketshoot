@@ -313,7 +313,7 @@ function renderUps(){
   S.justAdded=null;
   const n=S.refs.length;$$('#meter i').forEach((m,i)=>m.classList.toggle('on',i<n));
   $('#like-word').textContent=n?`${n} of 5`:'None yet';
-  const go=$('#ph-go');$('#ph-done').hidden=!!S.after;$('#consent-line').hidden=!S.after;
+  const go=$('#ph-go');$('#ph-done').hidden=!!S.after;$('#consent-line').hidden=false;
   if(!S.after){go.hidden=true;$('#shape-wrap').hidden=true;$('#summary').hidden=true;return}
   go.hidden=false;$('#shape-wrap').hidden=false;$('#summary').hidden=false;
   if(S.after==='surprise'){const sel=(S.spUse||S.refs).filter(id=>S.refs.includes(id)).length;$('#summary').innerHTML=`<span class="sp-ic" style="width:40px;height:46px">${DICE}</span><span><b>Surprise photo</b><span>${spTag(true)} · ${n>1?`using ${sel} of ${n} photos`:'ready in about 1 minute'}</span></span>`;go.disabled=!sel||S.uploading>0;go.textContent=S.uploading?'Adding your photos':!n?'Add a photo first':!sel?'Pick at least one photo':'Make my surprise photo';return}
@@ -324,7 +324,7 @@ function renderUps(){
 }
 /* shrink big phone photos before upload; the server still checks the size */
 async function prepare(file){
-  try{const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});const m=Math.max(bmp.width,bmp.height);if(m<=2048&&file.type==='image/jpeg'&&file.size<6e6){bmp.close&&bmp.close();return file}
+  try{const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});const m=Math.max(bmp.width,bmp.height);if(m<=2048&&file.type==='image/jpeg'&&file.size<4e6){bmp.close&&bmp.close();return file}
     const s=Math.min(1,2048/m);const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close&&bmp.close();
     const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return b?new File([b],'photo.jpg',{type:'image/jpeg'}):file}catch(e){return file}}
 $('#file').addEventListener('change',async e=>{
@@ -761,7 +761,7 @@ function askReview(){const k='bs-review:'+S.email;if(!S.email||store.get(k))retu
   $('#rv-body').addEventListener('input',ok);
   $('#rv-send').onclick=async()=>{const b=$('#rv-send');b.disabled=true;try{await api('/api/b/review',{method:'POST',body:{rating:rvStars,body:$('#rv-body').value.trim(),name:$('#rv-name').value.trim(),city:$('#rv-city').value.trim(),show:$('#rv-ok').checked}});closeSheets();toast('Thank you. That really helps.')}catch(e){b.disabled=false;toast("Couldn't send. Try again.")}};
 })();
-let zipLib=null;function zipOf(files){if(!zipLib)zipLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+let zipLib=null;function zipOf(files){if(!zipLib)zipLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='/baby/jszip.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
   return zipLib.then(async()=>{const z=new JSZip();files.forEach(f=>z.file(f.name,f));const b=await z.generateAsync({type:'blob'});return new File([b],`${(S.baby.name||'baby').replace(/[^\w-]+/g,'-').toLowerCase()}-shoot.zip`,{type:'application/zip'})})}
 async function sharePhotos(list,wa){if(!list.length)return;try{const files=[];for(const p of list)files.push(await fileFor(p));
   const text=wa?`${S.baby.name?S.baby.name+"'s":'Our'} newborn shoot`:'';

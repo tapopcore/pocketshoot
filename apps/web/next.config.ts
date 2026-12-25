@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
       { source: "/baby/sets/:path*", headers: media },
       { source: "/baby/brand/:path*", headers: media },
       { source: "/baby/icons/:path*", headers: media },
-      { source: "/((?!shopify).*)", headers: [...security, { key: "X-Frame-Options", value: "DENY" }] },
+      { source: "/((?!shopify).*)", headers: [...security, { key: "X-Frame-Options", value: "DENY" }, { key: "Content-Security-Policy", value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'" }] },
       // The Shopify admin embeds these pages; frame-ancestors is set per shop in middleware.
       { source: "/shopify/:path*", headers: security },
     ];

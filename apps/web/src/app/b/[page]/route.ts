@@ -6,7 +6,7 @@ export const revalidate = 300;
 
 type Biz = Awaited<ReturnType<typeof babyBusiness>>;
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-const UPDATED = "27 November 2026";
+const UPDATED = "25 December 2026";
 
 function who(b: Biz) { return b.legalName ? `${esc(b.legalName)}, trading as ${esc(b.owner)} ("we", "us"), which runs Baby Shoot` : `Baby Shoot ("we", "us")`; }
 function contactLines(b: Biz) {
@@ -44,15 +44,15 @@ const PAGES: Record<string, { title: string; body: (b: Biz, packs: Awaited<Retur
   privacy: { title: "Privacy policy", body: (b) => `
 <p>This policy explains how ${who(b)} handles your information, in line with India's Digital Personal Data Protection Act, 2023.</p>
 <h2>What we collect</h2>
-<p>Your name and email (or Google account name and email), your baby's name and age band if you add them, the photos of your baby you add, the portraits we make, and a record of your payments and invoices. Card, UPI and bank details stay with Razorpay; we never see them.</p>
+<p>Your name and email (or Google account name and email), your baby's name and age band if you add them, the photos of your baby you add, the portraits we make, and a record of your payments and invoices. If you send a gift, the names and message you write. If you ask for a reminder, your WhatsApp number and due month. Card, UPI and bank details stay with Razorpay; we never see them.</p>
 <h2>Why we use it</h2>
 <p>Only to sign you in, make and deliver your portraits, keep your shoots, issue GST invoices, prevent misuse of free photos, and answer you when you contact us. We never sell your data, never use your baby's photos for advertising, and never use them to train AI models.</p>
 <h2>Your baby's photos</h2>
 <p>A baby's photos are a child's personal data. We process them only with your consent as parent or guardian, which you give when you add them, and only to make your portraits. We do not track or profile children.</p>
 <h2>Who helps us</h2>
-<p>OpenAI (image generation), Razorpay (payments), Supabase and Vercel (secure hosting and storage), and Google (if you sign in with Google). Each gets only what it needs to do its part. Our image partner may keep a copy for up to 30 days for safety checks before deleting it.</p>
+<p>OpenAI (image generation), Razorpay (payments), Cloudflare (private photo storage), Supabase (accounts and database), Vercel (hosting), Resend (sign-in emails), and Google (if you sign in with Google). Each gets only what it needs to do its part. Some of them process data outside India. Our image partner may keep a copy for up to 30 days for safety checks before deleting it.</p>
 <h2>How long we keep it</h2>
-<p>Photos of your baby that you add are deleted after 90 days, or after each shoot if you choose that in the app. Portraits stay in your account until you delete them or your account. Invoices are kept for 8 years because tax law requires it.</p>
+<p>Photos of your baby that you add are deleted after 90 days, or after each shoot if you choose that in the app. A reminder number is used for one message. Portraits stay in your account until you delete them or your account. Invoices are kept for 8 years because tax law requires it.</p>
 <h2>Your rights</h2>
 <p>You can see, correct, download or delete your data at any time from the You tab in the app. Deleting your account erases your baby's photos, shoots and details. You can withdraw consent the same way. For anything else, or a complaint, write to us below; we reply within 7 days.</p>
 <h2>Grievance contact</h2><p>${contactLines(b) || "Use Contact us in the app."}</p>` },

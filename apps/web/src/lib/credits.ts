@@ -53,7 +53,13 @@ export function normalizeEmail(email: string): string {
   return `${l}@${domain === "googlemail.com" ? "gmail.com" : domain}`;
 }
 
-const DISPOSABLE = ["mailinator.com", "tempmail.com", "10minutemail.com", "guerrillamail.com", "yopmail.com", "trashmail.com", "sharklasers.com", "getnada.com", "temp-mail.org", "dispostable.com"];
+const DISPOSABLE = ["mailinator.com", "tempmail.com", "10minutemail.com", "guerrillamail.com", "yopmail.com", "trashmail.com", "sharklasers.com", "getnada.com", "temp-mail.org", "dispostable.com",
+  "maildrop.cc", "mailnesia.com", "moakt.com", "throwawaymail.com", "fakeinbox.com", "tempmailo.com", "emailondeck.com", "mohmal.com", "mintemail.com", "guerrillamail.net", "guerrillamail.org", "grr.la", "tempinbox.com", "mailcatch.com", "inboxkitten.com", "tempr.email", "discard.email", "spamgourmet.com", "1secmail.com", "minuteinbox.com"];
+
+export function isDisposableEmail(email: string): boolean {
+  const n = normalizeEmail(email);
+  return DISPOSABLE.some((d) => n.endsWith("@" + d) || n.endsWith("." + d));
+}
 
 /**
  * Gives free trial credits once per real email address, with limits per network.
@@ -64,7 +70,7 @@ export async function grantTrialIfEligible(ctx: AuthContext, ip: string): Promis
   const policy = (await getSettings()).credit_policy;
   if (policy.trialCredits <= 0) return 0;
   const email = normalizeEmail(ctx.email);
-  if (DISPOSABLE.some((d) => email.endsWith("@" + d))) return 0;
+  if (isDisposableEmail(email)) return 0;
   const db = admin();
   const ipHash = sha256(`trial:${ip}`);
   const { data: prior } = await db.from("trial_grants").select("id").eq("email_normalized", email).maybeSingle();
@@ -101,7 +107,8 @@ export async function grantPaidCredits(opts: { orgId: string; orderId: string; c
     p_org: opts.orgId, p_kind: "paid", p_entry_type: "purchase", p_quantity: opts.credits, p_expires_at: expires.toISOString(),
     p_source_type: `order:${opts.channel}`, p_source_ref: opts.orderId, p_idempotency_key: `order:${opts.orderId}`, p_order_id: opts.orderId,
   });
-  if (error) throw new Error(`grant failed: ${error.message}`);
+  // 23505: the same grant landed a moment earlier from the other confirmation, which is what we want.
+  if (error && error.code !== "23505") throw new Error(`grant failed: ${error.message}`);
   if (opts.bonus > 0) {
     await db.rpc("grant_credits", {
       p_org: opts.orgId, p_kind: "promo", p_entry_type: "promo", p_quantity: opts.bonus,

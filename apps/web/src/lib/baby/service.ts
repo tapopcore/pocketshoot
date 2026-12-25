@@ -7,8 +7,11 @@ import { env } from "@/lib/env";
 import { openai } from "@/lib/llm";
 import { classifyHttpError } from "@/lib/providers";
 import { getObject, putObject, removeObjects } from "@/lib/storage";
-import { normalizeEmail } from "@/lib/credits";
-import type { AuthContext } from "@/lib/auth";
+import { removePrefix } from "@/lib/retention";
+import { isDisposableEmail, normalizeEmail } from "@/lib/credits";
+import { rateLimit } from "@/lib/observe";
+import { sha256 } from "@/lib/crypto";
+import { clientIp, type AuthContext } from "@/lib/auth";
 import { BABY_HIDDEN, BABY_SIZES, BABY_THEMES, babyPrompt, babyTheme, type BabySex, type BabyShape, type BabyState } from "./themes";
 
 const MODEL = "gpt-image-2.5-sunburst";
@@ -16,8 +19,18 @@ const MODEL = "gpt-image-2.5-sunburst";
 const QUALITY = "high";
 let fidelityOk = true; // turned off for this server instance if the model rejects input_fidelity
 export const BABY_PACKS = [1, 6, 10, 15] as const;
+/** Photos of the baby one account can keep at a time. The app shows the latest five. */
+const MAX_REFS = 60;
 
 export interface BabyProfile { baby_name: string | null; age_band: string | null; sex?: "boy" | "girl" | null; prefs: Record<string, unknown>; consent_at: string | null; free_photo_granted: boolean }
+
+/** Stops one person farming free photos with throwaway addresses. The network limit is generous because Indian mobile networks share IPs. */
+async function freePhotoAllowed(ctx: AuthContext) {
+  if (ctx.email && isDisposableEmail(ctx.email)) return false;
+  const ip = await clientIp();
+  const net = ip.includes(":") ? ip.split(":").slice(0, 4).join(":") : ip;
+  return rateLimit(`baby-free:${sha256(net).slice(0, 24)}`, 20, 86_400);
+}
 
 /** First visit on Baby Shoot: make the profile and give one free photo, once per person. */
 export async function ensureBabyAccount(ctx: AuthContext, phone?: string | null): Promise<BabyProfile> {
@@ -26,7 +39,7 @@ export async function ensureBabyAccount(ctx: AuthContext, phone?: string | null)
   if (existing) return existing as BabyProfile;
   await db.from("baby_profiles").insert({ organization_id: ctx.orgId, user_id: ctx.userId }).select().maybeSingle();
   const identity = ctx.email ? `email:${normalizeEmail(ctx.email)}` : phone ? `phone:${phone.replace(/\D/g, "").slice(-10)}` : `user:${ctx.userId}`;
-  const { error } = await db.from("baby_free_grants").insert({ identity_key: identity, organization_id: ctx.orgId });
+  const { error } = (await freePhotoAllowed(ctx)) ? await db.from("baby_free_grants").insert({ identity_key: identity, organization_id: ctx.orgId }) : { error: { message: "not eligible" } };
   if (!error) {
     await db.rpc("grant_credits", {
       p_org: ctx.orgId, p_kind: "trial", p_entry_type: "trial", p_quantity: 1, p_expires_at: null,
@@ -60,6 +73,8 @@ export async function saveRef(orgId: string, file: File) {
   } catch { throw new BabyError(400, "bad_image", "That file doesn't look like a photo we can read."); }
   if (Math.max(w, h) < 1000) throw new BabyError(422, "too_small", "Too small. Add the original photo, not a screenshot.");
   const db = admin();
+  const { count } = await db.from("baby_refs").select("id", { count: "exact", head: true }).eq("organization_id", orgId);
+  if ((count ?? 0) >= MAX_REFS) throw new BabyError(409, "too_many", "You have a lot of photos saved. Remove some old ones first.");
   const { data, error } = await db.from("baby_refs").insert({ organization_id: orgId, storage_key: "pending", width: w, height: h }).select("id").single();
   if (error) throw error;
   const key = `baby-refs/${orgId}/${data.id}.jpg`;
@@ -103,28 +118,32 @@ export async function startSurprise(ctx: AuthContext, input: { shape: BabyShape;
   const theme = inFam[Math.floor(Math.random() * inFam.length)];
   const { data: shoot, error } = await db.from("baby_shoots").insert({ organization_id: ctx.orgId, user_id: ctx.userId, shape: input.shape, ref_ids: refs.map((r) => r.id), credits_spent: input.pay === "credits" ? 1 : 0, paid_with: input.pay }).select("id").single();
   if (error) throw error;
+  // The photo is saved before the credit is taken, so a credit is never spent on nothing.
+  const { error: pe } = await db.from("baby_photos").insert({ shoot_id: shoot.id, organization_id: ctx.orgId, idx: 0, theme_id: theme.id, moment: Math.floor(Math.random() * 4) });
+  if (pe) { await db.from("baby_shoots").delete().eq("id", shoot.id); throw pe; }
   const { data: ok } = input.pay === "surprise"
     ? await db.rpc("baby_surprise_spend", { p_org: ctx.orgId, p_source: `shoot:${shoot.id}` })
     : await db.rpc("baby_spend", { p_org: ctx.orgId, p_shoot: shoot.id, p_quantity: 1 });
   if (!ok) { await db.from("baby_shoots").delete().eq("id", shoot.id); return null; }
-  await db.from("baby_photos").insert({ shoot_id: shoot.id, organization_id: ctx.orgId, idx: 0, theme_id: theme.id, moment: Math.floor(Math.random() * 4) });
   return { id: shoot.id as string, themeId: theme.id };
 }
 
 /** Create a shoot, spend its credits and queue every photo. Returns null when the wallet is short. */
 export async function startShoot(ctx: AuthContext, input: { themeIds: string[]; shape: BabyShape; refIds: string[] }) {
   const themes = input.themeIds.map(babyTheme);
-  if (!themes.length || themes.length > 15 || themes.some((t) => !t)) throw new BabyError(400, "bad_request", "Pick between 1 and 15 sets.");
+  if (!themes.length || themes.length > 15 || themes.some((t) => !t || BABY_HIDDEN.has(t.id))) throw new BabyError(400, "bad_request", "Pick between 1 and 15 sets.");
   if (!BABY_SIZES[input.shape]) throw new BabyError(400, "bad_request", "Unknown photo shape.");
   const db = admin();
   const { data: refs } = await db.from("baby_refs").select("id").eq("organization_id", ctx.orgId).in("id", input.refIds.slice(0, 5));
   if (!refs?.length) throw new BabyError(400, "no_photos", "Add at least one photo of your baby.");
   const { data: shoot, error } = await db.from("baby_shoots").insert({ organization_id: ctx.orgId, user_id: ctx.userId, shape: input.shape, ref_ids: refs.map((r) => r.id), credits_spent: themes.length }).select("id").single();
   if (error) throw error;
-  const { data: ok } = await db.rpc("baby_spend", { p_org: ctx.orgId, p_shoot: shoot.id, p_quantity: themes.length });
-  if (!ok) { await db.from("baby_shoots").delete().eq("id", shoot.id); return null; }
   const n = themes.length;
-  await db.from("baby_photos").insert(themes.map((t, i) => ({ shoot_id: shoot.id, organization_id: ctx.orgId, idx: i, theme_id: t!.id, moment: n === 1 ? 0 : i % 12 })));
+  // The photos are saved before the credits are taken, so credits are never spent on nothing.
+  const { error: pe } = await db.from("baby_photos").insert(themes.map((t, i) => ({ shoot_id: shoot.id, organization_id: ctx.orgId, idx: i, theme_id: t!.id, moment: n === 1 ? 0 : i % 12 })));
+  if (pe) { await db.from("baby_shoots").delete().eq("id", shoot.id); throw pe; }
+  const { data: ok } = await db.rpc("baby_spend", { p_org: ctx.orgId, p_shoot: shoot.id, p_quantity: n });
+  if (!ok) { await db.from("baby_shoots").delete().eq("id", shoot.id); return null; }
   return shoot.id as string;
 }
 
@@ -153,14 +172,61 @@ async function loadRefs(orgId: string, ids: string[]) {
 async function finishIfDone(shootId: string) {
   const db = admin();
   const { count } = await db.from("baby_photos").select("id", { count: "exact", head: true }).eq("shoot_id", shootId).in("status", ["queued", "running"]);
-  if (!count) await db.from("baby_shoots").update({ status: "done", finished_at: new Date().toISOString() }).eq("id", shootId).eq("status", "running");
+  if (count) return;
+  const { data: done } = await db.from("baby_shoots").update({ status: "done", finished_at: new Date().toISOString() }).eq("id", shootId).eq("status", "running").select("organization_id, ref_ids").maybeSingle();
+  if (done) await dropRefsIfAsked(done.organization_id, done.ref_ids);
+}
+
+/** "Delete my photos after each shoot" is done here, so it happens even when the parent has closed the app. */
+async function dropRefsIfAsked(orgId: string, refIds: string[]) {
+  const db = admin();
+  const { data: prof } = await db.from("baby_profiles").select("prefs").eq("organization_id", orgId).maybeSingle();
+  if ((prof?.prefs as { keep?: boolean } | null)?.keep !== false) return;
+  const { count } = await db.from("baby_shoots").select("id", { count: "exact", head: true }).eq("organization_id", orgId).eq("status", "running");
+  if (count) return; // another shoot may still need them; it cleans up when it ends
+  const { data: refs } = await db.from("baby_refs").select("id, storage_key").eq("organization_id", orgId).in("id", refIds);
+  if (!refs?.length) return;
+  await removeObjects("uploads", refs.map((r) => r.storage_key));
+  await db.from("baby_refs").delete().in("id", refs.map((r) => r.id));
+}
+
+/**
+ * Picks up work left behind when a server stopped half way: for one shoot, or for all of them from the minute worker.
+ * Returns the shoots that still have photos to make.
+ */
+export async function recoverShoots(shootId?: string): Promise<string[]> {
+  const db = admin();
+  const stale = new Date(Date.now() - 6 * 60_000).toISOString();
+  let q = db.from("baby_photos").select("id, shoot_id, organization_id, storage_key, attempts").eq("status", "running").lt("started_at", stale);
+  if (shootId) q = q.eq("shoot_id", shootId);
+  const { data: stuck } = await q.limit(50);
+  const touched = new Set<string>();
+  for (const p of stuck ?? []) {
+    // A stopped remake goes back to its finished first take. A photo that keeps stopping is failed and its credit returned.
+    const next = p.storage_key ? { status: "done" } : p.attempts >= 2 ? { status: "failed", error_code: "stopped", finished_at: new Date().toISOString() } : { status: "queued", attempts: p.attempts + 1 };
+    const { data: moved } = await db.from("baby_photos").update(next).eq("id", p.id).eq("status", "running").lt("started_at", stale).select("id");
+    if (!moved?.length) continue;
+    if (next.status === "failed") await refundPhoto(p.organization_id, p.id);
+    if (next.status !== "queued") touched.add(p.shoot_id);
+  }
+  for (const id of touched) await finishIfDone(id);
+  // One server run lasts at most 5 minutes, so photos still waiting after that have nobody working on them.
+  let w = db.from("baby_photos").select("shoot_id").eq("status", "queued").lt("created_at", new Date(Date.now() - 5.5 * 60_000).toISOString());
+  if (shootId) w = w.eq("shoot_id", shootId);
+  const { data: waiting } = await w.limit(100);
+  const ids = [...new Set((waiting ?? []).map((x) => x.shoot_id as string))];
+  if (!ids.length) return [];
+  const { data: busy } = await db.from("baby_photos").select("shoot_id").eq("status", "running").in("shoot_id", ids);
+  const active = new Set((busy ?? []).map((x) => x.shoot_id as string));
+  return ids.filter((id) => !active.has(id));
 }
 
 /** Make one photo. Two tries; after that the photo is marked failed and its credit returned. */
 export async function makePhoto(photoId: string, refs: Buffer[], shape: BabyShape, opts: { remake?: boolean; sex?: BabySex } = {}) {
   const db = admin();
-  const { data: claimed } = await db.from("baby_photos").update({ status: "running", started_at: new Date().toISOString() })
-    .eq("id", photoId).in("status", opts.remake ? ["done"] : ["queued"]).select("*").maybeSingle();
+  let claim = db.from("baby_photos").update({ status: "running", started_at: new Date().toISOString() }).eq("id", photoId).eq("status", opts.remake ? "done" : "queued");
+  if (opts.remake) claim = claim.eq("remade", false); // one free remake, even if two requests arrive together
+  const { data: claimed } = await claim.select("*").maybeSingle();
   if (!claimed) return;
   const theme = babyTheme(claimed.theme_id)!;
   const m0 = claimed.moment as number;
@@ -190,9 +256,11 @@ export async function makePhoto(photoId: string, refs: Buffer[], shape: BabyShap
       const jpeg = await sharp(Buffer.from(b64, "base64")).jpeg({ quality: 93, chromaSubsampling: "4:4:4" }).toBuffer();
       const key = `baby/${claimed.organization_id}/${claimed.shoot_id}/${claimed.idx}${opts.remake ? "-b" : ""}.jpg`;
       await putObject("outputs", key, jpeg, "image/jpeg");
-      await db.from("baby_photos").update(opts.remake
+      const { data: saved, error: se } = await db.from("baby_photos").update(opts.remake
         ? { status: "done", first_key: claimed.storage_key, storage_key: key, remade: true, kept: "new", finished_at: new Date().toISOString() }
-        : { status: "done", storage_key: key, finished_at: new Date().toISOString() }).eq("id", photoId);
+        : { status: "done", storage_key: key, finished_at: new Date().toISOString() }).eq("id", photoId).eq("status", "running").select("id");
+      // Deleted by the parent while it was being made (or the whole account was): the new file must not stay behind.
+      if (!se && !saved?.length) await removeObjects("outputs", [key]);
       return;
     } catch (e) {
       const err = e as { status?: number; message?: string };
@@ -204,10 +272,11 @@ export async function makePhoto(photoId: string, refs: Buffer[], shape: BabyShap
   }
   if (opts.remake) {
     // The first take stays; the remake can be tried again later.
-    await db.from("baby_photos").update({ status: "done", error_code: lastCode }).eq("id", photoId);
+    await db.from("baby_photos").update({ status: "done", error_code: lastCode }).eq("id", photoId).eq("status", "running");
     return;
   }
-  await db.from("baby_photos").update({ status: "failed", error_code: lastCode, finished_at: new Date().toISOString() }).eq("id", photoId);
+  const { data: failed } = await db.from("baby_photos").update({ status: "failed", error_code: lastCode, finished_at: new Date().toISOString() }).eq("id", photoId).eq("status", "running").select("id");
+  if (!failed?.length) return;
   await refundPhoto(claimed.organization_id, photoId);
 }
 
@@ -247,6 +316,10 @@ export async function deleteBabyData(orgId: string) {
   const outKeys = (photos ?? []).flatMap((p) => [p.storage_key, p.first_key]).filter((k): k is string => !!k);
   if (refs?.length) await removeObjects("uploads", refs.map((r) => r.storage_key));
   if (outKeys.length) await removeObjects("outputs", outKeys);
+  // Sweep the folders too, in case a file was left without a record.
+  await removePrefix("uploads", `baby-refs/${orgId}`);
+  await removePrefix("outputs", `baby/${orgId}`);
+  await db.from("baby_reviews").delete().eq("organization_id", orgId);
   await db.from("baby_shoots").delete().eq("organization_id", orgId);
   await db.from("baby_refs").delete().eq("organization_id", orgId);
   await db.from("baby_profiles").delete().eq("organization_id", orgId);

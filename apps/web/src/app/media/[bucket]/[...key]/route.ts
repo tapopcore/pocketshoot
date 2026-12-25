@@ -20,11 +20,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ bucket: 
   } catch {
     body = input; type = srcType;
   }
+  // Baby photos leave our edge cache within the hour, so a deleted photo really disappears.
+  const baby = key.startsWith("baby/");
   const age = Math.max(60, Math.floor(e - Date.now() / 1000));
   return new Response(new Uint8Array(body), {
     headers: {
       "content-type": type,
-      "cache-control": `public, max-age=${age}, s-maxage=${age}, immutable`,
+      "cache-control": baby ? "private, max-age=86400" : `public, max-age=${age}, s-maxage=${age}, immutable`,
+      ...(baby ? { "vercel-cdn-cache-control": "public, max-age=3600" } : {}),
       "x-content-type-options": "nosniff",
     },
   });

@@ -58,6 +58,17 @@ export async function runDailyChecks() {
     if (rows.length >= 5 && rows.every((r) => r.status === "failed")) alerts.push({ kind: "provider_outage", severity: "critical", message: `Every ${p} request failed in the last hour.` });
   }
 
+  // Baby Shoot: photos that failed, and free photos given away
+  const { data: baby } = await db.from("baby_photos").select("status, error_code").gte("created_at", day).in("status", ["done", "failed"]).limit(5000);
+  const babyFailed = (baby ?? []).filter((b) => b.status === "failed");
+  if (babyFailed.length >= 3 && babyFailed.length / baby!.length > 0.15) {
+    const codes: Record<string, number> = {};
+    for (const b of babyFailed) codes[b.error_code ?? "unknown"] = (codes[b.error_code ?? "unknown"] ?? 0) + 1;
+    alerts.push({ kind: "baby_failures", severity: "critical", message: `Baby Shoot: ${babyFailed.length} of ${baby!.length} photos failed in the last 24h.`, data: codes });
+  }
+  const { count: free } = await db.from("baby_free_grants").select("identity_key", { count: "exact", head: true }).gte("created_at", day);
+  if ((free ?? 0) > 200) alerts.push({ kind: "baby_free_photos", severity: "warning", message: `Baby Shoot gave ${free} free photos in the last 24h. Check it is real demand.` });
+
   // Refund abuse
   const { data: reports } = await db.from("refund_requests").select("organization_id").gte("created_at", month);
   const byOrg = new Map<string, number>();
@@ -92,12 +103,12 @@ export async function runDailyChecks() {
 }
 
 /** Baby Shoot: photos of the baby that parents added are deleted after 90 days, as the privacy policy says. */
-async function expireBabyRefs() {
+export async function expireBabyRefs() {
   const db = admin();
   const { data } = await db.from("baby_refs").select("id, storage_key").lt("delete_after", new Date().toISOString()).limit(500);
   if (!data?.length) return 0;
   const { removeObjects } = await import("./storage");
-  await removeObjects("uploads", data.map((r) => r.storage_key)).catch(() => {});
+  await removeObjects("uploads", data.map((r) => r.storage_key).filter((k) => k !== "pending"));
   await db.from("baby_refs").delete().in("id", data.map((r) => r.id));
   return data.length;
 }

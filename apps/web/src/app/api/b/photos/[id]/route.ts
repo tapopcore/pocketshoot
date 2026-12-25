@@ -4,6 +4,7 @@ import { ApiError, body, handler } from "@/lib/api";
 import { admin } from "@/lib/supabase";
 import { getObject, removeObjects } from "@/lib/storage";
 import { makePhoto } from "@/lib/baby/service";
+import { rateLimit } from "@/lib/observe";
 import sharp from "sharp";
 import type { BabyShape } from "@/lib/baby/themes";
 
@@ -26,6 +27,7 @@ export const POST = handler<{ id: string }>(async (req, ctx, { id }) => {
   if (a.action === "keep") { await db.from("baby_photos").update({ kept: a.take }).eq("id", id); return { ok: true }; }
   if (photo.remade) throw new ApiError(409, "This photo has had its free remake.", "remake_used");
   if (photo.status !== "done") throw new ApiError(409, "This photo isn't ready yet.");
+  if (!(await rateLimit(`baby-remake:${ctx.orgId}`, 40, 3600))) throw new ApiError(429, "That's a lot in one hour. Please try again a little later.");
   const shoot = photo.baby_shoots as { shape: BabyShape; ref_ids: string[] };
   const { data: refs } = await db.from("baby_refs").select("storage_key").eq("organization_id", ctx.orgId).in("id", shoot.ref_ids);
   if (!refs?.length) throw new ApiError(409, "Add your baby's photos again to remake this one.", "no_photos");

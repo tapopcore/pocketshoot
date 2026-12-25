@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { body, handler } from "@/lib/api";
+import { rateLimit } from "@/lib/observe";
+import { ApiError, body, handler } from "@/lib/api";
 import { createBabyCheckout } from "@/lib/baby/checkout";
 import { buyerGifts, giftForOrder } from "@/lib/baby/gifts";
 
@@ -16,6 +17,7 @@ const Gift = z.object({
 /** Start paying for a shoot as a gift. */
 export const POST = handler(async (req, ctx) => {
   const g = await body(req, Gift);
+  if (!(await rateLimit(`baby-pay:${ctx.orgId}`, 40, 3600))) throw new ApiError(429, "That's a lot in one hour. Please try again a little later.");
   return createBabyCheckout(ctx, g.pack, { toName: g.toName, fromName: g.fromName, message: g.message });
 });
 

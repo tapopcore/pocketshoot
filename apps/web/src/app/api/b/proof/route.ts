@@ -12,7 +12,7 @@ export const GET = publicHandler(async () => {
   const db = admin();
   const [photos, parents, reviews] = await Promise.all([
     db.from("baby_photos").select("id", { count: "exact", head: true }).eq("status", "done"),
-    db.from("baby_profiles").select("id", { count: "exact", head: true }),
+    db.from("baby_profiles").select("organization_id", { count: "exact", head: true }),
     db.from("baby_reviews").select("name,city,baby_age,rating,body,photo_set").eq("approved", true).not("name", "is", null).or("can_show.eq.true,source.neq.app").order("created_at", { ascending: false }).limit(12),
   ]);
   const list = reviews.data ?? [];

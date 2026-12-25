@@ -9,8 +9,13 @@ export const POST = handler(async (req, ctx) => {
   if (!verifyCheckoutSignature(p.razorpay_order_id, p.razorpay_payment_id, p.razorpay_signature)) throw new ApiError(400, "Payment couldn't be verified");
   const { data: order } = await admin().from("orders").select("id, organization_id").eq("gateway", "razorpay").eq("gateway_order_id", p.razorpay_order_id).maybeSingle();
   if (!order || order.organization_id !== ctx.orgId) throw new ApiError(404, "Order not found");
-  const payment = await razorpay().payments.fetch(p.razorpay_payment_id);
-  if (payment.status !== "captured" && payment.status !== "authorized") throw new ApiError(400, `Payment is ${payment.status}`);
+  let payment = await razorpay().payments.fetch(p.razorpay_payment_id);
+  // "Authorized" means the bank has only held the money. Take it before handing over any photos.
+  if (payment.status === "authorized") {
+    await razorpay().payments.capture(payment.id, Number(payment.amount), payment.currency).catch(() => null);
+    payment = await razorpay().payments.fetch(p.razorpay_payment_id);
+  }
+  if (payment.status !== "captured") throw new ApiError(payment.status === "authorized" ? 503 : 400, `Payment is ${payment.status}`);
   const r = await markOrderPaid(order.id, { gateway: "razorpay", paymentId: payment.id, amountMinor: Number(payment.amount), method: payment.method, raw: { status: payment.status } });
   return { ok: true, orderId: order.id, ...r };
 });
