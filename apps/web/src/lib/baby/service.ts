@@ -10,7 +10,7 @@ import { getObject, putObject, removeObjects } from "@/lib/storage";
 import { removePrefix } from "@/lib/retention";
 import { isDisposableEmail, normalizeEmail } from "@/lib/credits";
 import { rateLimit } from "@/lib/observe";
-import { sha256 } from "@/lib/crypto";
+import { hmacHex, sha256 } from "@/lib/crypto";
 import { clientIp, type AuthContext } from "@/lib/auth";
 import { BABY_HIDDEN, BABY_SIZES, BABY_THEMES, babyPrompt, babyTheme, type BabySex, type BabyShape, type BabyState } from "./themes";
 
@@ -32,13 +32,25 @@ async function freePhotoAllowed(ctx: AuthContext) {
   return rateLimit(`baby-free:${sha256(net).slice(0, 24)}`, 20, 86_400);
 }
 
+/** The one-free-photo list holds a scrambled code, never the email or phone itself, so it can outlive a deleted account. */
+export function freePhotoKey(identity: string) {
+  return `h1:${hmacHex(`${env.encryptionKey}:baby-free-photo`, identity)}`;
+}
+
+/** Scrambles entries saved before the list was private. Safe to run again; it finds nothing once done. */
+export async function scrambleFreePhotoList() {
+  const db = admin();
+  const { data } = await db.from("baby_free_grants").select("identity_key").not("identity_key", "like", "h1:%").limit(200);
+  for (const r of data ?? []) await db.from("baby_free_grants").update({ identity_key: freePhotoKey(r.identity_key) }).eq("identity_key", r.identity_key);
+}
+
 /** First visit on Baby Shoot: make the profile and give one free photo, once per person. */
 export async function ensureBabyAccount(ctx: AuthContext, phone?: string | null): Promise<BabyProfile> {
   const db = admin();
   const { data: existing } = await db.from("baby_profiles").select("*").eq("organization_id", ctx.orgId).maybeSingle();
   if (existing) return existing as BabyProfile;
   await db.from("baby_profiles").insert({ organization_id: ctx.orgId, user_id: ctx.userId }).select().maybeSingle();
-  const identity = ctx.email ? `email:${normalizeEmail(ctx.email)}` : phone ? `phone:${phone.replace(/\D/g, "").slice(-10)}` : `user:${ctx.userId}`;
+  const identity = freePhotoKey(ctx.email ? `email:${normalizeEmail(ctx.email)}` : phone ? `phone:${phone.replace(/\D/g, "").slice(-10)}` : `user:${ctx.userId}`);
   const { error } = (await freePhotoAllowed(ctx)) ? await db.from("baby_free_grants").insert({ identity_key: identity, organization_id: ctx.orgId }) : { error: { message: "not eligible" } };
   if (!error) {
     await db.rpc("grant_credits", {

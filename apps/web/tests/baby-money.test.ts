@@ -35,10 +35,10 @@ vi.mock("@/lib/supabase", () => ({ admin: () => ({ from: q, rpc: async (fn: stri
 vi.mock("@/lib/settings", () => ({ getSettings: async () => ({ seller: { invoicePrefix: "PS", legalName: "X", tradeName: "X", gstin: "", address: "", stateCode: "07", email: "", phone: "", gstRatePercent: 18, sacCode: "1" }, credit_policy: { paidExpiryMonths: 12, promoExpiryDays: 30 } }) }));
 vi.mock("@/lib/storage", async () => { const sharp = (await import("sharp")).default; const img = await sharp({ create: { width: 20, height: 20, channels: 3, background: "#ccc" } }).jpeg().toBuffer(); return { getObject: async () => img, putObject: async () => {}, removeObjects: async (_b: string, k: string[]) => { h.removed.push(...k); }, listR2Prefix: async () => [] }; });
 vi.mock("@/lib/llm", async () => { const sharp = (await import("sharp")).default; const b64 = (await sharp({ create: { width: 20, height: 20, channels: 3, background: "#ccc" } }).png().toBuffer()).toString("base64"); return { openai: () => ({ images: { edit: async () => { h.onEdit?.(); return { data: [{ b64_json: b64 }] }; } } }) }; });
-vi.mock("@/lib/env", () => ({ env: { openaiKey: "k", razorpayKeyId: "a", razorpayKeySecret: "b", razorpayWebhookSecret: "whsec", platformAdminEmails: [] }, integrations: { razorpay: true } }));
+vi.mock("@/lib/env", () => ({ env: { openaiKey: "k", encryptionKey: "e", razorpayKeyId: "a", razorpayKeySecret: "b", razorpayWebhookSecret: "whsec", platformAdminEmails: [] }, integrations: { razorpay: true } }));
 
 import { markOrderPaid } from "@/lib/billing";
-import { makePhoto, recoverShoots } from "@/lib/baby/service";
+import { freePhotoKey, makePhoto, recoverShoots } from "@/lib/baby/service";
 import { POST as webhook } from "@/app/api/webhooks/razorpay/route";
 import { hmacHex } from "@/lib/crypto";
 
@@ -101,4 +101,9 @@ describe("photos", () => {
     h.t.baby_photos = [photo(), photo({ id: "p2", status: "running", started_at: new Date().toISOString() })];
     expect(await recoverShoots()).toEqual([]);
   });
+});
+
+it("keeps no readable email in the free photo list, and still recognises the same person", () => {
+  const k = freePhotoKey("email:t@example.com");
+  expect(k).toMatch(/^h1:[0-9a-f]{64}$/); expect(k).not.toContain("example"); expect(freePhotoKey("email:t@example.com")).toBe(k); expect(freePhotoKey("email:u@example.com")).not.toBe(k);
 });

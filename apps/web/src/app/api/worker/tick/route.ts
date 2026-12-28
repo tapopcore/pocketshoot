@@ -3,7 +3,7 @@ import { json, publicHandler } from "@/lib/api";
 import { env } from "@/lib/env";
 import { safeEqual } from "@/lib/crypto";
 import { after } from "next/server";
-import { recoverShoots, runShoot } from "@/lib/baby/service";
+import { recoverShoots, runShoot, scrambleFreePhotoList } from "@/lib/baby/service";
 import { expireBabyRefs } from "@/lib/alerts";
 import { logError, rateLimit } from "@/lib/observe";
 import { runTick, runInternalQaJob } from "@/lib/pipeline";
@@ -15,7 +15,7 @@ async function babyUpkeep() {
   try {
     const ids = (await recoverShoots()).slice(0, 2);
     await Promise.all(ids.map((id) => runShoot(id)));
-    if (await rateLimit("baby-expire", 1, 3600)) await expireBabyRefs();
+    if (await rateLimit("baby-expire", 1, 3600)) { await scrambleFreePhotoList(); await expireBabyRefs(); }
   } catch (e) { await logError("baby.upkeep", (e as Error).message); }
 }
 
