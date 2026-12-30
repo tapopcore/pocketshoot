@@ -83,7 +83,7 @@ const PAGES: Record<string, { title: string; body: (b: Biz, packs: Awaited<Retur
 
   pricing: { title: "Prices", body: (b, packs) => `
 <p>Pay for what you make, when you make it. No subscription. Your first photo is free.</p>
-<table>${packs.map((p) => `<tr><td><b>${esc(p.name)}</b>${p.credits > 1 ? `<br><span class="m">₹${Math.round(p.price_minor / 100 / p.credits)} a photo</span>` : ""}</td><td>₹${(p.price_minor / 100).toLocaleString("en-IN")}</td></tr>`).join("")}</table>
+<table>${packs.map((p) => `<tr><td><b>${esc(p.name)}</b>${p.credits > 1 ? `, ${p.credits} photos<br><span class="m">₹${Math.round(p.price_minor / 100 / p.credits)} a photo</span>` : ""}</td><td>₹${(p.price_minor / 100).toLocaleString("en-IN")}</td></tr>`).join("")}</table>
 <p>Prices include GST. Every photo is full quality with no watermark and includes one free remake. If a photo fails, you are not charged for it.</p>` },
 };
 

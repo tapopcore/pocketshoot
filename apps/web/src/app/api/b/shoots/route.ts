@@ -13,7 +13,7 @@ export const GET = handler(async (req, ctx) => ({ shoots: await shootView(ctx.or
 
 /** Start a shoot. Credits are taken up front; any photo that fails gives its credit back. */
 export const POST = handler(async (req, ctx) => {
-  const p = await body(req, z.object({ themeIds: z.array(z.string()).min(1).max(15), shape: z.enum(["4:5", "1:1", "9:16"]), refIds: z.array(z.string().uuid()).min(1).max(5) }));
+  const p = await body(req, z.object({ themeIds: z.array(z.string()).min(1).max(25), shape: z.enum(["4:5", "1:1", "9:16"]), refIds: z.array(z.string().uuid()).min(1).max(5) }));
   if (!(await rateLimit(`baby-shoot:${ctx.orgId}`, 40, 3600))) throw new ApiError(429, "That's a lot in one hour. Please try again a little later.");
   const profile = await ensureBabyAccount(ctx);
   if (!profile.consent_at) {

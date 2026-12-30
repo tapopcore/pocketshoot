@@ -18,7 +18,7 @@ const MODEL = "gpt-image-2.5-sunburst";
 /** "high" costs more per photo but keeps faces and fine detail noticeably better. */
 const QUALITY = "high";
 let fidelityOk = true; // turned off for this server instance if the model rejects input_fidelity
-export const BABY_PACKS = [1, 6, 10, 15] as const;
+export const BABY_PACKS = [1, 8, 15, 25] as const;
 /** Photos of the baby one account can keep at a time. The app shows the latest five. */
 const MAX_REFS = 60;
 
@@ -143,7 +143,7 @@ export async function startSurprise(ctx: AuthContext, input: { shape: BabyShape;
 /** Create a shoot, spend its credits and queue every photo. Returns null when the wallet is short. */
 export async function startShoot(ctx: AuthContext, input: { themeIds: string[]; shape: BabyShape; refIds: string[] }) {
   const themes = input.themeIds.map(babyTheme);
-  if (!themes.length || themes.length > 15 || themes.some((t) => !t || BABY_HIDDEN.has(t.id))) throw new BabyError(400, "bad_request", "Pick between 1 and 15 sets.");
+  if (!themes.length || themes.length > 25 || themes.some((t) => !t || BABY_HIDDEN.has(t.id))) throw new BabyError(400, "bad_request", "Pick between 1 and 25 sets.");
   if (!BABY_SIZES[input.shape]) throw new BabyError(400, "bad_request", "Unknown photo shape.");
   const db = admin();
   const { data: refs } = await db.from("baby_refs").select("id").eq("organization_id", ctx.orgId).in("id", input.refIds.slice(0, 5));
@@ -170,7 +170,7 @@ export async function runShoot(shootId: string) {
   const { data: photos } = await db.from("baby_photos").select("id").eq("shoot_id", shootId).eq("status", "queued").order("idx");
   const queue = [...(photos ?? [])];
   const worker = async () => { for (let p = queue.shift(); p; p = queue.shift()) await makePhoto(p.id, refs, shoot.shape as BabyShape, { sex }); };
-  await Promise.all(Array.from({ length: Math.min(6, queue.length) }, worker));
+  await Promise.all(Array.from({ length: Math.min(queue.length > 15 ? 8 : 6, queue.length) }, worker));
   await finishIfDone(shootId);
 }
 

@@ -9,9 +9,14 @@ const AGE_TXT={'u2':'under 2 weeks','2-4':'2 to 4 weeks','1-2':'1 to 2 months','
 const AR={'4:5':'4/5','1:1':'1/1','9:16':'9/16'}, SHAPE_NAME={'4:5':'Post · 4:5','1:1':'Square · 1:1','9:16':'Story · 9:16'};
 const SHAPES=[['4:5','Post',[18,22]],['1:1','Square',[20,20]],['9:16','Story',[14,25]]];
 const CAM={overhead:'From above',eye:'At eye level',close:'Close-up',side:'From the side',three:'Three-quarter'};
-const S={cfg:null,sb:null,token:null,email:'',me:null,baby:{name:'',age:'',sex:''},refs:[],thumbs:{},uploading:0,bad:null,mode:'one',pick:null,count:6,mix:[],fam:'All',shape:'4:5',
+const S={cfg:null,sb:null,token:null,email:'',me:null,baby:{name:'',age:'',sex:''},refs:[],thumbs:{},uploading:0,bad:null,mode:'one',pick:null,count:8,mix:[],fam:'All',shape:'4:5',
   balance:0,freeLeft:false,packs:[],orders:[],shoots:[],after:null,view:null,back:'studio',prefs:{shape:'4:5',theme:'light',notify:true,keep:true},nudged:false,watch:new Set()};
-const PRICE={1:149,6:699,10:1099,15:1499};
+/* The packs come from the server. This copy only shows if they haven't loaded yet. BASE is what each pack held before the free photos. */
+const PACKS0=[{code:'baby_1',name:'Single',credits:1,price_minor:14900},{code:'baby_6',name:'Family',credits:8,price_minor:69900},{code:'baby_10',name:'Album',credits:15,price_minor:109900,badge:'Most popular'},{code:'baby_15',name:'Grand',credits:25,price_minor:149900,badge:'Best value'}];
+const BASE={baby_6:6,baby_10:10,baby_15:15};
+const packRows=()=>{const r=S.packs.filter(x=>/^baby_\d+$/.test(x.code)).sort((a,b)=>a.credits-b.credits);return r.length?r:PACKS0};
+const COUNTS=()=>packRows().map(r=>r.credits).filter(n=>n>1);
+const bonusOf=r=>Math.max(0,r.credits-(BASE[r.code]||r.credits));
 const rupee=n=>'₹'+Number(n).toLocaleString('en-IN');
 const byId=id=>THEMES.find(t=>t.id===id)||{id,name:'Studio set',fam:'',blurb:'',cam:'overhead'};
 const NAME=()=>S.baby.name||'your baby';
@@ -21,8 +26,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
 /* ---------- prices: what a shoot of n costs right now ---------- */
-function packFor(n){return n===1?'baby_1':'baby_'+n}
-function priceRupees(n){const p=S.packs.find(x=>x.code===packFor(n));return p?Math.round(p.price_minor/100):(PRICE[n]||n*149)}
+const packOf=n=>packRows().find(x=>x.credits===n);
+function packFor(n){return (packOf(n)||{}).code||'baby_1'}
+function priceRupees(n){const p=packOf(n);return p?Math.round(p.price_minor/100):n*149}
 function covered(n){return S.balance>=n}
 function tagOf(n){if(covered(n))return n===1&&S.freeLeft?'Free':(n===1?'1 of yours':`${n} of yours`);return rupee(priceRupees(n))}
 
@@ -83,7 +89,7 @@ async function doLoad(){
     const p=me.profile||{};S.baby={name:p.baby_name||'',age:p.age_band||'',sex:p.sex||''};document.documentElement.dataset.sex=S.baby.sex==='boy'?'boy':'';
     S.prefs={...S.prefs,...(p.prefs||{})};applyTheme();renderPrefs();
     S.refs=me.refs||[];S.packs=me.packs||[];S.orders=me.orders||[];S.shoots=me.shoots||[];
-    S.surprise=me.surprise|0;setBalance(me.balance,p);
+    if(!COUNTS().includes(S.count))S.count=COUNTS()[0];renderCounts();setBalance(me.balance,p);
     renderChips();renderGrid();renderShoots();sync();bootDone();
     S.shoots.filter(s=>s.status==='running').forEach(s=>watchShoot(s.id));
     if(S.freeLeft&&!store.get('bs-freehint:'+S.email)){store.set('bs-freehint:'+S.email,'1');setTimeout(()=>toast('Your first photo is free. Pick any set.'),900)}
@@ -104,7 +110,7 @@ async function resumeStart(onboarding){let raw=null;try{raw=localStorage.getItem
   if(S.refs.length<5){S.uploading++;renderUps();try{const b=await (await fetch(st.img)).blob();const fd=new FormData();fd.append('photo',new File([b],'photo.jpg',{type:'image/jpeg'}));const r=await api('/api/b/refs',{form:fd});S.refs.push(r.id);S.justAdded=r.id}catch(e){toast(e.code==='too_small'?'That photo is too small. Add the original from your gallery.':"We couldn't add your photo. Please add it again.")}finally{S.uploading--;renderUps();sync()}}
   if(!onboarding&&S.pick){S.after='one';openPhotos()}}
 function setBalance(b,p){S.balance=b|0;const prof=p||S.me?.profile||{};const made=S.shoots.reduce((a,s)=>a+s.baby_photos.length,0);S.freeLeft=!!prof.free_photo_granted&&S.balance>=1&&!made&&!S.orders.length}
-async function refreshMe(){try{const me=await api('/api/b/me');S.me=me;S.surprise=me.surprise|0;setTimeout(renderGiftRow);S.orders=me.orders||[];S.shoots=me.shoots||[];S.refs=me.refs||S.refs;setBalance(me.balance,me.profile);sync();syncDock();renderShoots()}catch(e){}}
+async function refreshMe(){try{const me=await api('/api/b/me');S.me=me;setTimeout(renderGiftRow);S.orders=me.orders||[];S.shoots=me.shoots||[];S.refs=me.refs||S.refs;setBalance(me.balance,me.profile);sync();syncDock();renderShoots()}catch(e){}}
 function signedOut(){S.me=null;S.token=null;S.shoots=[];S.refs=[];S.orders=[];S.spUse=[];blobCache.clear();document.documentElement.dataset.sex='';if(!$('#welcome').hidden)return;closeSheets('force');show('welcome',{root:true})}
 
 /* Google sign-in. With a client ID set, Google hands the person straight back to this page
@@ -229,15 +235,15 @@ let heroT=null;
 function renderHero(){
   const tr=$('#hero-track');if(!tr)return;const name=S.baby.name||'your baby';const pics=ids=>`<div class="pics" aria-hidden="true">${ids.map(i=>`<img src="${IMG[i]}" alt="">`).join('')}</div>`;
   const sp=()=>Array.from({length:5},(_,i)=>`<i class="spark" style="left:${8+i*17}%;top:${10+(i*37)%70}%;animation-delay:${i*.5}s"></i>`).join('');
-  const p15=priceRupees(15),studio=STUDIO_FROM;const cards=[];
+  const top=COUNTS().slice(-1)[0],p15=priceRupees(top),studio=STUDIO_FROM;const cards=[];
   const arrow='<svg><use href="#i-back"/></svg>';
   if(S.freeLeft)cards.push(`<div class="hcard h-free">${sp()}${pics(['krishna','balloon','marigold'])}<span class="k">First photo free</span><h3>One studio photo of ${esc(name)}, on us</h3><div class="hrow"><button class="go" data-hero="free">Pick a set ${arrow}</button></div></div>`);
   else if(S.balance>0)cards.push(`<div class="hcard h-free">${sp()}${pics(['paper-moon','flower-nest','teddy'])}<span class="k">Ready to use</span><h3>${S.balance} paid photo${S.balance>1?'s':''} waiting for ${esc(name)}</h3><div class="hrow"><button class="go" data-hero="free">Pick sets ${arrow}</button></div></div>`);
   else cards.push(`<div class="hcard h-free">${sp()}${pics(['paper-moon','flower-nest','teddy'])}<span class="k">Free remake included</span><h3>Try another set for ${rupee(priceRupees(1))}</h3><div class="hrow"><button class="go" data-hero="free">Pick a set ${arrow}</button></div></div>`);
-  cards.push(`<div class="hcard h-deal">${pics(['diwali','lotus','rose-heart'])}<span class="k">Save over ${rupee(Math.floor((studio-p15)/1000)*1000)}</span><h3>15 photos for ${rupee(p15)}</h3><span class="line"><span class="strike">${rupee(studio)}+ at a studio</span></span><div class="hrow"><button class="go" data-hero="plans">See plans ${arrow}</button></div></div>`);
-  cards.push(`<div class="hcard h-how"><span class="k">How it works</span><h3>A studio shoot without leaving home</h3><div class="steps3"><span><b>1</b>Add photos</span><span><b>2</b>Pick sets</span><span><b>3</b>Get photos</span></div></div>`);
+  cards.push(`<div class="hcard h-deal">${pics(['diwali','lotus','rose-heart'])}<span class="k">Save over ${rupee(Math.floor((studio-p15)/1000)*1000)}</span><h3>${top} photos for ${rupee(p15)}</h3><span class="line"><span class="strike">${rupee(studio)}+ at a studio</span></span><div class="hrow"><button class="go" data-hero="plans">See plans ${arrow}</button></div></div>`);
+  cards.push(`<div class="hcard h-how"><span class="k">How it works</span><h3>A studio shoot without leaving home</h3><div class="steps3"><span>Add photos</span><span>Pick sets</span><span>Get photos</span></div></div>`);
   tr.innerHTML=cards.join('');$('#hero-dots').innerHTML=cards.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('');
-  tr.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{if(b.dataset.hero==='plans'){renderPrices();openSheet('prices');return}setMode('one');scrollToSets()});
+  tr.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{if(b.dataset.hero==='plans'){openPrices();return}setMode('one');scrollToSets()});
   const dots=()=>{const w=tr.firstElementChild?.offsetWidth+12||1;const k=Math.round(tr.scrollLeft/w);$$('#hero-dots i').forEach((d,i)=>d.classList.toggle('on',i===k));return k};
   tr.onscroll=()=>{clearTimeout(tr.__t);tr.__t=setTimeout(dots,60)};
   clearInterval(heroT);let paused=false;tr.ontouchstart=()=>{paused=true};tr.onpointerdown=()=>{paused=true};
@@ -250,7 +256,7 @@ function toggle(id){
 }
 function setMode(m){S.mode=m;$('#seg').dataset.mode=m;$$('#seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));$('#shootbox').hidden=m!=='shoot';if(m==='shoot'&&!S.mix.length)S.mix=mixFor(S.count);renderGrid()}
 $$('#seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-function renderCounts(){const c=$('#counts');c.innerHTML='';[6,10,15].forEach(n=>{const b=document.createElement('button');b.className='count';const t=covered(n)?'Paid':rupee(priceRupees(n));const rb=n===15?'<i class="rb">Best value</i>':n===10?'<i class="rb" style="background:#ff99b7;color:#4a1029">Popular</i>':'';b.innerHTML=`${rb}<b>${n} photos</b><small>${t}</small>`;b.setAttribute('aria-label',`${n} photos, ${t}`);b.setAttribute('aria-pressed',String(n===S.count));b.onclick=()=>{const old=S.count;S.count=n;if(n<S.mix.length)S.mix=S.mix.slice(0,n);else if(n>old)fillMix(n);renderCounts();renderGrid()};c.append(b)})}
+function renderCounts(){const c=$('#counts');c.innerHTML='';COUNTS().forEach(n=>{const b=document.createElement('button');b.className='count';const t=covered(n)?'Paid':rupee(priceRupees(n));const at=COUNTS().indexOf(n);const rb=at===2?'<i class="rb">Best value</i>':at===1?'<i class="rb" style="background:#ff99b7;color:#4a1029">Popular</i>':'';b.innerHTML=`${rb}<b>${n} photos</b><small>${t}</small>`;b.setAttribute('aria-label',`${n} photos, ${t}`);b.setAttribute('aria-pressed',String(n===S.count));b.onclick=()=>{const old=S.count;S.count=n;if(n<S.mix.length)S.mix=S.mix.slice(0,n);else if(n>old)fillMix(n);renderCounts();renderGrid()};c.append(b)})}
 function syncDock(){
   const go=$('#go');const set=(l,t)=>{$('#go-l').textContent=l;$('#go-t').textContent=t};
   const was=go.disabled;$('#seg button[data-mode="one"]').innerHTML='One photo'+(S.freeLeft?'<span class="fr">Free</span>':'');
@@ -265,7 +271,7 @@ let fresh=-1;
 function renderStrip(){
   const s=$('#mixstrip');const keep=s.scrollLeft;s.innerHTML='';
   for(let i=0;i<S.count;i++){const id=S.mix[i];const b=document.createElement('button');
-    if(id){b.className='mix'+(i===fresh?' fresh':'');b.setAttribute('aria-label',`Set ${i+1}: ${byId(id).name}. Change it`);b.innerHTML=`<img src="${IMG[id]}" alt=""><span>${i+1}</span>`}
+    if(id){b.className='mix'+(i===fresh?' fresh':'');b.setAttribute('aria-label',`Set ${i+1}: ${byId(id).name}. Change it`);b.innerHTML=`<img src="${IMG[id]}" alt="">`}
     else{b.className='mix empty';b.setAttribute('aria-label',`Choose set ${i+1}`);b.innerHTML='<svg><use href="#i-plus"/></svg>'}
     b.onclick=()=>openSwap(i);s.append(b)}
   const sh=document.createElement('button');sh.className='mix shuf';sh.type='button';sh.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Shuffle';sh.onclick=()=>$('#shuffle').click();s.append(sh);
@@ -316,7 +322,7 @@ function renderUps(){
   const go=$('#ph-go');$('#ph-done').hidden=!!S.after;$('#consent-line').hidden=false;
   if(!S.after){go.hidden=true;$('#shape-wrap').hidden=true;$('#summary').hidden=true;return}
   go.hidden=false;$('#shape-wrap').hidden=false;$('#summary').hidden=false;
-  if(S.after==='surprise'){const sel=(S.spUse||S.refs).filter(id=>S.refs.includes(id)).length;$('#summary').innerHTML=`<span class="sp-ic" style="width:40px;height:46px">${DICE}</span><span><b>Surprise photo</b><span>${spTag(true)} · ${n>1?`using ${sel} of ${n} photos`:'ready in about 1 minute'}</span></span>`;go.disabled=!sel||S.uploading>0;go.textContent=S.uploading?'Adding your photos':!n?'Add a photo first':!sel?'Pick at least one photo':'Make my surprise photo';return}
+  if(S.after==='surprise'){const sel=(S.spUse||S.refs).filter(id=>S.refs.includes(id)).length;$('#summary').innerHTML=`<span class="sp-ic" style="width:40px;height:46px">${DICE}</span><span><b>For your surprise photos</b><span>${n>1?`Using ${sel} of ${n} photos`:'Add up to 5 for a closer likeness'}</span></span>`;go.disabled=!sel||S.uploading>0;go.textContent=S.uploading?'Adding your photos':!n?'Add a photo first':!sel?'Pick at least one photo':'Use these photos';return}
   const ids=S.after==='one'?[S.pick]:S.mix;const k=ids.length;
   $('#summary').innerHTML=`<span class="stack">${ids.slice(0,3).map(i=>`<img src="${IMG[i]}" alt="">`).join('')}</span><span><b>${S.after==='one'?esc(byId(S.pick).name):k+' photos, mixed sets'}</b><span>${tagOf(k)} · ready in about ${k===1?'1 minute':Math.max(2,Math.ceil(k/4))+' minutes'}</span></span>`;
   go.disabled=!n||S.uploading>0;
@@ -338,7 +344,7 @@ $('#file').addEventListener('change',async e=>{
 });
 SHAPES.forEach(([k,l,[w,h]])=>{const b=document.createElement('button');b.className='shape';b.setAttribute('aria-pressed',String(k===S.shape));b.innerHTML=`<i style="width:${w}px;height:${h}px"></i>${l}<small>${k}</small>`;b.onclick=()=>{S.shape=k;$$('.shape').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};$('#shapes').append(b)});
 function openPhotos(){S.shape=S.prefs.shape||'4:5';$$('.shape').forEach((x,i)=>x.setAttribute('aria-pressed',String(SHAPES[i][0]===S.shape)));renderUps();openSheet('photos')}
-$('#ph-go').onclick=()=>{if(S.after==='surprise'){goSurprise();return}const ids=S.after==='one'?[S.pick]:[...S.mix];if(!covered(ids.length)){openPay(ids);return}startShoot(ids,$('#ph-go'))};
+$('#ph-go').onclick=()=>{if(S.after==='surprise'){if(!(S.spUse||[]).some(id=>S.refs.includes(id))){toast('Pick at least one photo of your baby.');return}closeSheets();if($('#surprise-s').hidden)show('surprise-s');sxRender();return}const ids=S.after==='one'?[S.pick]:[...S.mix];if(!covered(ids.length)){openPay(ids);return}startShoot(ids,$('#ph-go'))};
 
 async function startShoot(ids,btn){
   S.celebrate=!S.shoots.some(x=>x.baby_photos.some(p=>p.status==='done'));
@@ -390,60 +396,68 @@ $('#pay-go').onclick=async()=>{
   rz.open();
 };
 
-/* ---------- surprise me: one tap, we pick a set they haven't made, from the photos they already added. ₹49 a photo. ---------- */
-const SP_PRICE=49,SP_FULL=149,SP_OFF=Math.round((1-SP_PRICE/SP_FULL)*100);
+/* ---------- surprise: one big button. Each tap uses one of the parent's photos; we pick a set they haven't had lately. ---------- */
 const DICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/></svg>';
-let spN=1;
-function spTag(plain){if(S.freeLeft)return 'Free';if((S.surprise|0)>0)return `${S.surprise} left`;return plain?`${rupee(SP_PRICE)}, usually ${rupee(SP_FULL)}`:`<s>${rupee(SP_FULL)}</s>${rupee(SP_PRICE)}`}
-function syncSurprise(){const has=S.refs.length>0,deal=!S.freeLeft&&!(S.surprise>0);
-  $('#sp-sub').textContent=deal?`${rupee(SP_PRICE)} a photo instead of ${rupee(SP_FULL)}. We pick the set.`:has?'One tap makes a new photo in a set you haven\'t tried.':'Add photos once, then one tap makes a new photo.';
-  $('#sp-tag').innerHTML=spTag();$('#surprise').classList.toggle('deal',deal);$('#sp-off').hidden=!deal;
-  const r=$('#r-surprise');if(r){r.hidden=!has;$('#r-sp-tag').innerHTML=deal?`<s>${rupee(SP_FULL)}</s> ${rupee(SP_PRICE)}`:''}}
 let spRecent=[];try{spRecent=JSON.parse(store.get('bs-surprised')||'[]')}catch(e){}
-function surprise(btn){if(busy)return;S.shape=S.prefs.shape||'4:5';
-  const card=$('#surprise');card.classList.remove('roll');void card.offsetWidth;card.classList.add('roll');
-  S.after='surprise';S.spUse=S.refs.slice();openPhotos()}
-function goSurprise(){const use=(S.spUse||S.refs).filter(id=>S.refs.includes(id));
-  if(!use.length){toast('Pick at least one photo of your baby.');return}
-  if(S.freeLeft){startSurprise('credits',$('#ph-go'));return}
-  if(S.surprise>0){startSurprise('surprise',$('#ph-go'));return}
-  openSurprisePay()}
-async function startSurprise(pay,btn){if(busy)return;busy=true;
-  S.celebrate=!S.shoots.some(x=>x.baby_photos.some(p=>p.status==='done'));
-  if(btn&&btn.id!=='surprise'){btn.disabled=true;btn.classList.add('busy');btn.textContent='Rolling the dice'}
-  try{const r=await api('/api/b/surprise',{body:{shape:S.shape,refIds:(S.spUse&&S.spUse.length?S.spUse:S.refs).filter(id=>S.refs.includes(id)).slice(0,5),pay,avoid:spRecent.slice(0,12)},timeout:40000});
-    spRecent=[r.themeId,...spRecent].slice(0,12);store.set('bs-surprised',JSON.stringify(spRecent));
-    if(pay==='surprise')S.surprise=Math.max(0,(S.surprise|0)-1);else{S.balance=Math.max(0,S.balance-1);S.freeLeft=false}
-    const shoot={id:r.id,shape:S.shape,status:'running',created_at:new Date().toISOString(),baby_photos:[{id:'tmp0',idx:0,theme_id:r.themeId,status:'queued'}]};
-    S.shoots.unshift(shoot);busy=false;closeSheets('force');develop(shoot);watchShoot(r.id);sync();
-  }catch(e){busy=false;if(btn&&btn.id!=='surprise'){btn.disabled=false;btn.classList.remove('busy');btn.textContent=btn.id==='r-surprise'?'Surprise me again':'Make my surprise photo'}
-    if(e.code==='needs_payment'){await refreshMe();openSurprisePay();return}toast(e.message)}}
-function openSurprisePay(){spN=1;spSync();$('#sp-err').hidden=true;
-  const use=$('#sp-use');use.hidden=!(S.balance>0);if(S.balance>0)use.textContent=`Use 1 of my ${S.balance} photos instead`;
-  if(!loadRazorpay.ok&&S.cfg?.payments==='razorpay')loadRazorpay().catch(()=>{});
-  closeSheets('swap');openSheet('surprise')}
-function spSync(){$$('#sp-packs .gpk').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===spN)));const b=$('#sp-go');b.className='btn main';b.disabled=false;b.textContent=spN===1?`Pay ${rupee(SP_PRICE)} and make my photo`:`Pay ${rupee(SP_PRICE*spN)} for ${spN} surprises`}
-$$('#sp-packs .gpk').forEach(b=>b.onclick=()=>{spN=+b.dataset.n;spSync()});
-$('#sp-use').onclick=()=>{closeSheets('force');startSurprise('credits',null)};
-function spFailed(msg){busy=false;spSync();if(msg){$('#sp-err').textContent=msg;$('#sp-err').hidden=false}}
-async function spPaid(){const b=$('#sp-go');b.classList.remove('busy');b.classList.add('paid');b.innerHTML='<svg><use href="#i-check"/></svg>Paid';
-  for(let i=0;i<5;i++){await refreshMe();if(S.surprise>0)break;await sleep(1500)}busy=false;
-  if(S.surprise>0){closeSheets('force');startSurprise('surprise',null)}else spFailed("We're confirming your payment. Your surprise photos will appear within a few minutes. If money was taken and they don't, contact us.")}
-$('#sp-go').onclick=async()=>{if(busy)return;const b=$('#sp-go');busy=true;b.disabled=true;b.classList.add('busy');b.textContent='Opening payment';$('#sp-err').hidden=true;
-  let order;try{order=await api('/api/b/checkout',{body:{pack:spN===5?'baby_surprise_5':'baby_surprise_1'}})}catch(e){spFailed(e.message);return}
-  if(order.mode==='sandbox'){try{await api('/api/checkout/sandbox',{body:{orderId:order.orderId}});await spPaid()}catch(e){spFailed(e.message)}return}
-  try{await loadRazorpay()}catch(e){spFailed(e.message);return}
-  b.textContent='Waiting for payment';
-  const rz=new Razorpay({key:order.keyId,amount:order.amount,currency:order.currency,name:'Baby Shoot',description:order.description||'Surprise photo',image:location.origin+'/baby/icons/icon-192.png',order_id:order.razorpayOrderId,
-    prefill:{email:S.email||undefined},notes:{order_id:order.orderId},theme:{color:getComputedStyle(document.documentElement).getPropertyValue('--brand-deep').trim()||'#d63f74'},
-    handler:async resp=>{b.textContent='Confirming payment';
-      for(let i=0;i<3;i++){try{await api('/api/checkout/verify',{body:resp});break}catch(e){if(e.status&&e.status<500&&e.status!==0)break;await sleep(1500)}}
-      await spPaid()},
-    modal:{ondismiss:()=>{if(busy&&!b.classList.contains('paid'))spFailed(null)},confirm_close:true}});
-  rz.on('payment.failed',r=>{spFailed(r?.error?.description?`${r.error.description} No money was taken.`:"Payment didn't go through. No money was taken. Try again.")});
-  rz.open()};
-$('#surprise').onclick=()=>surprise();
-$('#r-surprise').onclick=()=>surprise($('#r-surprise'));
+const sx={st:'idle',id:null,shoot:null,t0:0,timer:null,fact:0};
+const leftTxt=n=>`${n} photo${n===1?'':'s'} left`;
+function syncSurprise(){const n=S.balance;
+  $('#sp-sub').textContent=S.freeLeft?'Tap once and we pick the set. Your first one is free.':n?'Tap once and we pick a set you haven\'t tried.':'One tap, and we pick the set for you.';
+  $('#sp-tag').textContent=S.freeLeft?'Free':n?leftTxt(n):'Play';
+  const r=$('#r-surprise');if(r){r.hidden=!S.refs.length;$('#r-sp-tag').textContent=n?leftTxt(n):''}
+  if(!$('#surprise-s').hidden)sxRender()}
+function openSurprise(){if($('#surprise-s').hidden)show('surprise-s');if(sx.st==='shown'||sx.st==='failed')sxReset();else sxRender()}
+function sxReset(){clearInterval(sx.timer);sx.st='idle';sx.id=null;sx.shoot=null;const c=$('#sx-card');c.classList.remove('flip','wait','peek');setTimeout(()=>{if(sx.st==='idle')$('#sx-img').removeAttribute('src')},500);sxRender()}
+function sxRefs(){const use=(S.spUse&&S.spUse.length?S.spUse:S.refs).filter(id=>S.refs.includes(id)).slice(0,5);const w=$('#sx-refs');const key=use.join()+S.refs.length;if(w.dataset.k===key)return;w.dataset.k=key;
+  w.innerHTML=S.refs.length?`<span class="th">${use.slice(0,3).map(id=>`<img data-r="${id}" alt="">`).join('')}</span><span class="tx">Using ${use.length} photo${use.length>1?'s':''} of ${esc(NAME())}</span><b>Change</b>`:`<span class="tx">Add a photo of ${esc(NAME())} once, then just tap</span><b>Add</b>`;
+  w.querySelectorAll('[data-r]').forEach(i=>thumb(i.dataset.r).then(u=>i.src=u).catch(()=>{}))}
+/* one place decides what every part of the screen says */
+function sxRender(){const n=S.balance,b=$('#sx-btn'),free=S.freeLeft;sxRefs();
+  const pill=$('#sx-left');pill.innerHTML=free?'<b>1</b> free photo':`<b>${n}</b> photo${n===1?'':'s'} left`;pill.classList.toggle('zero',!n);
+  const T={idle:!S.refs.length?['Add photos','Start with one clear photo']:!n?['Get photos','You have no photos left']:[free?'Tap, it\'s free':'Surprise me',free?'Your first photo is on us':'Uses 1 photo'],
+    shuffle:['Picking a set','Mixing up the sets'],making:['Making it','About a minute. You can leave this screen.'],ready:['Reveal','It\'s ready. Tap to turn it over.'],shown:[n?'Another one':'Get photos',n?`Uses 1 photo, ${n===1?'your last one':n+' left'}`:'That was your last photo'],failed:['Try again','That one didn\'t work, so your photo came back']}[sx.st];
+  $('#sx-l').textContent=T[0];$('#sx-sub').textContent=T[1];
+  b.disabled=sx.st==='shuffle'||sx.st==='making';b.dataset.st=sx.st;$('#surprise-s').dataset.st=sx.st;
+  const p=sx.shoot&&sx.shoot.baby_photos[0];
+  $('#sx-h').innerHTML=sx.st==='shown'?`${esc(byId(p.theme_id).name)}`:sx.st==='ready'?'Ready to see it?':sx.st==='making'||sx.st==='shuffle'?`Something new for <span class="script">${esc(NAME())}</span>`:`What will <span class="script">${esc(NAME())}</span> get?`;
+  $('#sx-acts').hidden=sx.st!=='shown';$('#sx-refs').hidden=sx.st!=='idle'&&sx.st!=='failed';const f=$('#sx-fact');f.hidden=!['shuffle','making','ready'].includes(sx.st);if(sx.st!=='making')f.textContent=''}
+function sxProgress(){const el=Date.now()-sx.t0,p=Math.min(.94,el/estimate(1));$('#sx-ring').style.strokeDashoffset=String(100-p*100);
+  const k=Math.floor(el/7000);if(k!==sx.fact){sx.fact=k;const f=$('#sx-fact');f.classList.remove('in');void f.offsetWidth;f.textContent=SX_FACTS[k%SX_FACTS.length];f.classList.add('in')}}
+const SX_FACTS=['Newborns see best at 20 to 30 cm, about as far as your face while feeding.','Newborns can tell your voice from other voices in the first days.','A newborn\'s hands close around your finger by reflex. It fades in a few months.','Most babies start to smile back at around 6 to 8 weeks.'];
+async function sxTap(){
+  if(busy)return;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+  if(sx.st==='ready'){sxReveal();return}
+  if(sx.st==='shuffle'||sx.st==='making')return;
+  if(!S.refs.length){sxPhotos();return}
+  if(!S.balance){openPrices('surprise');return}
+  const again=sx.st==='shown';clearInterval(sx.timer);sx.shoot=null;sx.id=null;sx.st='shuffle';$('#sx-card').classList.remove('flip','wait');sxRender();
+  if(again)await sleep(420);busy=true;sxShuffle(true);const t=Date.now();
+  try{const r=await api('/api/b/surprise',{body:{shape:S.prefs.shape||'4:5',refIds:(S.spUse&&S.spUse.length?S.spUse:S.refs).filter(id=>S.refs.includes(id)).slice(0,5),pay:'credits',avoid:spRecent.slice(0,20)},timeout:40000});
+    spRecent=[r.themeId,...spRecent].slice(0,20);store.set('bs-surprised',JSON.stringify(spRecent));
+    S.celebrate=!S.shoots.some(x=>x.baby_photos.some(p=>p.status==='done'));
+    S.balance=Math.max(0,S.balance-1);S.freeLeft=false;const pl=$('#sx-left');pl.classList.remove('bump');void pl.offsetWidth;pl.classList.add('bump');
+    const shoot={id:r.id,shape:S.prefs.shape||'4:5',status:'running',created_at:new Date().toISOString(),baby_photos:[{id:'tmp0',idx:0,theme_id:r.themeId,status:'queued'}]};
+    S.shoots.unshift(shoot);sx.id=r.id;sx.shoot=shoot;sx.t0=Date.now();sx.fact=-1;watchShoot(r.id);
+    await sleep(Math.max(0,1500-(Date.now()-t)));busy=false;sxShuffle(false);
+    if(sx.st==='shuffle'){sx.st='making';$('#sx-card').classList.add('wait');sxProgress();sx.timer=setInterval(sxProgress,500)}sync();sxRender();
+  }catch(e){busy=false;sxShuffle(false);sx.st='idle';sxRender();if(e.code==='needs_payment'){await refreshMe();openPrices('surprise');return}toast(e.message)}}
+/* the prints behind flick through real sets while we pick, so the tap always answers */
+let sxShuf=null;function sxShuffle(on){clearInterval(sxShuf);$('#sx-deck').classList.toggle('sx-mix',on);if(!on)return;let k=Math.random()*THEMES.length|0;const im=$$('#sx-deck .pr img');sxShuf=setInterval(()=>{im[k%im.length].src=IMG[THEMES[(k*7)%THEMES.length].id];k++},130)}
+function sxUpdate(shoot){if(sx.id!==shoot.id)return;sx.shoot=shoot;const p=shoot.baby_photos[0];if(!p||p.status==='queued'||p.status==='running'||sx.st==='ready'||sx.st==='shown')return;
+  clearInterval(sx.timer);const c=$('#sx-card');c.classList.remove('wait');
+  if(p.status!=='done'){sx.st='failed';sx.id=null;sxRender();refreshMe();return}
+  const im=$('#sx-img');im.onload=()=>{im.onload=null;$('#sx-ring').style.strokeDashoffset='0';sx.st='ready';c.classList.add('peek');sxRender()};showPhoto(im,p,'t',null,700)}
+function sxReveal(){sx.st='shown';const c=$('#sx-card');c.classList.remove('peek');c.classList.add('flip');setTimeout(()=>{confetti()},260);S.celebrate=false;sxRender()}
+function sxPhotos(){S.after='surprise';S.spUse=(S.spUse&&S.spUse.length?S.spUse:S.refs).slice();openPhotos()}
+$('#sx-btn').onclick=sxTap;
+$('#sx-refs').onclick=sxPhotos;
+$('#sx-left').onclick=()=>openPrices('surprise');
+$('#sx-save').onclick=()=>{const p=sx.shoot&&sx.shoot.baby_photos[0];if(p)savePhotos([p])};
+$('#sx-open').onclick=()=>{if(sx.shoot)openPhoto(sx.shoot,0,'surprise-s')};
+$('#sx-card').onclick=()=>{if(sx.st==='shown')$('#sx-open').click();else sxTap()};
+$('#surprise').onclick=openSurprise;
+$('#r-surprise').onclick=openSurprise;
+document.addEventListener('click',e=>{if(e.target.closest('[data-surprise]'))openSurprise()});
 
 /* ---------- gifts: buy a shoot for another parent, or claim one ---------- */
 const GIFT_PACKS=['baby_6','baby_10','baby_15'];
@@ -453,12 +467,12 @@ const BOW='<svg class="bow" viewBox="0 0 44 30" aria-hidden="true"><path d="M22 
 let gPack='baby_10',gLast=null;
 function welcomeHint(){const w=$('#w-gift');if(!w)return;const c=store.get('bs-claim'),b=store.get('bs-giftbuy');
   w.classList.toggle('on',!!(c||b));$('#w-gift-t').textContent=c?'Sign in to claim your gift. Use any email or Google account, it takes a few seconds.':b?'Sign in to send your gift. Your GST invoice goes to this account.':''}
-function giftRows(){const d=[{code:'baby_6',credits:6,price_minor:69900},{code:'baby_10',credits:10,price_minor:109900},{code:'baby_15',credits:15,price_minor:149900}];
+function giftRows(){const d=[{code:'baby_6',credits:8,price_minor:69900},{code:'baby_10',credits:15,price_minor:109900},{code:'baby_15',credits:25,price_minor:149900}];
   const r=(S.packs||[]).filter(x=>GIFT_PACKS.includes(x.code));return r.length===3?r:d}
 function renderGiftRow(){const n=(S.me?.gifts||[]).length;const el=$('#you-gift-sub');if(el)el.textContent=n?`${n} gift${n>1?'s':''} sent. Send another`:'For someone with a new baby'}
 const giftStatus=g=>g.status==='redeemed'?['Claimed','ok']:g.status==='expired'?['Expired','']:g.status==='void'?['Cancelled','']:['Not claimed yet',''];
 function openGift(pack){if(pack&&GIFT_PACKS.includes(pack))gPack=pack;
-  const rows=giftRows();$('#gf-packs').innerHTML=rows.map(r=>`<button class="gpk" type="button" data-code="${r.code}" aria-pressed="${r.code===gPack}">${r.credits===10?'<i>Most given</i>':''}<b>${r.credits} photos</b><span>${rupee(r.price_minor/100)}</span></button>`).join('');
+  const rows=giftRows();$('#gf-packs').innerHTML=rows.map(r=>`<button class="gpk" type="button" data-code="${r.code}" aria-pressed="${r.code===gPack}">${r.code==='baby_10'?'<i>Most given</i>':''}<b>${r.credits} photos</b><span>${rupee(r.price_minor/100)}</span></button>`).join('');
   $$('#gf-packs .gpk').forEach(b=>b.onclick=()=>{gPack=b.dataset.code;gSync()});
   if(!$('#gf-from').value)$('#gf-from').value=store.get('bs-gift-from')||'';
   $('#gf-err').hidden=true;gSync();
@@ -514,11 +528,11 @@ function showClaimed(r){const n=r.credits;
   $('#gc-card').innerHTML=`<div class="gp"><img src="${GIFT_IMG}" alt=""></div><div class="gt"><small>From ${esc(r.fromName)}</small><b>${n} studio photos</b><span>You pick the sets. Free remake on each.</span>${r.message?`<q>${esc(r.message)}</q>`:''}</div>${BOW}`;
   const needBaby=!S.baby.name&&!S.baby.age;$('#gc-go').textContent=needBaby?'Tell us about your baby':`Plan my ${n}-photo shoot`;
   $('#gc-go').onclick=()=>{closeSheets('force');if(needBaby){store.set('bs-asked:'+S.email,'1');H.length=0;cur=null;openBaby('studio');return}
-    show('studio',{root:true});if([6,10,15].includes(n)){S.count=n;S.mix=S.mix.slice(0,n);setMode('shoot');fillMix(n);renderCounts();renderGrid()}else setMode('shoot');scrollToSets()};
+    show('studio',{root:true});if(COUNTS().includes(n)){S.count=n;S.mix=S.mix.slice(0,n);setMode('shoot');fillMix(n);renderCounts();renderGrid()}else setMode('shoot');scrollToSets()};
   closeSheets('force');openSheet('claimed')}
 
 /* ---------- sheets ---------- */
-document.addEventListener('click',e=>{const t=e.target.closest('[data-sheet]');if(!t)return;const k=t.dataset.sheet;if(k==='photos'){S.after=null;renderUps()}if(k==='history')renderHistory();if(k==='prices')renderPrices();openSheet(k);$('#sheet-'+k+' .body').scrollTop=0});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-sheet]');if(!t)return;const k=t.dataset.sheet;if(k==='photos'){S.after=null;renderUps()}if(k==='history')renderHistory();if(k==='prices')renderPrices(null);openSheet(k);$('#sheet-'+k+' .body').scrollTop=0});
 function openSheet(id){const t=H[H.length-1];if(!(t&&t.t==='sheet'&&!t.dead))hpush({t:'sheet'});$$('.screen').forEach(x=>x.inert=true);setTimeout(()=>{const f=$('#sheet-'+id+' .sheet-x, #sheet-'+id+' button');f&&f.focus({preventScroll:true})},350);$('#toast').classList.remove('on');$('#scrim').classList.add('on');$$('.sheet').forEach(s=>s.classList.toggle('on',s.id==='sheet-'+id))}
 function closeSheets(how){if(busy&&how!=='force')return;if(how!=='pop'&&how!=='swap'){const t=H[H.length-1];if(t&&t.t==='sheet')t.dead=true}$$('.screen').forEach(x=>x.inert=false);$('#scrim').classList.remove('on');$$('.sheet').forEach(s=>s.classList.remove('on'))}
 $('#scrim').onclick=()=>closeSheets();document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheets()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
@@ -655,7 +669,7 @@ async function watchShoot(id){
       let r;try{r=await api(`/api/b/shoots/${id}`)}catch(e){if(e.status===401||e.status===404)return;wait=Math.min(wait*1.5,15000);continue}
       wait=3000;const shoot=r.shoot;const k=S.shoots.findIndex(s=>s.id===id);if(k>=0)S.shoots[k]=shoot;else S.shoots.unshift(shoot);
       const sig=shoot.baby_photos.map(p=>p.id+p.status+(p.remade?1:0)).join('|');const changed=sig!==S['sig'+id];S['sig'+id]=sig;
-      updateDevelop(shoot);if(changed&&!$('#shoots').hidden)renderShoots();
+      updateDevelop(shoot);sxUpdate(shoot);if(changed&&!$('#shoots').hidden)renderShoots();
       if(S.view&&S.view.shoot.id===id){S.view.shoot=shoot}
       const pending=shoot.baby_photos.some(p=>p.status==='queued'||p.status==='running');
       if(!pending){renderShoots();finished(shoot);return}}
@@ -668,7 +682,7 @@ async function finished(shoot){
   if(document.hidden&&S.prefs.notify&&ok&&'Notification' in window&&Notification.permission==='granted'){
     const title=ok>1?`${ok} photos are ready`:'Your photo is ready',body=`${S.baby.name?S.baby.name+"'s":'Your'} shoot is done. Tap to see it.`;
     try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)reg.showNotification(title,{body,icon:'/baby/icons/icon-192.png',badge:'/baby/icons/icon-192.png',tag:shoot.id});else new Notification(title,{body,icon:'/baby/icons/icon-192.png'})}catch(e){}
-  }else if(devId!==shoot.id&&!(S.view&&S.view.shoot.id===shoot.id&&!$('#result').hidden)){if(ok)toast(ok>1?`${ok} photos are ready in Shoots`:'Your photo is ready in Shoots')}
+  }else if(devId!==shoot.id&&!(sx.id===shoot.id&&!$('#surprise-s').hidden)&&!(S.view&&S.view.shoot.id===shoot.id&&!$('#result').hidden)){if(ok)toast(ok>1?`${ok} photos are ready in Shoots`:'Your photo is ready in Shoots')}
 }
 
 /* ---------- one photo ---------- */
@@ -805,7 +819,7 @@ function sync(){
   $('#you-age').textContent=S.baby.age?AGE_TXT[S.baby.age]:'Age not added';
   $('#you-photos').textContent=S.refs.length?`${S.refs.length} of 5 added`:'None added yet';
   $('#you-login').textContent=S.email?'Signed in as '+S.email:'';
-  $('#you-price').textContent=S.freeLeft?'Your first photo is free':S.balance?`${S.balance} photo${S.balance>1?'s':''} ready to use`:'One photo ₹149 · shoots from ₹699';
+  $('#you-price').textContent=S.freeLeft?'Your first photo is free':S.balance?`${S.balance} photo${S.balance>1?'s':''} ready to use`:`One photo ${rupee(priceRupees(1))}, packs from ${rupee(priceRupees(COUNTS()[0]))}`;
   $('#you-pays').textContent=S.orders.length?`${S.orders.length} payment${S.orders.length>1?'s':''}`:'None yet';
   $('#you-dl-sub').textContent=made?`${made} photo${made>1?'s':''} in full quality`:'No photos yet';
   $('#keep-sub').textContent=S.prefs.keep?'Kept for 90 days, then deleted':'Deleted after each shoot';
@@ -813,31 +827,53 @@ function sync(){
   if($('#studio').hidden===false)syncDock();renderCounts();
   const hk=[S.freeLeft,S.balance,S.baby.name,S.packs.length].join('|');if(hk!==S.heroKey){S.heroKey=hk;renderHero()}
 }
-function renderPrices(){
-  const own=S.packs.filter(x=>!String(x.code).startsWith('baby_surprise'));const rows=own.length?own:[{code:'baby_1',name:'One photo',credits:1,price_minor:14900},{code:'baby_6',name:'6-photo shoot',credits:6,price_minor:69900},{code:'baby_10',name:'10-photo shoot',credits:10,price_minor:109900},{code:'baby_15',name:'15-photo shoot',credits:15,price_minor:149900}];
-  const single=rows.find(r=>r.credits===1)?.price_minor/100||149;const p15=priceRupees(15);let pick=15;
-  const card=r=>{const n=r.credits,pr=r.price_minor/100,each=Math.round(pr/n),off=Math.round((1-pr/(single*n))*100);
-    const rb=n===1&&S.freeLeft?'<i class="rb p">First one free</i>':n===15?'<i class="rb y">Best value</i>':n===10?'<i class="rb">Most popular</i>':'';
-    return `<button class="pack" data-n="${n}" aria-pressed="${n===pick}">${rb}<span class="l"><b>${esc(r.name)}</b><span>${n===1?(S.freeLeft?'Your first photo costs nothing':'Try any single set'):`${rupee(each)} a photo · ${n} different sets`}</span></span><span class="r"><b>${rupee(pr)}</b>${off>0?`<br><s>${rupee(single*n)}</s>`:''}</span></button>`};
-  $('#plans').innerHTML=`<div><h3 id="pr-h">Plans</h3><p class="muted" style="margin-top:6px;font-size:15px">Pay once per shoot. No subscription, nothing to cancel.</p></div>
-    <div class="cmp-t" role="table" aria-label="Studio shoot compared with Baby Shoot">
-      <div class="cr hd" role="row"><span role="columnheader"></span><span role="columnheader" class="st">Studio shoot<b>${rupee(STUDIO_FROM)}+</b></span><span role="columnheader" class="bs">Baby Shoot<b>${rupee(p15)}</b></span></div>
-      <div class="cr" role="row"><span role="rowheader">Different sets</span><span>2 to 3</span><span class="bs">15</span></div>
-      <div class="cr" role="row"><span role="rowheader">Time with your newborn</span><span>1 to 4 hours</span><span class="bs">Under a minute a photo</span></div>
-      <div class="cr" role="row"><span role="rowheader">No stranger handling baby</span><span><i class="n" aria-label="No">✕</i></span><span class="bs"><i class="y" aria-label="Yes">✓</i></span></div>
-      <div class="cr" role="row"><span role="rowheader">Free remake of any photo</span><span><i class="n" aria-label="No">✕</i></span><span class="bs"><i class="y" aria-label="Yes">✓</i></span></div>
-      <div class="cr" role="row"><span role="rowheader">No booking, any time</span><span><i class="n" aria-label="No">✕</i></span><span class="bs"><i class="y" aria-label="Yes">✓</i></span></div>
-      <div class="cr ft" role="row"><span role="rowheader">You save</span><span></span><span class="bs"><b>${rupee(Math.floor((STUDIO_FROM-p15)/1000)*1000)}+</b></span></div>
-    </div>
-    <div class="packs">${rows.map(card).join('')}</div>
+let prAfter=null,prPick=null;
+function openPrices(after){renderPrices(after||null);const on=$('.sheet.on');if(on)closeSheets('swap');openSheet('prices');$('#sheet-prices .body').scrollTop=0}
+function renderPrices(after){prAfter=after;
+  const rows=packRows(),single=rows[0].price_minor/100/rows[0].credits,each=r=>Math.round(r.price_minor/100/r.credits),max=each(rows[0]);
+  prPick=(rows.find(r=>r.code==='baby_10')||rows[rows.length-1]).code;
+  const free=S.freeLeft?`<div class="fr"><div class="fr-p" aria-hidden="true"><img src="${IMG.marigold}" alt=""><img src="${IMG.krishna}" alt=""><img src="${IMG['paper-moon']}" alt=""></div><div class="fr-t"><b>Free</b><h3 id="pr-h">${esc(POS(true))} first photo is on us</h3><p>Full quality, yours to keep. No card needed.</p></div><button class="btn main" id="fr-go" type="button">Make my free photo</button></div>`
+    :`<div class="pr-top"><h3 id="pr-h">${after==='surprise'&&!S.balance?'Keep the surprises coming':'Get more photos'}</h3><p class="muted">${S.balance?`You have ${leftTxt(S.balance)}. We'll add the new ones to them.`:'Use them for sets you pick or for surprises.'}</p></div>`;
+  const chart=`<div class="pc" role="img" aria-label="Price of one photo: ${rows.map(r=>`${rupee(each(r))} when you buy ${r.credits}`).join(', ')}"><div class="pc-h"><b>The more you get, the less each photo costs</b></div><div class="pc-b">${rows.map(r=>`<div class="pc-c" data-code="${r.code}"><span>${rupee(each(r))}</span><i style="height:${Math.round(each(r)/max*92)}px"></i><em>${r.credits} photo${r.credits>1?'s':''}</em></div>`).join('')}</div></div>`;
+  const card=r=>{const n=r.credits,bn=bonusOf(r),full=single*n;
+    return `<button class="pk" type="button" data-code="${r.code}" aria-pressed="false">${r.badge?`<i class="rb">${esc(r.badge)}</i>`:''}
+      <span class="pk-a"><span class="nm">${esc(r.name)}</span><span class="ct"><b>${n} photo${n>1?'s':''}</b>${bn?`<u>+${bn} free</u>`:''}</span></span>
+      <span class="pk-b"><b>${rupee(each(r))}</b><span>a photo</span></span>
+      ${n>1?`<span class="pips" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i${i>=n-bn?' class="f"':''}></i>`).join('')}</span>`:''}
+      <span class="pk-c"><span>${n>1?'Any sets you like':'One set of your choice'}</span><span>${n>1?`<s>${rupee(full)}</s> `:''}<b>${rupee(r.price_minor/100)}</b></span></span></button>`};
+  $('#plans').innerHTML=`${free}${chart}<div class="pks" role="group" aria-label="Packs">${[...rows].sort((a,b)=>(b.code==='baby_10')-(a.code==='baby_10')||b.credits-a.credits).map(card).join('')}</div>
+    <ul class="incl"><li><svg><use href="#i-check"/></svg>One free remake with every photo</li><li><svg><use href="#i-check"/></svg>HD with no watermark</li><li><svg><use href="#i-check"/></svg>If a photo fails, it comes back to you</li></ul>
     <button class="linkbtn" id="pr-gift" type="button" style="align-self:center">Buying for someone else? Gift a shoot</button>
-    <ul class="incl"><li><svg><use href="#i-check"/></svg>Full quality HD, no watermark</li><li><svg><use href="#i-check"/></svg>One free remake for every photo</li><li><svg><use href="#i-check"/></svg>If a photo fails, it comes back to you</li></ul>
-    <button class="btn main" id="plan-go"></button>
-    <p class="src">Prices include GST. Studio prices: newborn and baby packages in Delhi NCR from <a href="https://www.deysphotography.com/packages/newborn-baby-photography" target="_blank" rel="noopener">Dey's Photography</a> (₹25,000 Gold) and <a href="https://memoriesbybarkha.com/three-months-baby-photography-gurgaon-delhi-ncr-packages/" target="_blank" rel="noopener">Memories by Barkha</a> (₹25,000 to ₹60,000), checked November 2026.</p>`;
-  const sync=()=>{$$('#plans .pack').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===pick)));$('#plan-go').textContent=pick===1?(S.freeLeft?'Pick my free photo':'Pick one set'):`Plan my ${pick}-photo shoot`};
-  $$('#plans .pack').forEach(b=>b.onclick=()=>{pick=+b.dataset.n;sync()});sync();
+    <p class="src">Photos stay in your account for 12 months. For comparison, newborn shoots in Delhi NCR start around ${rupee(STUDIO_FROM)}: <a href="https://www.deysphotography.com/packages/newborn-baby-photography" target="_blank" rel="noopener">Dey's Photography</a>, <a href="https://memoriesbybarkha.com/three-months-baby-photography-gurgaon-delhi-ncr-packages/" target="_blank" rel="noopener">Memories by Barkha</a>, checked November 2026.</p>
+    <div class="pr-foot"><p class="payerr" id="pr-err" role="alert" hidden></p><button class="btn main" id="plan-go" type="button"></button><p class="fine">One payment, GST included. UPI, card or netbanking.</p></div>`;
+  $$('#plans .pk').forEach(b=>b.onclick=()=>{if(busy)return;prPick=b.dataset.code;prSync()});prSync();
   $('#pr-gift').onclick=()=>openGift();
-  $('#plan-go').onclick=()=>{closeSheets();show('studio');if(pick===1){setMode('one')}else{S.count=pick;S.mix=S.mix.slice(0,pick);setMode('shoot');fillMix(pick);renderCounts();renderGrid()}scrollToSets()}}
+  const fg=$('#fr-go');if(fg)fg.onclick=()=>{closeSheets();if(prAfter==='surprise')return;show('studio');setMode('one');scrollToSets()};
+  $('#plan-go').onclick=buyPack;
+  if(!loadRazorpay.ok&&S.cfg?.payments==='razorpay')loadRazorpay().catch(()=>{})}
+function prSync(){const r=packRows().find(x=>x.code===prPick);$$('#plans .pk').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.code===prPick)));$$('#plans .pc-c').forEach(b=>b.classList.toggle('on',b.dataset.code===prPick));
+  const b=$('#plan-go');b.disabled=false;b.className='btn '+(S.freeLeft?'dark':'main');b.textContent=`Get ${r.credits} photo${r.credits>1?'s':''} for ${rupee(r.price_minor/100)}`}
+async function buyPack(){if(busy)return;const r=packRows().find(x=>x.code===prPick),b=$('#plan-go'),err=$('#pr-err'),before=S.balance;
+  busy=true;b.disabled=true;b.classList.add('busy');b.textContent='Opening payment';err.hidden=true;
+  const fail=m=>{busy=false;prSync();if(m){err.textContent=m;err.hidden=false}};
+  const done=async()=>{b.classList.remove('busy');b.classList.add('paid');b.innerHTML='<svg><use href="#i-check"/></svg>Paid';
+    for(let i=0;i<5;i++){await refreshMe();if(S.balance>before)break;await sleep(1500)}
+    if(S.balance<=before){fail("We're confirming your payment. Your photos will appear within a few minutes. If money was taken and they don't, contact us.");return}
+    busy=false;closeSheets('force');const got=S.balance-before;
+    if(prAfter==='surprise'){if(sx.st==='shown'||sx.st==='failed')sxReset();sxRender()}else{show('studio');scrollToSets()}
+    toast(`${got} photo${got>1?'s':''} added. Have fun`)};
+  let order;try{order=await api('/api/b/checkout',{body:{pack:r.code}})}catch(e){fail(e.message);return}
+  if(order.mode==='sandbox'){try{await api('/api/checkout/sandbox',{body:{orderId:order.orderId}});await done()}catch(e){fail(e.message)}return}
+  try{await loadRazorpay()}catch(e){fail(e.message);return}
+  b.textContent='Waiting for payment';
+  const rz=new Razorpay({key:order.keyId,amount:order.amount,currency:order.currency,name:'Baby Shoot',description:order.description||`${r.credits} photos`,image:location.origin+'/baby/icons/icon-192.png',order_id:order.razorpayOrderId,
+    prefill:{email:S.email||undefined},notes:{order_id:order.orderId},theme:{color:getComputedStyle(document.documentElement).getPropertyValue('--brand-deep').trim()||'#d63f74'},
+    handler:async resp=>{b.textContent='Confirming payment';
+      for(let i=0;i<3;i++){try{await api('/api/checkout/verify',{body:resp});break}catch(e){if(e.status&&e.status<500&&e.status!==0)break;await sleep(1500)}}
+      await done()},
+    modal:{ondismiss:()=>{if(busy&&!b.classList.contains('paid')&&b.textContent!=='Confirming payment')fail(null)},confirm_close:true}});
+  rz.on('payment.failed',x=>{fail(x?.error?.description?`${x.error.description} No money was taken.`:"Payment didn't go through. No money was taken. Try again.")});
+  rz.open()}
 const dateOf=d=>new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 function renderHistory(){const h=$('#hist');
   if(!S.orders.length){h.innerHTML=`<p class="muted" style="font-size:15px">No payments yet.${S.freeLeft?' Your first photo is free, so it won\'t show here.':''}</p>`;return}
