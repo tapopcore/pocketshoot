@@ -843,7 +843,7 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
         <button class="btn ghost" id="w-phone" type="button">Continue with email</button>
       </div>
       <p class="w-gift" id="w-gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg><span id="w-gift-t"></span></p>
-      <div class="wpriv"><span class="pseal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span><div><p class="priv-m">Encrypted. Never sold.<br>Never used to train AI.</p><p class="priv-s">Private to your account. Photos you add are deleted after 90 days.</p></div></div>
+      <div class="wsafe"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Your baby's photos stay private</h2><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Encrypted</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Never used to train AI</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Never sold</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Delete them any time</li></ul></div>
       <nav class="w-links" aria-label="About Baby Shoot"><a href="/pricing">Prices</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a><a href="/delivery">Delivery</a><a href="/contact">Contact</a></nav>
     </div>
   </section>
@@ -1246,6 +1246,16 @@ html.veil #app img{filter:blur(28px) saturate(.6)!important;transition:filter .0
 .pk .rb{position:absolute;top:-10px;left:16px;padding:3px 10px;border-radius:999px;font:800 11.5px/1.4 var(--text);font-style:normal;background:var(--ink);color:var(--paper)}
 .pr-foot{position:sticky;bottom:0;margin:0 -20px -2px;padding:12px 20px 4px;background:var(--paper);box-shadow:0 -14px 20px -16px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:6px}
 .pr-foot .fine{text-align:center}
+</style>
+<style>
+/* sign-up: the privacy promise */
+.wsafe{padding:14px 16px 15px;border-radius:20px;background:var(--brand-soft)}
+.wsafe h2{display:flex;align-items:center;justify-content:center;gap:9px;font-family:var(--display);font-size:clamp(17px,5.2cqi,20px);font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--brand-deep);white-space:nowrap}
+.wsafe h2 svg{width:21px;height:21px;flex:none}
+.wsafe ul{list-style:none;margin:11px auto 0;padding:0;display:grid;grid-template-columns:auto auto;justify-content:space-around;gap:8px 14px}
+.wsafe li{display:flex;align-items:center;gap:7px;font-size:clamp(13px,3.9cqi,14.5px);font-weight:600;color:var(--ink);white-space:nowrap}
+.wsafe li svg{width:15px;height:15px;flex:none;color:var(--brand-deep)}
+.w-body .w-links{margin-top:-1px;font-size:clamp(11px,3.5cqi,12.5px);gap:0 5px;justify-content:space-between;flex-wrap:nowrap}
 </style>
 <script src="/baby/themes.js"></script>
 <script src="/baby/supabase.js"></script>
