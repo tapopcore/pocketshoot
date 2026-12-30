@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/baby/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/baby/fonts/figtree-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/baby/lp/krishna.webp" as="image">
+<link rel="preload" href="/baby/sets/flower-nest.webp" as="image">
 <style>
 @font-face{font-family:"Fraunces";font-style:normal;font-weight:100 900;font-display:swap;src:url(/baby/fonts/fraunces-normal.woff2) format("woff2")}
 @font-face{font-family:"Fraunces";font-style:italic;font-weight:100 900;font-display:swap;src:url(/baby/fonts/fraunces-italic.woff2) format("woff2")}
@@ -760,31 +760,68 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
 .mbtn i:first-child{top:17px}.mbtn i:last-child{top:26px}
 .mbtn.x i{top:21.5px}.mbtn.x i:first-child{transform:rotate(45deg)}.mbtn.x i:last-child{transform:rotate(-45deg)}
 .mbtn:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
-.menu{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:0 max(20px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));background:radial-gradient(90% 42% at 100% 0,var(--pink-soft),transparent 70%),radial-gradient(90% 40% at 0 100%,var(--blue-soft),transparent 70%),var(--paper);animation:mIn .28s var(--ease)}
+.menu{position:fixed;inset:0;z-index:80;overflow-y:auto;overscroll-behavior:contain;background:rgba(29,26,22,.5);animation:mFade .25s}
 .menu[hidden]{display:none}
-@keyframes mIn{from{opacity:0;transform:translateY(-10px)}}
-.mtop{display:flex;align-items:center;justify-content:space-between;flex:none;height:calc(64px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.msheet{overflow:hidden;border-radius:0 0 34px 34px;background:#fff;box-shadow:0 40px 60px -20px rgba(0,0,0,.45);animation:mIn .38s var(--ease)}
+@keyframes mFade{from{opacity:0}}@keyframes mIn{from{transform:translateY(-28px)}}
+.mtop{display:flex;align-items:center;justify-content:space-between;height:calc(64px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 20px 0}
 .mtop .mbtn{display:block}
-.menu nav{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:6px 0 14px}
-.menu nav a{padding:7px 0;font:560 clamp(33px,min(12.4vw,6vh),54px)/1.08 var(--serif);font-variation-settings:"SOFT" 100,"WONK" 0;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+.menu nav{padding:4px 20px 14px}
+.menu nav a{display:flex;align-items:center;gap:14px;padding:8px 0;font:600 20px/1.1 var(--serif);font-variation-settings:"SOFT" 100,"WONK" 0;letter-spacing:-.015em;color:var(--ink);text-decoration:none}
+.menu nav a[hidden]{display:none}
+.menu nav img{width:46px;height:46px;border-radius:15px;background:var(--cream)}
+.menu nav svg{margin-left:auto;margin-right:6px;color:var(--pink-deep)}
 .menu nav a:active{color:var(--pink-deep)}
-.mcard{flex:none;display:flex;align-items:center;gap:16px;padding:16px;border-radius:26px;background:#fff;box-shadow:0 0 0 1px var(--line),0 24px 44px -30px rgba(60,30,20,.5)}
-.mp{position:relative;flex:none;width:104px;height:112px}
-.mp img{position:absolute;width:74px;height:93px;object-fit:cover;border-radius:12px;border:3px solid #fff;box-shadow:0 10px 18px -8px rgba(40,25,10,.5)}
-.mp img:first-child{left:0;top:6px;transform:rotate(-8deg)}.mp img:last-child{right:0;top:13px;transform:rotate(7deg)}
-.mcard div{flex:1;min-width:0}.mcard b{display:block;font:600 21px/1.12 var(--serif);font-variation-settings:"SOFT" 100;letter-spacing:-.02em;text-wrap:balance}
-.mcard .btn{width:100%;height:48px;padding:0 12px;margin-top:12px;font-size:15px;white-space:nowrap}
-.mfoot{flex:none;display:flex;justify-content:space-between;margin-top:14px;font-size:14px;font-weight:600}
-.mfoot a{padding:8px 0;color:var(--ink-2);text-decoration:none}
+.mfree{position:relative;padding:20px 20px 22px;background:var(--pink)}
+.mfree b{display:block;font:600 27px/1.04 var(--serif);font-variation-settings:"SOFT" 100;letter-spacing:-.025em}
+.mfree .btn{height:48px;padding:0 22px;margin-top:14px;font-size:15.5px;box-shadow:none}
+.mfree img{position:absolute;right:14px;top:50%;width:min(150px,38vw);height:auto;transform:translateY(-50%) rotate(5deg);filter:drop-shadow(0 12px 12px rgba(120,20,60,.3))}
+.mfoot{display:flex;justify-content:space-between;padding:4px 20px;background:var(--blue);font-size:14px;font-weight:700}
+.mfoot a{padding:12px 0;color:var(--ink);text-decoration:none}
 @media(max-width:860px){.mbtn{display:block}.nav .wrap{gap:8px}.nav .logo{margin-right:auto}}
 @media(max-width:374px){.nav .wrap{gap:4px}.nav .logo img{width:32px;height:26px}.nav .logo .wm{--wm-h:16px!important}.nav .btn{height:38px;padding:0 13px;font-size:13.5px}}
-@media(max-height:620px){.mp{width:84px;height:84px}.mp img{width:58px;height:72px}.mcard{padding:12px 14px}.mcard .btn{margin-top:8px;height:44px}}
-@media(prefers-reduced-motion:reduce){.menu{animation:none}}
+@media(prefers-reduced-motion:reduce){.menu,.msheet,.hero .pl{animation:none}}
+/* hero */
+.nav{background:rgba(255,253,251,.92)}
+.hero{padding:clamp(26px,4.4vh,52px) 0 clamp(40px,5vw,72px);background:#fffdfb;text-align:center;overflow:hidden}
+.hero::before,.hero::after{display:none}
+.hero .wrap{display:block}
+#hero-rate:not(:empty){margin-bottom:16px}
+.hero h1{margin:0;font-size:clamp(60px,min(8vw,14.4vh),118px);line-height:1.02;letter-spacing:-.035em;text-wrap:nowrap}
+.hero h1 em{white-space:nowrap}
+.pl{display:inline-block;width:1.75em;height:.82em;margin:0 .1em;vertical-align:-.13em;border-radius:99px;background:var(--cream) no-repeat;animation:plIn .9s .15s var(--ease) backwards}
+.pl.b{animation-delay:.3s}.pl.c{animation-delay:.45s}
+@keyframes plIn{from{clip-path:inset(0 50% round 99px)}to{clip-path:inset(0 0 round 99px)}}
+.pl.a{background-image:url(/baby/sets/flower-nest.webp);background-size:112% auto;background-position:50% 35%}
+.pl.b,.pl.m{background-image:url(/baby/sets/balloon.webp);background-size:150% auto;background-position:50% 65%}
+.pl.c{background-image:url(/baby/sets/marigold.webp);background-size:130% auto;background-position:50% 20%}
+.mo{display:none}
+.hero .lede{margin:18px auto 0;max-width:none;color:var(--ink);font-size:19px}
+.hero .ctas{justify-content:center;margin-top:24px}
+.hn{margin:14px 0 0;font-size:14px;font-weight:600}
+.hrow{display:flex;gap:18px;margin-top:clamp(28px,4.6vh,48px);overflow-x:auto;scrollbar-width:none;padding-bottom:28px}
+.hrow::-webkit-scrollbar{display:none}
+.hc{flex:none;width:262px;aspect-ratio:4/5;border-radius:24px;overflow:hidden;background:var(--cream);box-shadow:0 22px 34px -24px rgba(70,35,25,.5)}
+.hc img{display:block;width:100%;height:100%;object-fit:cover}
+.hc:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media(max-width:760px){
+.mo{display:inline-block}br.mo{display:inline}.de{display:none}
+.hero{padding-top:14px}
+.hero h1{font-size:min(12.4vw,76px);line-height:1.04}
+.pl{height:.86em}
+.pl.a{width:2.9em;background-size:84% auto;background-size:cover;background-position:50% 37%}
+.pl.m{width:1.95em}
+.hero .lede{font-size:16.5px;line-height:1.42;max-width:330px;margin-top:14px;text-wrap:balance}
+.hero .ctas{flex-direction:row;flex-wrap:nowrap;gap:10px;margin-top:18px}
+.hero .ctas .btn{height:54px;padding:0 10px;font-size:16px;white-space:nowrap;flex:1;width:auto}.hero .ctas .btn.main{flex:1.45}
+.hn{font-size:13.5px;margin-top:12px}.hn span{display:block}
+.hrow{gap:14px;margin-top:22px}.hc{width:min(70vw,300px)}
+}
+@media(max-width:359px){.hero .ctas .btn{font-size:14.5px}}
 </style>
 </head>
 <body>
 <div class="bar" id="bar"></div>
-<a class="promo" href="/app"><span class="pd"></span><b>First photo free</b><span class="sep">·</span>No card needed<span class="go">Try it →</span></a>
 <header class="nav" id="nav"><div class="wrap">
   <a class="logo" href="/" aria-label="Baby Shoot home"><img src="/baby/brand/mark.png" alt="" width="40" height="32"><span class="wm" style="--wm-h:20px"><i class="b"></i><i class="s"></i></span></a>
   <ul><li><a href="#how">How it works</a></li><li><a href="#looks">Looks</a></li><li><a href="#reviews" data-rv>Reviews</a></li><li><a href="#prices">Prices</a></li><li><a href="#gift">Gift a shoot</a></li><li><a href="#faq">Questions</a></li></ul>
@@ -792,27 +829,22 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
   <button class="mbtn" id="mbtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
 </div></header>
 <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
-  <div class="mtop"><a class="logo" href="/" aria-label="Baby Shoot home"><img src="/baby/brand/mark.png" alt="" width="40" height="32"><span class="wm" style="--wm-h:20px"><i class="b"></i><i class="s"></i></span></a><button class="mbtn x" id="mclose" type="button" aria-label="Close menu"><i></i><i></i></button></div>
-  <nav aria-label="Menu"><a href="#how">How it works</a><a href="#looks">Looks</a><a href="#reviews" data-rv>Reviews</a><a href="#prices">Prices</a><a href="#gift">Gift a shoot</a><a href="#faq">Questions</a></nav>
-  <div class="mcard"><span class="mp" aria-hidden="true"><img src="/baby/sets/marigold.webp" alt="" loading="lazy"><img src="/baby/sets/paper-moon.webp" alt="" loading="lazy"></span><div><b>Your first photo is free</b><a class="btn main" href="/app">Make my free photo</a></div></div>
+  <div class="msheet"><div class="mtop"><a class="logo" href="/" aria-label="Baby Shoot home"><img src="/baby/brand/mark.png" alt="" width="40" height="32"><span class="wm" style="--wm-h:20px"><i class="b"></i><i class="s"></i></span></a><button class="mbtn x" id="mclose" type="button" aria-label="Close menu"><i></i><i></i></button></div>
+  <nav aria-label="Menu"><a href="#how"><img src="/baby/menu/teddy.webp" alt="" width="46" height="46" loading="lazy">How it works<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a><a href="#looks"><img src="/baby/menu/paper-moon.webp" alt="" width="46" height="46" loading="lazy">Looks<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a><a href="#reviews" data-rv><img src="/baby/menu/white-bucket.webp" alt="" width="46" height="46" loading="lazy">Reviews<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a><a href="#prices"><img src="/baby/menu/sunrise.webp" alt="" width="46" height="46" loading="lazy">Prices<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a><a href="#gift"><img src="/baby/menu/rose-heart.webp" alt="" width="46" height="46" loading="lazy">Gift a shoot<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a><a href="#faq"><img src="/baby/menu/rust-fox.webp" alt="" width="46" height="46" loading="lazy">Questions<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></nav>
+  <div class="mfree"><b>Your first<br>photo is free</b><a class="btn main" href="/app">Make it now</a><img src="/baby/brand/markWhite.png" alt="" width="150" height="121" loading="lazy"></div>
   <div class="mfoot"><a href="https://wa.me/919242424232" target="_blank" rel="noopener">WhatsApp us</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a></div>
-</div>
+</div></div>
 
 <main>
-<section class="hero"><div class="gel" id="gel" aria-hidden="true"></div><div class="wrap">
-  <div>
-    <div class="up" id="hero-rate"><span class="rate"><b>Newborn</b>Made for babies up to 10 weeks</span></div>
-    <h1 id="h1"><span class="w">Your</span> <span class="w">newborn's</span> <span class="w">studio</span> <span class="w">shoot.</span><br><em><span class="w">Made</span> <span class="w">from</span> <span class="w hl">your phone.</span></em></h1>
-    <p class="lede up" style="animation-delay:.5s">Add a few photos of your baby. Pick a studio set. Get a portrait with your baby's real face in under a minute, without leaving home.</p>
-    <div class="ctas up" style="animation-delay:.62s"><a class="btn main" href="#try" data-mag>Make my free photo</a><a class="btn ghost" href="#how">See how it works</a></div>
-    <ul class="assure up" style="animation-delay:.74s">
-      <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>No card needed</li>
-      <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Free remake</li>
-      <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>HD download</li>
-    </ul>
-    <div class="hlooks up" style="animation-delay:.86s" id="hlooks"><span class="lk">Try a look</span><div class="lk-row" role="radiogroup" aria-label="Try a look"><button type="button" class="lkc" role="radio" aria-checked="false" data-set="krishna" aria-label="Little Krishna"><span class="ph"><img src="/baby/lp/krishna.webp" alt="" draggable="false" decoding="async"></span></button><button type="button" class="lkc" role="radio" aria-checked="false" data-set="flower-nest" aria-label="Flower nest"><span class="ph"><img src="/baby/lp/flower-nest.webp" alt="" draggable="false" decoding="async"></span></button><button type="button" class="lkc" role="radio" aria-checked="false" data-set="balloon" aria-label="Hot-air balloon"><span class="ph"><img src="/baby/lp/balloon.webp" alt="" draggable="false" decoding="async"></span></button><button type="button" class="lkc" role="radio" aria-checked="false" data-set="rose-heart" aria-label="Rose heart"><span class="ph"><img src="/baby/lp/rose-heart.webp" alt="" draggable="false" decoding="async"></span></button><button type="button" class="lkc" role="radio" aria-checked="false" data-set="paper-moon" aria-label="Crescent moon"><span class="ph"><img src="/baby/lp/paper-moon.webp" alt="" draggable="false" decoding="async"></span></button><button type="button" class="lkc" role="radio" aria-checked="false" data-set="marigold" aria-label="Genda phool"><span class="ph"><img src="/baby/lp/marigold.webp" alt="" draggable="false" decoding="async"></span></button></div><span class="lk-name" id="lkname" aria-live="polite"></span></div>
-  </div>
-  <div class="stage up" style="animation-delay:.3s" id="stage">
+<section class="hero"><div class="wrap">
+  <div id="hero-rate"></div>
+  <h1 id="h1" aria-label="Your newborn's studio shoot from your phone."><span aria-hidden="true">Your <i class="pl a"></i><br class="mo"> newborn's <i class="pl m mo"></i><br>studio shoot <i class="pl b de"></i><br><em>from your <i class="pl c de"></i> phone.</em></span></h1>
+  <p class="lede">Add a few photos and pick a set. Your baby's portrait is ready in under a minute.</p>
+  <div class="ctas"><a class="btn main" href="#try" data-mag>Make my free photo</a><a class="btn ghost" href="#how">How it works</a></div>
+  <p class="hn"><span>First photo free. No card needed.</span> <span>For babies up to 10 weeks.</span></p>
+</div>
+<div class="hrow" id="hrow"><a class="hc" href="#looks" aria-label="Rose heart"><img src="/baby/sets/rose-heart.webp" alt="" width="720" height="900" draggable="false" decoding="async"></a><a class="hc" href="#looks" aria-label="Sunrise"><img src="/baby/sets/sunrise.webp" alt="" width="720" height="900" draggable="false" decoding="async"></a><a class="hc" href="#looks" aria-label="Crescent moon"><img src="/baby/sets/paper-moon.webp" alt="" width="720" height="900" draggable="false" decoding="async"></a><a class="hc" href="#looks" aria-label="Lotus"><img src="/baby/sets/lotus.webp" alt="" width="720" height="900" draggable="false" decoding="async"></a><a class="hc" href="#looks" aria-label="Little Krishna"><img src="/baby/sets/krishna.webp" alt="" width="720" height="900" draggable="false" decoding="async"></a><a class="hc" href="#looks" aria-label="Hot-air balloon"><img src="/baby/sets/balloon.webp" alt="" width="720" height="900" draggable="false" decoding="async"></a><a class="hc" href="#looks" aria-label="Genda phool"><img src="/baby/sets/marigold.webp" alt="" width="720" height="900" draggable="false" decoding="async"></a><a class="hc" href="#looks" aria-label="Flower nest"><img src="/baby/sets/flower-nest.webp" alt="" width="720" height="900" draggable="false" decoding="async"></a><a class="hc" href="#looks" tabindex="-1" aria-hidden="true"><img src="/baby/sets/rose-heart.webp" alt="" width="720" height="900" draggable="false" decoding="async"></a><a class="hc" href="#looks" tabindex="-1" aria-hidden="true"><img src="/baby/sets/sunrise.webp" alt="" width="720" height="900" draggable="false" decoding="async"></a><a class="hc" href="#looks" tabindex="-1" aria-hidden="true"><img src="/baby/sets/paper-moon.webp" alt="" width="720" height="900" draggable="false" decoding="async"></a><a class="hc" href="#looks" tabindex="-1" aria-hidden="true"><img src="/baby/sets/lotus.webp" alt="" width="720" height="900" draggable="false" decoding="async"></a><a class="hc" href="#looks" tabindex="-1" aria-hidden="true"><img src="/baby/sets/krishna.webp" alt="" width="720" height="900" draggable="false" decoding="async"></a><a class="hc" href="#looks" tabindex="-1" aria-hidden="true"><img src="/baby/sets/balloon.webp" alt="" width="720" height="900" draggable="false" decoding="async"></a><a class="hc" href="#looks" tabindex="-1" aria-hidden="true"><img src="/baby/sets/marigold.webp" alt="" width="720" height="900" draggable="false" decoding="async"></a><a class="hc" href="#looks" tabindex="-1" aria-hidden="true"><img src="/baby/sets/flower-nest.webp" alt="" width="720" height="900" draggable="false" decoding="async"></a></div></section>
+<div id="stagebox" hidden><div class="stage" id="stage">
     <div class="phone" id="hphone"><div class="scr"><div class="notch"></div>
       <div class="view" data-v="0"><div class="v-top"><h4>Add photos of your baby</h4><p>2 to 5 clear photos of the face</p>
         <div class="tiles"><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="9" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg><i>✓</i></div><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="9" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg><i>✓</i></div><div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="9" r="4"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg><i>✓</i></div></div></div>
@@ -823,8 +855,7 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
     <div class="prints" id="prints" aria-hidden="true"></div>
     <div class="float b"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span><span>Under a minute<small>for each photo</small></span></div>
     <div class="float a" id="hero-quote" hidden></div>
-  </div>
-</div></section>
+  </div></div>
 
 <div class="ticker" id="ticker" hidden><div class="track" id="ticker-track"></div></div>
 <section class="film" id="film"><div class="wrap">
@@ -1085,22 +1116,18 @@ addEventListener('keydown',function(e){if(e.key==='PrintScreen'||(e.metaKey&&e.s
 addEventListener('keyup',function(e){if(e.key==='PrintScreen'){try{navigator.clipboard.writeText('')}catch(x){}}});
 
 /* hero: words stagger */
-$$('#h1 .w').forEach(function(w,i){w.style.animationDelay=(0.08+i*0.07)+'s'});
 
 /* hero phone loop: photos in, making, reveal. The look on screen sets the hero's light. */
 var LOOP=['krishna','flower-nest','balloon','rose-heart','paper-moon','marigold'];
 var THEME={krishna:['#2f9c90','#e3ae4c'],'flower-nest':['#93b88e','#f2b3c4'],balloon:['#74b3e3','#a9d2ee'],'rose-heart':['#f08aa8','#f7bfd0'],'paper-moon':['#e2b75a','#9aa7cf'],marigold:['#f4a416','#f07b22']};
-var heroBox=$('.hero'),hv=$$('#hphone .view'),li=0,heroTok=0,picked=null,trySelect=null,jSet=null;
+var hv=$$('#hphone .view'),li=0,heroTok=0,trySelect=null,jSet=null;
 function hshow(n){hv.forEach(function(v,i){v.classList.toggle('on',i===n)})}
-function inHero(){var st=$('#stage');return !!(st&&st.closest('.hero'))}
-function light(id,force){var t=THEME[id];if(!t||(!force&&!inHero()))return;heroBox.style.setProperty('--g1',t[0]);heroBox.style.setProperty('--g2',t[1]);
-  $$('.lkc').forEach(function(c){c.classList.toggle('now',c.dataset.set===id)});if(!picked)$('#lkname').textContent=NAMES[id]}
 function hero(first){var tok=++heroTok,id=first||LOOP[li%LOOP.length],seq=[];
   if(!first&&li%3===0)seq.push([0,1500]);
   seq.push([1,first?1100:1400]);seq.push([2,first?7000:3000]);
   (function run(k){if(tok!==heroTok)return;if(k>=seq.length){li++;return hero()}var st=seq[k];
     if(st[0]===1)$('#mk-name').innerHTML='Making '+NAMES[id]+'<span>Your baby’s face, our studio</span>';
-    if(st[0]===2){$('#res').src=src(id);light(id);setTimeout(function(){if(tok===heroTok)addPrint(id)},1700)}
+    if(st[0]===2){$('#res').src=src(id);setTimeout(function(){if(tok===heroTok)addPrint(id)},1700)}
     hshow(st[0]);setTimeout(function(){run(k+1)},st[1])})(0)}
 var ROT=[5,-6,2];
 function addPrint(id){var box=$('#prints');if(!box||!box.offsetParent)return;var ph=$('#hphone').getBoundingClientRect(),br=box.getBoundingClientRect();
@@ -1111,27 +1138,24 @@ function addPrint(id){var box=$('#prints');if(!box||!box.offsetParent)return;var
     if(p!==el)p.style.transform='translate('+(-age*10)+'px,'+(age*8)+'px) rotate('+ROT[(i)%3]+'deg) scale('+(1-age*.04)+')'});
   el.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(.75) rotate(0deg)',opacity:0},{transform:'translate('+dx*.4+'px,'+(dy*.4-30)+'px) scale(.95) rotate('+ROT[(n-1)%3]/2+'deg)',opacity:1,offset:.55},{transform:'translate(0,0) rotate('+ROT[(n-1)%3]+'deg)',opacity:1}],{duration:900,easing:'cubic-bezier(.16,1,.3,1)'});
   el.style.transform='rotate('+ROT[(n-1)%3]+'deg)'}
-LOOP.forEach(function(id){var i=new Image();i.src=src(id)});
-hero();
+if(matchMedia('(max-width:760px)').matches)hero();
 
-/* try a look: pick a set in the hero */
-var heroCta=$('.hero .ctas .btn.main');
-function pickLook(id){picked=id;
-  $$('.lkc').forEach(function(c){c.setAttribute('aria-checked',String(c.dataset.set===id))});
-  $('#lkname').textContent=NAMES[id];heroCta.firstChild.textContent='Try '+NAMES[id]+' free';
-  if(trySelect)trySelect(id);if(jSet)jSet(id);
-  if(inHero()){li=LOOP.indexOf(id);hero(id)}
-  else{light(id,true);var t=$('#try');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}}
-$$('.lkc').forEach(function(c){c.onclick=function(){pickLook(c.dataset.set)}});
-$('#hlooks').addEventListener('keydown',function(e){if(!/^Arrow(Left|Right)$/.test(e.key))return;var cs=$$('.lkc'),i=cs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();var n=cs[(i+(e.key==='ArrowRight'?1:cs.length-1))%cs.length];n.focus();n.click()});
-light('krishna',true);
+/* hero photos: slide slowly, stop when touched, hovered or focused */
+(function(){var r=$('#hrow'),x=0,hold=0,over=false,seen=true,last=0;if(!r)return;
+  function half(){var c=r.children;return c[c.length/2].offsetLeft-c[0].offsetLeft}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  function wait(){hold=performance.now()+2500}
+  ['touchstart','touchmove','touchend','wheel'].forEach(function(e){r.addEventListener(e,wait,{passive:true})});
+  r.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')over=true});r.addEventListener('pointerleave',function(){over=false});
+  r.addEventListener('focusin',function(){over=true});r.addEventListener('focusout',function(){over=false});
+  new IntersectionObserver(function(es){seen=es[0].isIntersecting;if(seen){last=0;requestAnimationFrame(step)}}).observe(r);
+  function step(t){if(!seen)return;var d=last?Math.min(50,t-last):0;last=t;
+    if(over||t<hold)x=r.scrollLeft;else{x+=d*.028;var h=half();if(x>=h)x-=h;r.scrollLeft=x}
+    requestAnimationFrame(step)}
+})();
 
 /* studio light: a soft gel light follows the pointer in the hero, and a highlight follows it across photos */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  var gel=$('#gel'),gx=0,gy=0,tx=0,ty=0,gRun=false;
-  function gStep(){gx+=(tx-gx)*.12;gy+=(ty-gy)*.12;gel.style.transform='translate3d('+gx.toFixed(1)+'px,'+gy.toFixed(1)+'px,0)';if(Math.abs(tx-gx)+Math.abs(ty-gy)>.5)requestAnimationFrame(gStep);else gRun=false}
-  heroBox.addEventListener('pointermove',function(e){var r=heroBox.getBoundingClientRect();tx=e.clientX-r.left;ty=e.clientY-r.top;if(!gel.classList.contains('on')){gx=tx;gy=ty;gel.classList.add('on')}if(!gRun){gRun=true;requestAnimationFrame(gStep)}});
-  heroBox.addEventListener('pointerleave',function(){gel.classList.remove('on')});
   document.addEventListener('pointermove',function(e){var p=e.target.closest&&e.target.closest('.lit .ph,.ph.lit');if(!p)return;var r=p.getBoundingClientRect();p.style.setProperty('--lx',(e.clientX-r.left)+'px');p.style.setProperty('--ly',(e.clientY-r.top)+'px')},{passive:true});
 }
 
@@ -1234,7 +1258,7 @@ if(matchMedia('(min-width:901px)').matches){
 
 /* film */
 (function(){var v=$('#vid'),box=$('#vbox');if(!v)return;var small=matchMedia('(max-width:760px)').matches,loaded=false;
-  if(small){var st=$('#stage');if(st){st.parentNode.insertBefore(box,st);var hs=document.createElement('div');hs.className='how-stage';var hw=$('#how .how-grid')||$('#how .wrap');if(hw){hw.parentNode.insertBefore(hs,hw);hs.appendChild(st);$('#how').classList.add('has-stage')}else st.style.display='none';box.classList.add('inhero');var hl=$('#hlooks');if(hl)hl.style.display='none';$('#film').style.display='none'}}
+  if(small){var st=$('#stage');if(st){var hs=document.createElement('div');hs.className='how-stage';var hw=$('#how .how-grid')||$('#how .wrap');if(hw){hw.parentNode.insertBefore(hs,hw);hs.appendChild(st);$('#how').classList.add('has-stage')}}}
   v.poster='/baby/video/poster-'+(small?'9x16':'16x9')+'.jpg';
   function load(){if(loaded)return;loaded=true;v.src='/baby/video/promo-'+(small?'9x16':'16x9')+'.mp4?v=2';v.load()}
   var vio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){load();var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.35,rootMargin:'200px 0px'});vio.observe(box);
@@ -1308,7 +1332,7 @@ showReviews(window.BS_REVIEWS||[]);
 (function(){var m=document.getElementById('menu'),o=document.getElementById('mbtn'),c=document.getElementById('mclose'),y=document.querySelectorAll('main,#nav,.promo,footer.site,.dock');
 function set(on){m.hidden=!on;o.setAttribute('aria-expanded',on);document.documentElement.style.overflow=on?'hidden':'';y.forEach(function(e){e.inert=on});if(on){m.scrollTop=0;c.focus({preventScroll:true})}}
 o.onclick=function(){set(true)};c.onclick=function(){set(false);o.focus({preventScroll:true})};
-m.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
+m.addEventListener('click',function(e){if(e.target===m||e.target.closest('a'))set(false)});
 addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden)c.click()});
 matchMedia('(min-width:861px)').addEventListener('change',function(e){if(e.matches)set(false)})})();
 </script>
