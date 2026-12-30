@@ -753,6 +753,34 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv-in,.up,.hero h1 .w{opacity:1!important;transform:none!important}}
 </style>
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Organization", "name": "Baby Shoot", "url": "https://baby-shoot.com/", "logo": "https://baby-shoot.com/baby/brand/mark.png", "parentOrganization": {"@type": "Organization", "name": "MakeMyApp", "url": "https://makemyapp.co"}, "contactPoint": {"@type": "ContactPoint", "telephone": "+91-92424-24232", "email": "team@makemyapp.co", "contactType": "customer support", "areaServed": "IN"}}, {"@context": "https://schema.org", "@type": "Service", "name": "Baby Shoot newborn studio portraits", "serviceType": "Newborn photoshoot", "provider": {"@type": "Organization", "name": "Baby Shoot"}, "areaServed": "IN", "url": "https://baby-shoot.com/", "offers": {"@type": "Offer", "price": "149", "priceCurrency": "INR", "description": "One newborn studio portrait. First photo free."}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Will it really look like my baby?", "acceptedAnswer": {"@type": "Answer", "text": "Baby Shoot uses AI to place your baby into the set, keeping your baby's face from the photos you add. The more clear photos you add (up to 5), the closer it gets. Every portrait opens next to your own photo so you can check, and every photo has one free remake."}}, {"@type": "Question", "name": "What photos should I add?", "acceptedAnswer": {"@type": "Answer", "text": "2 to 5 photos where your baby's face is clear and not covered. Normal phone photos are fine. Eyes open or closed both work. Avoid heavy filters and very dark photos."}}, {"@type": "Question", "name": "Which ages is it for?", "acceptedAnswer": {"@type": "Answer", "text": "The sets are made for newborns, from birth to about 10 weeks. Older babies still work, but results are best in that window."}}, {"@type": "Question", "name": "How long does it take?", "acceptedAnswer": {"@type": "Answer", "text": "Each photo is usually ready in under a minute. A full shoot is made in a few minutes, and you can close the app while it works."}}, {"@type": "Question", "name": "Is the first photo really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Sign in with your email or Google and your first photo is free. No card needed. After that, photos start at ₹149."}}, {"@type": "Question", "name": "Can I print and frame the photos?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every photo downloads in full quality with no watermark, sharp for prints up to 6 × 8 inches. Frame them for the nursery, print them for the baby album, use them on naamkaran invites, or send them to the family."}}, {"@type": "Question", "name": "What if I don't like a photo?", "acceptedAnswer": {"@type": "Answer", "text": "Use the free remake first. If the photo still isn't made accurately, for example it doesn't look like your baby, write to us within 7 days of your shoot and we'll remake it or refund that photo. Other payments are final."}}, {"@type": "Question", "name": "What happens to my baby's photos?", "acceptedAnswer": {"@type": "Answer", "text": "They are used only to make your portraits. The photos you add are deleted after 90 days, or after each shoot if you choose that. You can delete everything from the app at any time."}}, {"@type": "Question", "name": "Do I need to install an app?", "acceptedAnswer": {"@type": "Answer", "text": "No. Baby Shoot works in your phone's browser. You can add it to your home screen in one tap so it opens like an app."}}, {"@type": "Question", "name": "Can I gift a shoot to a new parent?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Pick 8, 15 or 25 photos and pay. You get a gift link to send on WhatsApp. The parents open it, sign in, add their own baby's photos and pick the sets. The link works once and stays valid for 12 months."}}]}]</script>
+<style>
+/* phone menu */
+.mbtn{display:none;flex:none;position:relative;width:46px;height:46px;margin-right:-8px;border:0;border-radius:50%;background:none;cursor:pointer}
+.mbtn i{position:absolute;left:11px;width:24px;height:2.5px;border-radius:2px;background:var(--ink)}
+.mbtn i:first-child{top:17px}.mbtn i:last-child{top:26px}
+.mbtn.x i{top:21.5px}.mbtn.x i:first-child{transform:rotate(45deg)}.mbtn.x i:last-child{transform:rotate(-45deg)}
+.mbtn:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+.menu{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:0 max(20px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));background:radial-gradient(90% 42% at 100% 0,var(--pink-soft),transparent 70%),radial-gradient(90% 40% at 0 100%,var(--blue-soft),transparent 70%),var(--paper);animation:mIn .28s var(--ease)}
+.menu[hidden]{display:none}
+@keyframes mIn{from{opacity:0;transform:translateY(-10px)}}
+.mtop{display:flex;align-items:center;justify-content:space-between;flex:none;height:calc(64px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.mtop .mbtn{display:block}
+.menu nav{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:6px 0 14px}
+.menu nav a{padding:7px 0;font:560 clamp(33px,min(12.4vw,6vh),54px)/1.08 var(--serif);font-variation-settings:"SOFT" 100,"WONK" 0;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+.menu nav a:active{color:var(--pink-deep)}
+.mcard{flex:none;display:flex;align-items:center;gap:16px;padding:16px;border-radius:26px;background:#fff;box-shadow:0 0 0 1px var(--line),0 24px 44px -30px rgba(60,30,20,.5)}
+.mp{position:relative;flex:none;width:104px;height:112px}
+.mp img{position:absolute;width:74px;height:93px;object-fit:cover;border-radius:12px;border:3px solid #fff;box-shadow:0 10px 18px -8px rgba(40,25,10,.5)}
+.mp img:first-child{left:0;top:6px;transform:rotate(-8deg)}.mp img:last-child{right:0;top:13px;transform:rotate(7deg)}
+.mcard div{flex:1;min-width:0}.mcard b{display:block;font:600 21px/1.12 var(--serif);font-variation-settings:"SOFT" 100;letter-spacing:-.02em;text-wrap:balance}
+.mcard .btn{width:100%;height:48px;padding:0 12px;margin-top:12px;font-size:15px;white-space:nowrap}
+.mfoot{flex:none;display:flex;justify-content:space-between;margin-top:14px;font-size:14px;font-weight:600}
+.mfoot a{padding:8px 0;color:var(--ink-2);text-decoration:none}
+@media(max-width:860px){.mbtn{display:block}.nav .wrap{gap:8px}.nav .logo{margin-right:auto}}
+@media(max-width:374px){.nav .wrap{gap:4px}.nav .logo img{width:32px;height:26px}.nav .logo .wm{--wm-h:16px!important}.nav .btn{height:38px;padding:0 13px;font-size:13.5px}}
+@media(max-height:620px){.mp{width:84px;height:84px}.mp img{width:58px;height:72px}.mcard{padding:12px 14px}.mcard .btn{margin-top:8px;height:44px}}
+@media(prefers-reduced-motion:reduce){.menu{animation:none}}
+</style>
 </head>
 <body>
 <div class="bar" id="bar"></div>
@@ -761,7 +789,14 @@ footer.site a{color:inherit;text-decoration:none;transition:color .2s}footer.sit
   <a class="logo" href="/" aria-label="Baby Shoot home"><img src="/baby/brand/mark.png" alt="" width="40" height="32"><span class="wm" style="--wm-h:20px"><i class="b"></i><i class="s"></i></span></a>
   <ul><li><a href="#how">How it works</a></li><li><a href="#looks">Looks</a></li><li><a href="#reviews" data-rv>Reviews</a></li><li><a href="#prices">Prices</a></li><li><a href="#gift">Gift a shoot</a></li><li><a href="#faq">Questions</a></li></ul>
   <a class="btn main" href="/app" id="nav-cta">Try it free</a>
+  <button class="mbtn" id="mbtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
 </div></header>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="mtop"><a class="logo" href="/" aria-label="Baby Shoot home"><img src="/baby/brand/mark.png" alt="" width="40" height="32"><span class="wm" style="--wm-h:20px"><i class="b"></i><i class="s"></i></span></a><button class="mbtn x" id="mclose" type="button" aria-label="Close menu"><i></i><i></i></button></div>
+  <nav aria-label="Menu"><a href="#how">How it works</a><a href="#looks">Looks</a><a href="#reviews" data-rv>Reviews</a><a href="#prices">Prices</a><a href="#gift">Gift a shoot</a><a href="#faq">Questions</a></nav>
+  <div class="mcard"><span class="mp" aria-hidden="true"><img src="/baby/sets/marigold.webp" alt="" loading="lazy"><img src="/baby/sets/paper-moon.webp" alt="" loading="lazy"></span><div><b>Your first photo is free</b><a class="btn main" href="/app">Make my free photo</a></div></div>
+  <div class="mfoot"><a href="https://wa.me/919242424232" target="_blank" rel="noopener">WhatsApp us</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a></div>
+</div>
 
 <main>
 <section class="hero"><div class="gel" id="gel" aria-hidden="true"></div><div class="wrap">
@@ -1168,7 +1203,7 @@ function onScroll(){var y=scrollY,h=document.documentElement.scrollHeight-innerH
 var ctaSeen=false,seen=new Set();var cio=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?seen.add(e.target):seen.delete(e.target)});ctaSeen=seen.size>0;onScroll()},{rootMargin:'0px 0px -60px 0px'});
 $$('main .btn.main, main .pk .btn, .fbox .btn, #vbox, #try .tbox, #eform').forEach(function(b){cio.observe(b)});
 addEventListener('scroll',onScroll,{passive:true});onScroll();
-try{if(localStorage.getItem('bs-auth'))$('#nav-cta').textContent='Open my shoots'}catch(e){}
+try{if(localStorage.getItem('bs-auth'))$('#nav-cta').textContent='My shoots'}catch(e){}
 
 /* reveals + count up */
 function count(el){var to=+el.dataset.count,pre=el.dataset.pre||'',post=el.dataset.post||'',t0=performance.now(),d=1300;
@@ -1253,7 +1288,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 var AV=['#d63f74','#1d7f9e','#b5762a','#2a8c5a','#7a55b5','#c2553a'];
 function stars(n){return '★★★★★'.slice(0,n)+'<span style="color:#e6dfd2">'+'★★★★★'.slice(n)+'</span>'}
 function showReviews(list){
-  if(!list||!list.length){$$('[data-rv]').forEach(function(a){a.parentNode.hidden=true});return}
+  if(!list||!list.length){$$('[data-rv]').forEach(function(a){(a.closest('li')||a).hidden=true});return}
   var avg=list.reduce(function(a,r){return a+(+r.stars||5)},0)/list.length;
   $('#reviews').hidden=false;
   $('#score').innerHTML='<b>'+avg.toFixed(1)+'</b><div><div class="st">'+stars(Math.round(avg))+'</div><small>from '+list.length+' parents</small></div>';
@@ -1268,5 +1303,13 @@ function showReviews(list){
 }
 showReviews(window.BS_REVIEWS||[]);
 })();
+</script>
+<script>
+(function(){var m=document.getElementById('menu'),o=document.getElementById('mbtn'),c=document.getElementById('mclose'),y=document.querySelectorAll('main,#nav,.promo,footer.site,.dock');
+function set(on){m.hidden=!on;o.setAttribute('aria-expanded',on);document.documentElement.style.overflow=on?'hidden':'';y.forEach(function(e){e.inert=on});if(on){m.scrollTop=0;c.focus({preventScroll:true})}}
+o.onclick=function(){set(true)};c.onclick=function(){set(false);o.focus({preventScroll:true})};
+m.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
+addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden)c.click()});
+matchMedia('(min-width:861px)').addEventListener('change',function(e){if(e.matches)set(false)})})();
 </script>
 </body></html>
